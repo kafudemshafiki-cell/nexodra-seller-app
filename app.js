@@ -1,4 +1,4 @@
-alert('HIRAM APP.JS STARTED');
+alert('shatta  APP.JS STARTED');
 window.addEventListener('error', function(event) {
     alert(
         'NEXODRA JAVASCRIPT ERROR:\n' +
@@ -110,6 +110,176 @@ window.NEXODRA_AUTH_GATE = (() => {
 
 })();
 
+// =========================================
+// SR-01 BRICK 2 — SUPABASE SIGN-OUT MONITOR
+// =========================================
+
+supabaseClient.auth.onAuthStateChange(
+    (event, session) => {
+
+        if (event === 'SIGNED_OUT') {
+
+            console.warn(
+                'SR-01 — Supabase sign-out detected. Pausing seller access.'
+            );
+
+            window.NEXODRA_AUTH_GATE.pause();
+            window.NEXODRA_SESSION_MODE?.clearRememberedSeller();
+            window.NEXODRA_SESSION_MODE?.lock();
+        }
+
+    }
+);
+
+// =========================================
+// SR-01 BRICK 2 — END
+// =========================================
+
+// =========================================
+// SR-01 BRICK 5 — SESSION MODE CONTROLLER
+// =========================================
+
+window.NEXODRA_SESSION_MODE = (() => {
+
+    let mode = 'locked';
+    let userId = null;
+
+    function lock() {
+        mode = 'locked';
+        userId = null;
+    }
+
+    function setOffline(user) {
+
+        if (!user || !user.id) {
+            return false;
+        }
+
+        mode = 'offline-limited';
+        userId = user.id;
+
+        return true;
+    }
+
+    function setVerified(user) {
+
+        if (!user || !user.id) {
+            return false;
+        }
+
+        mode = 'online-verified';
+        userId = user.id;
+
+        return true;
+    }
+
+    function rememberSeller(user) {
+
+    if (!user || !user.id) {
+        return false;
+    }
+
+    try {
+
+        localStorage.setItem(
+            'NEXODRA_LAST_VERIFIED_SELLER',
+            JSON.stringify({
+                role: 'seller',
+                userId: user.id,
+                verifiedAt: Date.now()
+            })
+        );
+
+        return true;
+
+    } catch (error) {
+
+        console.error(
+            'SR-01 — Could not save Seller verification record.',
+            error
+        );
+
+        return false;
+    }
+}
+
+function canRestoreSeller(user) {
+
+    if (!user || !user.id) {
+        return false;
+    }
+
+    try {
+
+        const savedRecord = JSON.parse(
+            localStorage.getItem(
+                'NEXODRA_LAST_VERIFIED_SELLER'
+            ) || 'null'
+        );
+
+        const maximumAge =
+            30 * 24 * 60 * 60 * 1000;
+
+        return !!(
+            savedRecord &&
+            savedRecord.role === 'seller' &&
+            savedRecord.userId === user.id &&
+            Number.isFinite(savedRecord.verifiedAt) &&
+            Date.now() - savedRecord.verifiedAt <= maximumAge
+        );
+
+    } catch (error) {
+
+        console.error(
+            'SR-01 — Could not read Seller verification record.',
+            error
+        );
+
+        return false;
+    }
+}
+
+function clearRememberedSeller() {
+
+    try {
+
+        localStorage.removeItem(
+            'NEXODRA_LAST_VERIFIED_SELLER'
+        );
+
+    } catch (error) {
+
+        console.error(
+            'SR-01 — Could not clear Seller verification record.',
+            error
+        );
+    }
+}
+
+return {
+    lock,
+    setOffline,
+    setVerified,
+
+    rememberSeller,
+    canRestoreSeller,
+    clearRememberedSeller,
+
+    getMode: () => mode,
+    getUserId: () => userId,
+
+    isOfflineLimited: () =>
+        mode === 'offline-limited',
+
+    isOnlineVerified: () =>
+        mode === 'online-verified'
+};
+
+})();
+
+// =========================================
+// SR-01 BRICK 5 — END
+// =========================================
 
 // =========================================
 // C8-A — NEXODRA STARTUP SPLASH
@@ -1529,13 +1699,27 @@ async function syncOdropOfflineSales() {
 
         if (userError || !user) {
 
-            console.error(
-                'BRICK 1G — Could not get authenticated user:',
-                userError
-            );
+    console.error(
+        'BRICK 1G — Could not get authenticated user:',
+        userError
+    );
 
-            return;
-        }
+    return;
+}
+
+// SR-01 BRICK 16 — REQUIRE VERIFIED SELLER BEFORE SYNC
+
+if (
+    !window.NEXODRA_SESSION_MODE?.isOnlineVerified() ||
+    window.NEXODRA_SESSION_MODE.getUserId() !== user.id
+) {
+
+    console.warn(
+        'SR-01 — Offline sales sync blocked: seller is not online-verified.'
+    );
+
+    return;
+}
 
 
         // Only sync sales belonging to this user.
@@ -2706,16 +2890,40 @@ if (sellPayBtn) {
 // BRICK 1F — OFFLINE SALE COMPLETION
 // =========================================
 
+
 if (!navigator.onLine) {
 
+    // =========================================
+    // SR-02 MODIFIED — OFFLINE SALE IDENTITY
+    // START — DO NOT RE-INSPECT THIS SECTION
+    // =========================================
+
+    const offlineSellerId =
+        window.NEXODRA_AUTH_GATE?.getUserId?.();
+
+    if (!offlineSellerId) {
+
+        console.error(
+            'SR-02 — Offline sale blocked: authenticated seller ID unavailable.'
+        );
+
+        alert(
+            'Your seller session is not ready. Please reopen Nexodra before completing this sale.'
+        );
+
+        return;
+    }
+
     const offlineSale = {
+
         localSaleId:
             `offline_${Date.now()}_${Math.random()
                 .toString(36)
                 .slice(2, 10)}`,
 
-        userId:
-            odropBarcodeCacheUserId || null,
+        // SR-02 MODIFIED — USE AUTHENTICATED SELLER
+        userId: offlineSellerId,
+        // SR-02 MODIFIED — END
 
         createdAt:
             new Date().toISOString(),
@@ -2824,18 +3032,36 @@ if (attachedCustomerDisplay) {
 
             if (userError || !user) {
 
-                console.error(
-                    'BRICK SELL 8 — Authentication failed:',
-                    userError
-                );
+    console.error(
+        'BRICK SELL 8 — Authentication failed:',
+        userError
+    );
 
-                alert(
-                    'Your session has expired. Please sign in again.'
-                );
+    alert(
+        'Your session has expired. Please sign in again.'
+    );
 
-                return;
+    return;
 
-            }
+}
+
+// SR-01 BRICK 17 — REQUIRE VERIFIED SELLER FOR POS
+
+if (
+    !window.NEXODRA_SESSION_MODE?.isOnlineVerified() ||
+    window.NEXODRA_SESSION_MODE.getUserId() !== user.id
+) {
+
+    alert(
+        'Your session is not verified. Please sign in again.'
+    );
+
+    console.error(
+        'SR-01 — POS sale blocked: seller is not online-verified.'
+    );
+
+    return;
+}
 
 
             console.log(
@@ -8548,15 +8774,26 @@ window.ODROP_INVENTORY_LOCAL.recordSaleMovements(
                     return;
                 }
 
-                console.log(
+                                console.log(
                     'BRICK ORDERS C4-F-B — Order fulfilled:',
                     updatedOrder
                 );
 
                 // =====================================
-                // UPDATE CURRENT ORDER
+                // SELLER ORDER FULFILLMENT NOTIFICATION
                 // =====================================
 
+                await createNotification({
+                    type: 'order',
+                    title: 'Order fulfilled',
+                    message:
+                        `Order #${String(selectedOrder.id).slice(0, 8)} has been completed successfully.`,
+                    icon: 'fa-solid fa-box-check'
+                });
+
+                // =====================================
+                // UPDATE CURRENT ORDER
+                // =====================================
                 selectedOrder.status =
                     'delivered';
 
@@ -10433,15 +10670,28 @@ if (saveStoreInformation) {
 
             if (!user) {
 
-                console.error(
-                    'STORE SAVE — No authenticated user.'
-                );
+    console.error(
+        'STORE SAVE — No authenticated user.'
+    );
 
-                throw new Error(
-                    'No authenticated user.'
-                );
+    throw new Error(
+        'No authenticated user.'
+    );
 
-            }
+}
+
+// SR-01 BRICK 18 — REQUIRE VERIFIED SELLER FOR STORE SAVE
+
+if (
+    !window.NEXODRA_SESSION_MODE?.isOnlineVerified() ||
+    window.NEXODRA_SESSION_MODE.getUserId() !== user.id
+) {
+
+    throw new Error(
+        'Your session is not verified. Please sign in again.'
+    );
+
+}
 
 
             console.log(
@@ -12161,8 +12411,119 @@ if (markNotificationsReadBtn) {
 }
 
 // =========================================
+// BRICK SELLER — TOAST NOTIFICATION HELPER
+// =========================================
+
+function showSellerToast(message, type = 'info') {
+
+    let container = document.getElementById(
+        'sellerToastContainer'
+    );
+
+    if (!container) {
+
+        container = document.createElement('div');
+
+                container.id = 'sellerToastContainer';
+
+        container.setAttribute('role', 'status');
+        container.setAttribute('aria-live', 'polite');
+        container.setAttribute('aria-atomic', 'false');
+
+        Object.assign(container.style, {
+          
+          position: 'fixed',
+            top: '20px',
+            right: '20px',
+            zIndex: '10000',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+            maxWidth: '360px',
+            width: 'calc(100% - 40px)'
+        });
+
+        document.body.appendChild(container);
+    }
+
+    const styles = {
+        success: {
+            icon: '✓',
+            color: '#10b981'
+        },
+        info: {
+            icon: 'ℹ',
+            color: '#3b82f6'
+        },
+        warning: {
+            icon: '⚠',
+            color: '#f59e0b'
+        },
+        error: {
+            icon: '!',
+            color: '#ef4444'
+        }
+    };
+
+    const selected =
+        styles[type] || styles.info;
+
+        const toast = document.createElement('div');
+
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.setAttribute('aria-atomic', 'true');
+
+    Object.assign(toast.style, {
+     
+      
+      
+      display: 'flex',
+        alignItems: 'center',
+        gap: '12px',
+        padding: '14px 16px',
+        background: '#ffffff',
+        color: '#1f2937',
+        borderLeft: `4px solid ${selected.color}`,
+        borderRadius: '8px',
+        boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+        fontSize: '14px'
+    });
+
+    const icon = document.createElement('span');
+
+    icon.textContent = selected.icon;
+
+    icon.style.color = selected.color;
+    icon.style.fontWeight = 'bold';
+
+    const text = document.createElement('span');
+
+    text.textContent = message;
+
+    toast.append(icon, text);
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+
+        toast.remove();
+
+        if (
+            container.children.length === 0
+        ) {
+            container.remove();
+        }
+
+    }, 3500);
+}
+
+
+// =========================================
 // BRICK INBOX 5 — REAL-TIME NOTIFICATIONS
 // =========================================
+
+
 
 let notificationsChannel = null;
 
@@ -12227,17 +12588,44 @@ async function startNotificationsRealtime() {
                 },
                 async (payload) => {
 
-                    console.log(
+                                        
+                                    console.log(
                         'BRICK INBOX 5 — New notification received:',
                         payload.new
                     );
 
+                    const notification = payload.new || {};
 
-                    // Reload notifications
-                    // so the existing renderer
-                    // stays the single source of UI truth.
+                                        const toastTypeMap = {
+                        sale: 'success',
+                        inventory: 'warning',
+                        order: 'info',
+                        message: 'info',
+                        hire_purchase: 'warning',
+                        general: 'info',
+                        error: 'error'
+                    };
+
+                    if (
+                        notification.title ||
+                        notification.message
+                    ) {
+
+                        const toastMessage = [
+                            notification.title,
+                            notification.message
+                        ].filter(Boolean).join(': ');
+
+                        showSellerToast(
+                            toastMessage,
+                            toastTypeMap[notification.type] || 'info'
+                        );
+                    }
+
+                    // Keep the persistent notification centre updated.
 
                     await loadNotifications();
+                  
 
                 }
             )
@@ -12491,9 +12879,15 @@ function subscribeToSellerConversationMessages(conversationId) {
                         return;
                     }
 
-                    console.log(
+                                        console.log(
                         'BRICK N1 — Customer message received:',
                         newMessage.id
+                    );
+
+                    showSellerToast(
+                        'New customer message: ' +
+                        (newMessage.message || 'You received a message.'),
+                        'info'
                     );
 
                     // Reload the current conversation so its existing
@@ -12501,6 +12895,7 @@ function subscribeToSellerConversationMessages(conversationId) {
                     loadSellerMessages(
                         currentSellerConversationId
                     );
+                  
                 }
             )
             .subscribe(status => {
@@ -12708,6 +13103,89 @@ const endIndex = startIndex === -1
 
 let attachmentRendered = false;
 
+// NEXODRA — Render customer contact card in seller inbox.
+const contactStart = '[NEXODRA_CONTACT_CARD]';
+const contactEnd = '[/NEXODRA_CONTACT_CARD]';
+
+const contactStartIndex = rawMessage.indexOf(contactStart);
+const contactEndIndex = contactStartIndex === -1
+    ? -1
+    : rawMessage.indexOf(
+        contactEnd,
+        contactStartIndex + contactStart.length
+    );
+
+if (
+    contactStartIndex !== -1 &&
+    contactEndIndex !== -1
+) {
+    try {
+        const contactJson = rawMessage.slice(
+            contactStartIndex + contactStart.length,
+            contactEndIndex
+        );
+
+        const contact = JSON.parse(contactJson);
+
+        const contactCard = document.createElement('div');
+
+        Object.assign(contactCard.style, {
+            padding: '12px',
+            margin: '4px 0 8px',
+            background: '#ffffff',
+            color: '#1f2937',
+            border: '1px solid #d1d5db',
+            borderRadius: '14px',
+            maxWidth: '100%',
+            boxSizing: 'border-box'
+        });
+
+        const heading = document.createElement('strong');
+        heading.textContent = 'CUSTOMER CONTACT DETAILS';
+
+        Object.assign(heading.style, {
+            display: 'block',
+            marginBottom: '9px',
+            fontSize: '12px',
+            color: '#475569'
+        });
+
+        const platformLine = document.createElement('div');
+        platformLine.textContent =
+            'Platform: ' + String(contact.platform || 'Not provided');
+
+        const numberLine = document.createElement('div');
+        numberLine.textContent =
+            'Contact: ' + String(contact.phone || 'Not provided');
+
+        Object.assign(platformLine.style, {
+            marginBottom: '5px',
+            fontSize: '14px'
+        });
+
+        Object.assign(numberLine.style, {
+            fontSize: '15px',
+            fontWeight: '700'
+        });
+
+        contactCard.append(
+            heading,
+            platformLine,
+            numberLine
+        );
+
+        bubble.appendChild(contactCard);
+
+        attachmentRendered = true;
+
+    } catch (error) {
+        console.warn(
+            'Customer contact card could not be rendered:',
+            error
+        );
+    }
+}
+          
 if (startIndex !== -1 && endIndex !== -1) {
     try {
         const jsonStart = startIndex + attachmentStart.length;
@@ -17859,29 +18337,28 @@ async function loadProductsFromSupabase() {
 
     }
 
-    // Use authenticated ID when available.
-    // Otherwise, use the previously saved cache owner ID.
-    let productCacheUserId = user?.id || null;
+    
+    // =========================================
+    // SR-02 MODIFIED — AUTHENTICATED CACHE OWNER
+    // START — DO NOT RE-INSPECT THIS SECTION
+    // =========================================
 
-    if (!productCacheUserId) {
+    // Only restore products belonging to the seller
+    // already authenticated by NEXODRA_AUTH_GATE.
+    // Never fall back to a globally remembered user ID.
 
-        try {
+    const productCacheUserId =
+        authenticatedSeller.id;
 
-            productCacheUserId =
-                localStorage.getItem(
-                    'nexodraLastProductUserId'
-                );
+    console.log(
+        'SR-02 — Local product cache owner:',
+        productCacheUserId
+    );
 
-        } catch (error) {
+    // =========================================
+    // SR-02 MODIFIED — END
+    // =========================================
 
-            console.error(
-                'BRICK P1-C — Could not read saved user ID:',
-                error
-            );
-
-        }
-
-    }
 
     // =========================================
     // BRICK P1-A — LOAD LOCAL PRODUCT CACHE
@@ -23008,27 +23485,96 @@ async function nexodraCheckFounderAccess(existingSession = null) {
             } = await supabaseClient.auth.getSession();
 
             if (sessionError || !data.session) {
-                nexodraShowFounderCheckStatus('signed_out');
-                return false;
-            }
+    nexodraShowFounderCheckStatus('signed_out');
+    throw new Error(
+        'No valid Supabase session is available.'
+    );
+}
 
             session = data.session;
         }
 
         if (!session.user || !session.access_token) {
-            nexodraShowFounderCheckStatus('signed_out');
-            return false;
+    nexodraShowFounderCheckStatus('signed_out');
+    throw new Error(
+        'The Supabase session is incomplete.'
+    );
+}
+
+                let response = null;
+
+        for (let attempt = 1; attempt <= 3; attempt++) {
+
+            const controller = new AbortController();
+
+            const timeoutId = setTimeout(
+                () => controller.abort(),
+                8000
+            );
+
+            try {
+
+                response = await fetch(
+                    `${NEXODRA_API_URL}/founder-check`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            Authorization: `Bearer ${session.access_token}`
+                        },
+                        signal: controller.signal
+                    }
+                );
+
+                if (
+                    [500, 502, 503, 504].includes(response.status) &&
+                    attempt < 3
+                ) {
+                    console.warn(
+                        `FOUNDER CHECK — Temporary HTTP ${response.status}. Retry ${attempt}/3.`
+                    );
+
+                    await new Promise(resolve =>
+                        setTimeout(resolve, 800)
+                    );
+
+                    continue;
+                }
+
+                break;
+
+            if (attempt === 3) {
+
+    const networkError = new Error(
+        'Founder verification could not reach the backend after three attempts.'
+    );
+
+    networkError.code =
+        'NEXODRA_FOUNDER_NETWORK_UNAVAILABLE';
+
+    throw networkError;
+}
+
+                console.warn(
+                    `FOUNDER CHECK — Request failed. Retry ${attempt}/3.`,
+                    error.message
+                );
+
+                await new Promise(resolve =>
+                    setTimeout(resolve, 800)
+                );
+
+            } finally {
+
+                clearTimeout(timeoutId);
+
+            }
         }
 
-        const response = await fetch(
-            `${NEXODRA_API_URL}/founder-check`,
-            {
-                method: 'GET',
-                headers: {
-                    Authorization: `Bearer ${session.access_token}`
-                }
-            }
-        );
+        if (!response) {
+            throw new Error(
+                'Founder verification did not return a response.'
+            );
+        }
 
         if (response.status === 403) {
             nexodraShowFounderCheckStatus('denied');
@@ -23036,9 +23582,11 @@ async function nexodraCheckFounderAccess(existingSession = null) {
         }
 
         if (response.status === 401) {
-            nexodraShowFounderCheckStatus('signed_out');
-            return false;
-        }
+    nexodraShowFounderCheckStatus('signed_out');
+    throw new Error(
+        'Session token rejected by the server.'
+    );
+}
 
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
@@ -23052,9 +23600,11 @@ async function nexodraCheckFounderAccess(existingSession = null) {
             result.user_id === session.user.id;
 
         if (!isFounder) {
-            nexodraShowFounderCheckStatus('denied');
-            return false;
-        }
+    nexodraShowFounderCheckStatus('unavailable');
+    throw new Error(
+        'Founder verification returned an unexpected or mismatched response.'
+    );
+}
 
         window.nexodraFounderAuthorized = true;
         window.nexodraFounderUserId = session.user.id;
@@ -23062,7 +23612,8 @@ async function nexodraCheckFounderAccess(existingSession = null) {
 
         return true;
 
-    } catch (error) {
+            } catch (error) {
+
         nexodraShowFounderCheckStatus('unavailable');
 
         console.error(
@@ -23070,9 +23621,41 @@ async function nexodraCheckFounderAccess(existingSession = null) {
             error.message
         );
 
-        return false;
+        // =========================================
+        // SR-01 BRICK 4 — RETRY AFTER RECONNECTION
+        // =========================================
+
+        if (!navigator.onLine) {
+
+            console.warn(
+                'SR-01 — Founder verification unavailable offline. Waiting for reconnection.'
+            );
+
+            window.addEventListener(
+                'online',
+                () => {
+
+                    console.log(
+                        'SR-01 — Connection restored. Reloading to retry session verification.'
+                    );
+
+                    window.location.reload();
+
+                },
+                { once: true }
+            );
+        }
+
+        // =========================================
+        // SR-01 BRICK 3 — FAIL CLOSED
+        // =========================================
+
+        // Unknown verification is NOT seller authorization.
+        throw error;
+
     }
 }
+
 
 /* =========================================
    NEXODRA FOUNDER — REAL ENVIRONMENT
@@ -23377,21 +23960,46 @@ if (founderAuthorizedAfterLogin) {
 
 } else {
 
-    // Release seller features for a normal seller.
-    if (
-        !window.NEXODRA_AUTH_GATE.release(data.session.user)
-    ) {
+    // SR-01 BRICK 13 — VERIFY MODE BEFORE GATE RELEASE
 
-        loginMessage.textContent =
-            'Your account was signed in, but the app could not initialize your session. Please try again.';
+if (!window.NEXODRA_SESSION_MODE?.setVerified(data.session.user)) {
 
-        return;
-    }
+    window.NEXODRA_AUTH_GATE.pause();
+    window.NEXODRA_SESSION_MODE?.lock();
 
-    console.log(
-        'AUTH GATE — Seller login confirmed:',
-        data.session.user.id
+    loginMessage.textContent =
+        'Your session could not be verified. Please try signing in again.';
+
+    console.error(
+        'SR-01 — Could not establish verified login mode.'
     );
+
+    return;
+}
+
+if (!window.NEXODRA_AUTH_GATE.release(data.session.user)) {
+
+    window.NEXODRA_AUTH_GATE.pause();
+    window.NEXODRA_SESSION_MODE?.lock();
+
+    loginMessage.textContent =
+        'Your account was signed in, but the app could not initialize your session. Please try again.';
+
+    return;
+}
+
+// SR-01 — Remember this previously verified Seller.
+window.NEXODRA_SESSION_MODE?.rememberSeller(
+    data.session.user
+);
+
+console.log(
+    'AUTH GATE — Seller login confirmed:',
+    data.session.user.id
+);
+
+
+
 }
 
 /* =========================================
@@ -23505,8 +24113,11 @@ const authScreen =
                 error
             );
 
-            loginMessage.textContent =
-                'Something went wrong. Please try again.';
+                        loginMessage.textContent =
+                error.message &&
+                error.message.includes('Founder verification')
+                    ? 'Your account was signed in, but role verification is temporarily unavailable. Please check your connection and retry.'
+                    : 'Something went wrong. Please try again.';
 
         } finally {
 
@@ -23629,10 +24240,58 @@ return;
 
     try {
 
-        const {
-            data,
-            error
-        } = await supabaseClient.auth.getSession();
+                // =========================================
+        // SR-01 — RESILIENT LOCAL SESSION READ
+        // =========================================
+
+        let data;
+        let error;
+
+        for (let attempt = 1; attempt <= 3; attempt++) {
+
+            try {
+
+                const sessionResult =
+                    await supabaseClient.auth.getSession();
+
+                data = sessionResult.data;
+                error = sessionResult.error;
+
+            } catch (sessionReadError) {
+
+                error = sessionReadError;
+
+            }
+
+            // Session read succeeded: continue normal restoration.
+            if (!error) {
+                break;
+            }
+
+            // Do not delay normal online error handling.
+            if (navigator.onLine) {
+                break;
+            }
+
+            // Final attempt: let the existing offline fallback handle it.
+            if (attempt === 3) {
+                break;
+            }
+
+            console.warn(
+                `SR-01 — Offline session read attempt ${attempt} failed. Retrying locally.`,
+                error
+            );
+
+            await new Promise(resolve =>
+                setTimeout(resolve, 400)
+            );
+
+        }
+
+        console.log(
+            'SR-01 — Session read attempts completed.'
+        );
 
 
         
@@ -23644,6 +24303,7 @@ return;
     // A failed session check must never grant
     // access without a valid Supabase session.
     window.NEXODRA_AUTH_GATE.pause();
+    window.NEXODRA_SESSION_MODE?.lock();
 
     console.error(
         "Session check error:",
@@ -23695,12 +24355,13 @@ return;
 if (!session || !session.user) {
 
     window.NEXODRA_AUTH_GATE.pause();
+    window.NEXODRA_SESSION_MODE?.lock();
 
     console.log(
         'AUTH GATE — No authenticated session.'
     );
 
-}     
+}
 
         // No active Supabase session
 if (!session) {
@@ -23808,20 +24469,125 @@ completeNexodraStartup();
 return;
 }
 
-const founderAuthorizedOnRestore =
-    await nexodraCheckFounderAccess(session);
+// =========================================
+// SR-01 — OFFLINE SELLER SESSION RESTORE
+// =========================================
 
-        if (founderAuthorizedOnRestore) {
-            showNexodraFounderSampleScreen();
-            completeNexodraStartup();
-            return;
+let offlineSellerRestore = false;
+
+if (!navigator.onLine) {
+
+    if (
+        !window.NEXODRA_SESSION_MODE?.canRestoreSeller(
+            session.user
+        )
+    ) {
+
+        console.warn(
+            'SR-01 — No valid remembered Seller verification. Offline access denied.'
+        );
+
+        const authScreen =
+            document.getElementById('authScreen');
+
+        if (authScreen) {
+            authScreen.classList.add('active');
         }
+
+        const authMessage =
+            document.getElementById('loginMessage');
+
+        if (authMessage) {
+            authMessage.textContent =
+                'Offline access is not available for this saved account yet. Connect to the internet and retry.';
+        }
+
+        window.NEXODRA_AUTH_GATE.pause();
+        window.NEXODRA_SESSION_MODE?.lock();
+
+        completeNexodraStartup();
+        return;
+    }
+
+    offlineSellerRestore = true;
+
+    console.warn(
+        'SR-01 — Restoring previously verified Seller in offline-limited mode.'
+    );
+
+} else {
+
+    // Online: Founder verification remains mandatory.
+    let founderAuthorizedOnRestore = false;
+
+    try {
+
+        founderAuthorizedOnRestore =
+            await nexodraCheckFounderAccess(session);
+
+    } catch (error) {
+
+        const canUseOfflineSeller =
+            error?.code ===
+                'NEXODRA_FOUNDER_NETWORK_UNAVAILABLE' &&
+            window.NEXODRA_SESSION_MODE?.canRestoreSeller(
+                session.user
+            );
+
+        if (!canUseOfflineSeller) {
+            throw error;
+        }
+
+        offlineSellerRestore = true;
+
+        console.warn(
+            'SR-01 — Backend unreachable; restoring previously verified Seller in offline-limited mode.'
+        );
+    }
+
+    if (founderAuthorizedOnRestore) {
+
+        showNexodraFounderSampleScreen();
+        completeNexodraStartup();
+        return;
+    }
+
+    // Remember only after a successful online Seller verification.
+    if (!offlineSellerRestore) {
+
+        window.NEXODRA_SESSION_MODE?.rememberSeller(
+            session.user
+        );
+    }
+}
 
 // =========================================
 // AUTH GATE — SELLER ACCESS ONLY
 // =========================================
 
+// SR-01 BRICK 13 — VERIFY MODE BEFORE GATE RELEASE
+
+const sessionModeEstablished = offlineSellerRestore
+    ? window.NEXODRA_SESSION_MODE?.setOffline(session.user)
+    : window.NEXODRA_SESSION_MODE?.setVerified(session.user);
+
+if (!sessionModeEstablished) {
+
+    window.NEXODRA_AUTH_GATE.pause();
+    window.NEXODRA_SESSION_MODE?.lock();
+
+    console.error(
+        'SR-01 — Could not establish verified session mode.'
+    );
+
+    completeNexodraStartup();
+    return;
+}
+
 if (!window.NEXODRA_AUTH_GATE.release(session.user)) {
+
+    window.NEXODRA_AUTH_GATE.pause();
+    window.NEXODRA_SESSION_MODE?.lock();
 
     console.error(
         'AUTH GATE — Could not initialize seller session.'
@@ -23831,6 +24597,10 @@ if (!window.NEXODRA_AUTH_GATE.release(session.user)) {
     return;
 }
 
+
+
+
+      
 console.log(
     'AUTH GATE — Seller access confirmed:',
     session.user.id
@@ -23854,6 +24624,7 @@ if (
     );
 
     window.NEXODRA_AUTH_GATE.pause();
+    window.NEXODRA_SESSION_MODE?.lock();
 
     completeNexodraStartup();
     return;
@@ -23975,20 +24746,56 @@ completeNexodraStartup();
 
     }
 
-    catch(error) {
+       catch(error) {
 
-    console.error(
-        "Unexpected session error:",
-        error
-    );
+        console.error(
+            "Unexpected session error:",
+            error
+        );
 
-    // =========================================
-    // C8-B — FAIL-SAFE STARTUP RELEASE
-    // =========================================
+        const authMessage =
+            document.getElementById('loginMessage');
 
-    completeNexodraStartup();
+        if (authMessage) {
+            authMessage.textContent =
+                'Your saved session could not be verified. Please check your connection and retry.';
+        }
 
-}
+        const authScreen =
+            document.getElementById('authScreen');
+
+        if (authScreen) {
+
+            let retryButton =
+                document.getElementById('nexodraSessionRetryButton');
+
+            if (!retryButton) {
+
+                retryButton = document.createElement('button');
+
+                retryButton.id =
+                    'nexodraSessionRetryButton';
+
+                retryButton.type = 'button';
+                retryButton.textContent = 'Retry Session';
+
+                retryButton.style.marginTop = '12px';
+                retryButton.style.padding = '12px 20px';
+                retryButton.style.borderRadius = '8px';
+                retryButton.style.cursor = 'pointer';
+
+                retryButton.addEventListener(
+                    'click',
+                    () => window.location.reload()
+                );
+
+                authScreen.appendChild(retryButton);
+            }
+        }
+
+        completeNexodraStartup();
+
+    } 
 
 
 });
@@ -26212,6 +27019,65 @@ const endIndex = startIndex === -1
 
 let visibleMessage = rawMessage;
 
+// NEXODRA — Render customer contact card in chat history.
+const contactStart = '[NEXODRA_CONTACT_CARD]';
+const contactEnd = '[/NEXODRA_CONTACT_CARD]';
+
+const contactStartIndex = rawMessage.indexOf(contactStart);
+const contactEndIndex = contactStartIndex === -1
+    ? -1
+    : rawMessage.indexOf(
+        contactEnd,
+        contactStartIndex + contactStart.length
+    );
+
+if (
+    contactStartIndex !== -1 &&
+    contactEndIndex !== -1
+) {
+    try {
+        const contactJson = rawMessage.slice(
+            contactStartIndex + contactStart.length,
+            contactEndIndex
+        );
+
+        const contact = JSON.parse(contactJson);
+
+        const contactCard = document.createElement('div');
+        contactCard.className = 'customer-chat-contact-card';
+
+        const heading = document.createElement('strong');
+        heading.textContent = 'YOUR CONTACT DETAILS';
+
+        const platformLine = document.createElement('div');
+        platformLine.textContent =
+            'Platform: ' + String(contact.platform || 'Not provided');
+
+        const numberLine = document.createElement('div');
+        numberLine.textContent =
+            'Contact: ' + String(contact.phone || 'Not provided');
+
+        contactCard.append(
+            heading,
+            platformLine,
+            numberLine
+        );
+
+        bubble.appendChild(contactCard);
+
+        visibleMessage = (
+            rawMessage.slice(0, contactStartIndex) +
+            rawMessage.slice(contactEndIndex + contactEnd.length)
+        ).trim();
+
+    } catch (error) {
+        console.warn(
+            'Customer contact card could not be parsed:',
+            error
+        );
+    }
+}
+          
 if (startIndex !== -1 && endIndex !== -1) {
     const jsonStart = startIndex + attachmentStart.length;
     const jsonText = rawMessage.slice(jsonStart, endIndex);
@@ -26410,6 +27276,14 @@ async function sendCustomerMessage() {
 
     }
 
+      // Require the customer contact card before sending messages.
+    if (!customerContactVerified) {
+
+        showCustomerContactForm();
+
+        return;
+
+    }
 
     const message =
         customerChatInput.value.trim();
@@ -26771,6 +27645,296 @@ try {
     }
 
 }
+
+
+// =========================================
+// NEXODRA — CUSTOMER CONTACT CARD
+// =========================================
+
+let customerContactVerified = false;
+
+const customerContactForm =
+    document.getElementById('customerContactForm');
+
+const customerContactPlatform =
+    document.getElementById('customerContactPlatform');
+
+const customerContactNumber =
+    document.getElementById('customerContactNumber');
+
+const customerContactConsent =
+    document.getElementById('customerContactConsent');
+
+const customerContactSubmitBtn =
+    document.getElementById('customerContactSubmitBtn');
+
+const CUSTOMER_CONTACT_MARKER =
+    '[NEXODRA_CONTACT_CARD]';
+
+const CUSTOMER_CONTACT_END =
+    '[/NEXODRA_CONTACT_CARD]';
+
+
+async function checkCustomerContactCard() {
+
+    customerContactVerified = false;
+
+    const conversation =
+        await getCustomerConversation();
+
+    if (!conversation) {
+        return false;
+    }
+
+    const { data, error } =
+        await supabaseClient
+            .from('messages')
+            .select('message')
+            .eq('conversation_id', conversation.id);
+
+    if (error) {
+        console.error(
+            'Contact card lookup failed:',
+            error
+        );
+        return false;
+    }
+
+    customerContactVerified =
+        (data || []).some(item =>
+            String(item.message || '')
+                .includes(CUSTOMER_CONTACT_MARKER)
+        );
+
+    return customerContactVerified;
+}
+
+
+function showCustomerContactForm() {
+
+    if (!customerContactForm) {
+        return;
+    }
+
+    customerContactForm.hidden = false;
+
+    if (customerChatInput) {
+        customerChatInput.disabled = true;
+    }
+
+    if (customerChatSendBtn) {
+        customerChatSendBtn.disabled = true;
+    }
+}
+
+
+function hideCustomerContactForm() {
+
+    if (customerContactForm) {
+        customerContactForm.hidden = true;
+    }
+
+    if (customerChatInput) {
+        customerChatInput.disabled = false;
+    }
+
+    if (customerChatSendBtn) {
+        customerChatSendBtn.disabled = false;
+    }
+}
+
+
+// Show the form when the customer taps the message field.
+if (customerChatInput) {
+
+    customerChatInput.addEventListener(
+        'focus',
+        async () => {
+
+            if (customerContactVerified) {
+                return;
+            }
+
+            showCustomerContactForm();
+
+            const verified =
+                await checkCustomerContactCard();
+
+            if (verified) {
+                hideCustomerContactForm();
+                customerChatInput.focus();
+            } else {
+                showCustomerContactForm();
+            }
+
+        }
+    );
+
+}
+
+
+// Save contact details as the first chat message.
+if (customerContactSubmitBtn) {
+
+    customerContactSubmitBtn.addEventListener(
+        'click',
+        async () => {
+
+            const platform =
+                customerContactPlatform?.value || '';
+
+            const phone =
+                customerContactNumber?.value.trim() || '';
+
+            const consent =
+                customerContactConsent?.checked || false;
+
+            if (!platform || !phone || !consent) {
+                alert(
+                    'Please choose a platform, enter your contact number and agree to the contact permission.'
+                );
+                return;
+            }
+
+            if (!/^[+0-9\s().-]{7,25}$/.test(phone)) {
+                alert(
+                    'Please enter a valid contact number, including your country code.'
+                );
+                return;
+            }
+
+            customerContactSubmitBtn.disabled = true;
+
+            try {
+
+                const conversation =
+                    await getCustomerConversation();
+
+                if (!conversation) {
+                    throw new Error(
+                        'Could not open the conversation.'
+                    );
+                }
+
+                const {
+                    data: { user },
+                    error: userError
+                } = await supabaseClient.auth.getUser();
+
+                if (userError || !user) {
+                    throw new Error(
+                        'Customer identity could not be verified.'
+                    );
+                }
+
+                const contactData = {
+                    platform: platform,
+                    phone: phone
+                };
+
+                const contactMessage =
+                    CUSTOMER_CONTACT_MARKER +
+                    JSON.stringify(contactData) +
+                    CUSTOMER_CONTACT_END;
+
+                                const { data, error } =
+                    await supabaseClient
+                        .from('messages')
+                        .insert({
+                            conversation_id: conversation.id,
+                            sender_id: user.id,
+                            receiver_id: currentStoreOwnerId,
+                            message: contactMessage,
+                            read: false
+                        })
+                        .select('id')
+                        .single();
+              
+                if (error) {
+                    throw error;
+                }
+
+           // Notify seller that customer contact details arrived.
+try {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (!sessionError && session) {
+
+        const notificationResponse = await fetch(
+            `${NEXODRA_API_URL}/notifications/chat-message`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session.access_token}`
+                },
+                body: JSON.stringify({
+                    message_id: data?.id
+                })
+            }
+        );
+
+        if (!notificationResponse.ok) {
+            console.error(
+                'Contact card notification failed:',
+                await notificationResponse.text()
+            );
+        }
+
+    }
+
+} catch (notificationError) {
+
+    console.error(
+        'Contact card notification request failed:',
+        notificationError
+    );
+
+}
+              
+                customerContactVerified = true;
+
+                await supabaseClient
+                    .from('conversations')
+                    .update({
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', conversation.id);
+
+                hideCustomerContactForm();
+
+                await loadCustomerMessages();
+
+                if (customerChatInput) {
+                    customerChatInput.focus();
+                }
+
+            } catch (error) {
+
+                console.error(
+                    'Contact card submission failed:',
+                    error
+                );
+
+                alert(
+                    'Your contact details could not be saved. Please try again.'
+                );
+
+            } finally {
+
+                customerContactSubmitBtn.disabled = false;
+
+            }
+
+        }
+    );
+
+}
+
 
 // =========================================
 // CUSTOMER SEND BUTTON
@@ -32117,12 +33281,173 @@ document.getElementById('hpConfirmAgreementBtn')
         };
     }
 
+    
+    // -----------------------------------------
+    // HIRE PURCHASE — DUE DATE NOTIFICATIONS
+    // -----------------------------------------
+
+    async function createHirePurchaseDueNotifications(user, agreementList) {
+
+        if (!user || !Array.isArray(agreementList)) return;
+
+        try {
+
+            const {
+                data: existingRows,
+                error: existingError
+            } = await supabaseClient
+                .from('notifications')
+                .select('title, message')
+                .eq('user_id', user.id)
+                .eq('type', 'hire_purchase');
+
+            if (existingError) throw existingError;
+
+            const existingNotifications = existingRows || [];
+
+            const now = new Date();
+
+            const today =
+                now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0');
+
+            const todayParts = today.split('-').map(Number);
+
+            const todayUTC = Date.UTC(
+                todayParts[0],
+                todayParts[1] - 1,
+                todayParts[2]
+            );
+
+            for (const agreement of agreementList) {
+
+                const installments = Array.isArray(agreement.installments)
+                    ? agreement.installments
+                    : [];
+
+                const nextInstallment = [...installments]
+                    .filter(item =>
+                        Number(item.outstanding_amount || 0) > 0
+                    )
+                    .sort((a, b) =>
+                        Number(a.installment_number) -
+                        Number(b.installment_number)
+                    )[0];
+
+                if (!nextInstallment || !nextInstallment.due_date) {
+                    continue;
+                }
+
+                const dueDate = String(
+                    nextInstallment.due_date
+                ).slice(0, 10);
+
+                const dueParts = dueDate.split('-').map(Number);
+
+                if (
+                    dueParts.length !== 3 ||
+                    dueParts.some(value => !Number.isFinite(value))
+                ) {
+                    continue;
+                }
+
+                const dueUTC = Date.UTC(
+                    dueParts[0],
+                    dueParts[1] - 1,
+                    dueParts[2]
+                );
+
+                const daysUntilDue = Math.round(
+                    (dueUTC - todayUTC) / 86400000
+                );
+
+                let title = '';
+
+                if (daysUntilDue < 0) {
+                    title = 'Hire Purchase payment overdue';
+                } else if (daysUntilDue === 0) {
+                    title = 'Hire Purchase payment due today';
+                } else if (daysUntilDue <= 3) {
+                    title = 'Hire Purchase payment due soon';
+                } else {
+                    continue;
+                }
+
+                const agreementRef =
+                    String(agreement.id).slice(0, 8);
+
+                const installmentNumber =
+                    nextInstallment.installment_number;
+
+                const messagePrefix =
+                    `Agreement #${agreementRef} · installment #${installmentNumber}:`;
+
+                const alreadyExists = existingNotifications.some(item =>
+                    item.title === title &&
+                    String(item.message || '').startsWith(messagePrefix)
+                );
+
+                if (alreadyExists) continue;
+
+                const customerName =
+                    getCustomerName(agreement) || 'Customer';
+
+                const dueLabel = new Date(
+                    dueParts[0],
+                    dueParts[1] - 1,
+                    dueParts[2]
+                ).toLocaleDateString();
+
+                let timingMessage = '';
+
+                if (daysUntilDue < 0) {
+                    timingMessage =
+                        `is overdue by ${Math.abs(daysUntilDue)} day(s)`;
+                } else if (daysUntilDue === 0) {
+                    timingMessage = 'is due today';
+                } else {
+                    timingMessage =
+                        `is due in ${daysUntilDue} day(s)`;
+                }
+
+                const message =
+                    `${messagePrefix} ${customerName}'s payment ` +
+                    `${timingMessage} (${dueLabel}).`;
+
+                const created = await createNotification({
+                    type: 'hire_purchase',
+                    title,
+                    message,
+                    icon: 'fa-solid fa-calendar-check'
+                });
+
+                if (created) {
+                    existingNotifications.push({
+                        title,
+                        message
+                    });
+                }
+            }
+
+        } catch (error) {
+
+            console.error(
+                'Hire Purchase due notifications failed:',
+                error
+            );
+
+        }
+    }
+
     // -----------------------------------------
     // LOAD REAL AGREEMENTS FROM SUPABASE
     // -----------------------------------------
 
     async function loadAgreements() {
-        if (loading) return;
+
+      
+      if (loading) return;
 
         loading = true;
 
@@ -32192,6 +33517,7 @@ document.getElementById('hpConfirmAgreementBtn')
 
             const allInstallments = installmentRows || [];
 
+            
             // Attach installments to their agreement.
             agreements = rows.map(agreement => ({
                 ...agreement,
@@ -32202,7 +33528,14 @@ document.getElementById('hpConfirmAgreementBtn')
                 )
             }));
 
+            // Generate due-date reminders for outstanding installments.
+            await createHirePurchaseDueNotifications(
+                user,
+                agreements
+            );
+
             renderAgreements();
+
 
             console.log(
                 'HP-2: Supabase agreements loaded:',
@@ -34345,121 +35678,6 @@ if (holdSaleButton) {
 })();
 
 
-
-
-
-
-// =========================================
-// FEEDBACK-3 — OPEN AND CLOSE FEEDBACK PANEL
-// =========================================
-
-const nexodraFeedbackTrigger =
-    document.getElementById('nexodraExplorePro');
-
-const nexodraFeedbackOverlay =
-    document.getElementById('nexodraFeedbackOverlay');
-
-const nexodraFeedbackPanel =
-    document.getElementById('nexodraFeedbackPanel');
-
-const nexodraFeedbackClose =
-    document.getElementById('nexodraFeedbackClose');
-
-
-// OPEN FEEDBACK PANEL
-if (
-    nexodraFeedbackTrigger &&
-    nexodraFeedbackOverlay
-) {
-    nexodraFeedbackTrigger.addEventListener('click', () => {
-
-        nexodraFeedbackOverlay.classList.add('active');
-
-        nexodraFeedbackOverlay.setAttribute(
-            'aria-hidden',
-            'false'
-        );
-
-        document.body.style.overflow = 'hidden';
-
-        console.log(
-            'FEEDBACK-3 — Feedback panel opened.'
-        );
-
-    });
-}
-
-
-// CLOSE FEEDBACK PANEL FUNCTION
-function closeNexodraFeedbackPanel() {
-
-    if (!nexodraFeedbackOverlay) return;
-
-    nexodraFeedbackOverlay.classList.remove('active');
-
-    nexodraFeedbackOverlay.setAttribute(
-        'aria-hidden',
-        'true'
-    );
-
-    document.body.style.overflow = '';
-
-    console.log(
-        'FEEDBACK-3 — Feedback panel closed.'
-    );
-
-}
-
-
-// CLOSE BUTTON
-if (nexodraFeedbackClose) {
-
-    nexodraFeedbackClose.addEventListener(
-        'click',
-        closeNexodraFeedbackPanel
-    );
-
-}
-
-
-// CLICK OUTSIDE PANEL
-if (
-    nexodraFeedbackOverlay &&
-    nexodraFeedbackPanel
-) {
-
-    nexodraFeedbackOverlay.addEventListener(
-        'click',
-        (event) => {
-
-            if (
-                !nexodraFeedbackPanel.contains(
-                    event.target
-                )
-            ) {
-                closeNexodraFeedbackPanel();
-            }
-
-        }
-    );
-
-}
-
-
-// ESCAPE KEY
-document.addEventListener('keydown', (event) => {
-
-    if (
-        event.key === 'Escape' &&
-        nexodraFeedbackOverlay &&
-        nexodraFeedbackOverlay.classList.contains('active')
-    ) {
-        closeNexodraFeedbackPanel();
-    }
-
-});
-
-
 /* =========================================================
    NEXODRA PHASE 1 — FINANCIAL DATA FOUNDATION
    BLOCK P1-01
@@ -36198,19 +37416,37 @@ if (amountPaid > 0) {
                 saved = api.createRecord('purchases', record);
             }
 
-            if (amountPaid > 0) {
-    api.createRecord('supplierPayments', {
-        supplierId,
-        purchaseId: saved.id,
-        accountId: paidFromAccountId,
-        amount: amountPaid,
-        date: record.date,
-        method: record.paymentMethod,
-        reference: record.paymentReference,
-        source: 'purchase-entry'
-    });
-}
 
+                        const existingPayment = getRecords('supplierPayments').find(
+                payment => String(payment.purchaseId) === String(saved.id)
+            );
+
+            const paymentData = {
+                supplierId,
+                purchaseId: saved.id,
+                accountId: paidFromAccountId,
+                amount: amountPaid,
+                date: record.date,
+                method: record.paymentMethod,
+                reference: record.paymentReference,
+                source: 'purchase-entry'
+            };
+
+            if (existingPayment) {
+                api.updateRecord(
+                    'supplierPayments',
+                    existingPayment.id,
+                    paymentData
+                );
+            } else if (amountPaid > 0) {
+                api.createRecord('supplierPayments', paymentData);
+            }
+
+            window.NEXODRA_SYNC_FINANCIAL_RECORDS?.();
+
+
+
+          
             formPanel.hidden = true;
             resetForm();
             refresh();
@@ -36249,16 +37485,27 @@ if (amountPaid > 0) {
             if (!Number.isInteger(quantity) || quantity < 1) {
                 return alert('This purchase contains an invalid quantity. No stock was changed.');
             }
-            updates.push({
-                product,
-                newStock: Number(product.stock || 0) + quantity
-            });
+         
+          
+                      const existingUpdate = updates.find(
+                update => String(update.product.id) === String(product.id)
+            );
+
+            if (existingUpdate) {
+                existingUpdate.newStock += quantity;
+            } else {
+                updates.push({
+                    product,
+                    newStock: Number(product.stock || 0) + quantity
+                });
+            }
+        
         }
 
         if (!updates.length) return alert('This purchase has no items to receive.');
         if (!confirm('Receive this purchase and add its quantities to your existing inventory?')) return;
 
-        const client = window.supabaseClient;
+        const client = supabaseClient;
         if (!client || typeof client.from !== 'function') {
             return alert('The online inventory connection is not available. No stock was changed.');
         }
@@ -36269,21 +37516,26 @@ if (amountPaid > 0) {
             // Stop on the first error and attempt to restore earlier changes.
             const completed = [];
 
-            for (const update of updates) {
-                const { error } = await client
+                      for (const update of updates) {
+                const { data, error } = await client
                     .from('products')
                     .update({ stock: update.newStock })
                     .eq('id', update.product.id)
-                    .eq('owner_id', userId);
+                    .eq('owner_id', userId)
+                    .select('id')
+                    .maybeSingle();
 
-                if (error) {
+                if (error || !data) {
                     for (const previous of completed.reverse()) {
                         await client.from('products')
                             .update({ stock: previous.oldStock })
                             .eq('id', previous.product.id)
                             .eq('owner_id', userId);
                     }
-                    throw error;
+
+                    throw error || new Error(
+                        'The product stock update did not affect a matching product.'
+                    );
                 }
 
                 completed.push({
@@ -37551,7 +38803,7 @@ if (cashbookLink) {
             return;
         }
 
-        if (document.getElementById('p1PurchasePaymentAccount')) return;
+        if (document.getElementById('p1PurchasePaidFromAccount')) return;
 
         const field = document.createElement('div');
         field.className = 'p1-cashbook-field';

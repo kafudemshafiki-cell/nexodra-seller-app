@@ -847,6 +847,73 @@
      C9-D — CUSTOMER PRODUCT ATTACHMENT PREVIEW
 ========================================= -->
 
+
+<!-- NEXODRA CUSTOMER CONTACT DETAILS FORM -->
+<div
+    id="customerContactForm"
+    class="customer-contact-form"
+    hidden
+>
+    <div class="customer-contact-form-header">
+        <strong>How can the seller reach you?</strong>
+        <span>
+            Share your contact details so the seller can
+            reply even if you leave the store.
+        </span>
+    </div>
+
+    <label for="customerContactPlatform">
+        Preferred contact platform
+    </label>
+
+    <select
+        id="customerContactPlatform"
+        required
+    >
+        <option value="">Choose a platform</option>
+        <option value="WhatsApp">WhatsApp</option>
+        <option value="Telegram">Telegram</option>
+        <option value="Phone / SMS">Phone / SMS</option>
+        <option value="Signal">Signal</option>
+    </select>
+
+    <label for="customerContactNumber">
+        Contact number
+    </label>
+
+    <input
+        type="tel"
+        id="customerContactNumber"
+        placeholder="Include your country code"
+        autocomplete="tel"
+        maxlength="25"
+        required
+    >
+
+    <label class="customer-contact-consent">
+        <input
+            type="checkbox"
+            id="customerContactConsent"
+            required
+        >
+        <span>
+            I agree that the seller may contact me using
+            this number on my selected platform about
+            my enquiry.
+        </span>
+    </label>
+
+    <button
+        type="button"
+        id="customerContactSubmitBtn"
+    >
+        Continue to chat
+    </button>
+</div>
+<!-- END CUSTOMER CONTACT DETAILS FORM -->
+
+
+  
 <div class="customer-chat-composer">
 
     <!-- SELECTED PRODUCT ATTACHMENT -->
@@ -10896,6 +10963,16 @@
                 Businesses
             </button>
 
+                        <!-- Storefront Studio -->
+            <button
+                type="button"
+                class="founder-nav-item"
+                data-founder-page="storefront"
+            >
+                <i class="fa-solid fa-store"></i>
+                Storefront Studio
+            </button>
+
             <button type="button"
                 class="founder-nav-item"
                 data-founder-page="users">
@@ -12330,6 +12407,2077 @@
     </div>
 </section>
 
+          <!-- =====================================================
+     NEXODRA FOUNDER — STOREFRONT STUDIO
+     HTML ONLY — SAMPLE DATA
+====================================================== -->
+
+<section
+    id="founderStorefrontStudioPage"
+    class="founder-page fs-studio"
+    hidden
+>
+
+    <!-- STUDIO HEADER -->
+    <div class="fs-header">
+        <div>
+            <p class="fs-eyebrow">NEXODRA FOUNDER WORKSPACE</p>
+            <h2>Storefront Studio</h2>
+            <p class="fs-subtitle">
+                Create, validate, preview and publish storefront
+                templates for Nexodra sellers.
+            </p>
+        </div>
+
+        <div class="fs-header-actions">
+            <span class="fs-environment-badge">
+                <i class="fa-solid fa-flask"></i>
+                SAMPLE DATA
+            </span>
+
+            <button
+                type="button"
+                class="fs-primary-btn"
+                data-studio-screen-target="create"
+            >
+                <i class="fa-solid fa-plus"></i>
+                Create Template
+            </button>
+        </div>
+    </div>
+
+
+    <!-- STUDIO INTERNAL NAVIGATION -->
+    <nav class="fs-navigation" aria-label="Storefront Studio navigation">
+
+        <button
+            type="button"
+            class="fs-nav-item active"
+            data-studio-screen-target="overview"
+        >
+            <i class="fa-solid fa-chart-line"></i>
+            Overview
+        </button>
+
+        <button
+            type="button"
+            class="fs-nav-item"
+            data-studio-screen-target="library"
+        >
+            <i class="fa-solid fa-layer-group"></i>
+            Template Library
+        </button>
+
+        <button
+            type="button"
+            class="fs-nav-item"
+            data-studio-screen-target="create"
+        >
+            <i class="fa-solid fa-circle-plus"></i>
+            Create Template
+        </button>
+
+        <button
+            type="button"
+            class="fs-nav-item"
+            data-studio-screen-target="files"
+        >
+            <i class="fa-solid fa-code"></i>
+            Template Files
+        </button>
+
+        <button
+            type="button"
+            class="fs-nav-item"
+            data-studio-screen-target="preview"
+        >
+            <i class="fa-solid fa-display"></i>
+            Preview Lab
+        </button>
+
+        <button
+            type="button"
+            class="fs-nav-item"
+            data-studio-screen-target="publish"
+        >
+            <i class="fa-solid fa-rocket"></i>
+            Publish Center
+        </button>
+
+        <button
+            type="button"
+            class="fs-nav-item"
+            data-studio-screen-target="settings"
+        >
+            <i class="fa-solid fa-sliders"></i>
+            Template Settings
+        </button>
+
+    </nav>
+
+
+    <!-- =================================================
+         SCREEN 1 — OVERVIEW
+    ================================================== -->
+
+    <div
+        id="fsScreenOverview"
+        class="fs-screen active"
+        data-studio-screen="overview"
+    >
+
+        <div class="fs-section-heading">
+            <div>
+                <h3>Studio Overview</h3>
+                <p>
+                    Monitor your storefront template collection
+                    and publication activity.
+                </p>
+            </div>
+
+            <span class="fs-sample-label">Illustrative figures</span>
+        </div>
+
+
+        <!-- OVERVIEW STATISTICS -->
+        <div class="fs-stat-grid">
+
+            <article class="fs-stat-card">
+                <div class="fs-stat-icon">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <span>Total Templates</span>
+                <strong>18</strong>
+                <small>Across all statuses</small>
+            </article>
+
+            <article class="fs-stat-card">
+                <div class="fs-stat-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <span>Published</span>
+                <strong>10</strong>
+                <small>Available to eligible sellers</small>
+            </article>
+
+            <article class="fs-stat-card">
+                <div class="fs-stat-icon">
+                    <i class="fa-solid fa-file-pen"></i>
+                </div>
+                <span>Drafts</span>
+                <strong>5</strong>
+                <small>Not yet published</small>
+            </article>
+
+            <article class="fs-stat-card">
+                <div class="fs-stat-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <span>Pending Review</span>
+                <strong>3</strong>
+                <small>Require validation or approval</small>
+            </article>
+
+            <article class="fs-stat-card">
+                <div class="fs-stat-icon">
+                    <i class="fa-solid fa-store"></i>
+                </div>
+                <span>Stores Using Templates</span>
+                <strong>246</strong>
+                <small>Sample usage count</small>
+            </article>
+
+        </div>
+
+
+        <!-- QUICK ACTIONS -->
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>Quick Actions</h3>
+                    <p>Start a common template management task.</p>
+                </div>
+            </div>
+
+            <div class="fs-quick-actions">
+
+                <button
+                    type="button"
+                    class="fs-action-card"
+                    data-studio-screen-target="create"
+                >
+                    <i class="fa-solid fa-plus"></i>
+                    <strong>Create a Template</strong>
+                    <span>Start a new storefront design.</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="fs-action-card"
+                    data-studio-screen-target="library"
+                >
+                    <i class="fa-solid fa-folder-open"></i>
+                    <strong>Manage Templates</strong>
+                    <span>Review drafts and published templates.</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="fs-action-card"
+                    data-studio-screen-target="preview"
+                >
+                    <i class="fa-solid fa-desktop"></i>
+                    <strong>Open Preview Lab</strong>
+                    <span>Inspect a template using sample data.</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="fs-action-card"
+                    data-studio-screen-target="publish"
+                >
+                    <i class="fa-solid fa-rocket"></i>
+                    <strong>Publication Center</strong>
+                    <span>Review publication requirements.</span>
+                </button>
+
+            </div>
+        </div>
+
+
+        <!-- RECENT ACTIVITY -->
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>Recent Studio Activity</h3>
+                    <p>Example activity records for the demonstration.</p>
+                </div>
+
+                <span class="fs-status-pill fs-status-neutral">
+                    Sample activity
+                </span>
+            </div>
+
+            <div class="fs-table-wrapper">
+                <table class="fs-table">
+
+                    <thead>
+                        <tr>
+                            <th>Activity</th>
+                            <th>Template</th>
+                            <th>Action</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Template created</td>
+                            <td>Minimal Store</td>
+                            <td><span class="fs-status-pill fs-status-draft">Draft</span></td>
+                            <td>Today, 10:30</td>
+                        </tr>
+
+                        <tr>
+                            <td>Publication completed</td>
+                            <td>Urban Market</td>
+                            <td><span class="fs-status-pill fs-status-published">Published</span></td>
+                            <td>Yesterday</td>
+                        </tr>
+
+                        <tr>
+                            <td>Files updated</td>
+                            <td>Tech Grid</td>
+                            <td><span class="fs-status-pill fs-status-review">Review required</span></td>
+                            <td>Yesterday</td>
+                        </tr>
+
+                        <tr>
+                            <td>Template archived</td>
+                            <td>Classic Boutique</td>
+                            <td><span class="fs-status-pill fs-status-archived">Archived</span></td>
+                            <td>2 days ago</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SCREEN 2 — TEMPLATE LIBRARY
+    ================================================== -->
+
+    <div
+        id="fsScreenLibrary"
+        class="fs-screen"
+        data-studio-screen="library"
+        hidden
+    >
+
+        <div class="fs-section-heading">
+            <div>
+                <h3>Template Library</h3>
+                <p>
+                    Browse, inspect and manage all storefront templates.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="fs-primary-btn"
+                data-studio-screen-target="create"
+            >
+                <i class="fa-solid fa-plus"></i>
+                New Template
+            </button>
+        </div>
+
+
+        <!-- LIBRARY FILTERS -->
+        <div class="fs-filter-panel">
+
+            <div class="fs-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input
+                    type="search"
+                    id="fsTemplateSearch"
+                    placeholder="Search templates by name or ID..."
+                >
+            </div>
+
+            <select id="fsTemplateStatusFilter">
+                <option value="all">All statuses</option>
+                <option value="published">Published</option>
+                <option value="draft">Drafts</option>
+                <option value="review">Pending review</option>
+                <option value="archived">Archived</option>
+            </select>
+
+            <select id="fsTemplateCategoryFilter">
+                <option value="all">All categories</option>
+                <option value="fashion">Fashion</option>
+                <option value="electronics">Electronics</option>
+                <option value="general">General retail</option>
+                <option value="beauty">Beauty</option>
+                <option value="food">Food and grocery</option>
+            </select>
+
+            <select id="fsTemplateSort">
+                <option value="recent">Recently updated</option>
+                <option value="name">Name</option>
+                <option value="usage">Most used</option>
+                <option value="published">Publication date</option>
+            </select>
+
+        </div>
+
+
+        <!-- TEMPLATE LIBRARY GRID -->
+        <div class="fs-template-grid" id="fsTemplateGrid">
+
+            <!-- TEMPLATE CARD 1 -->
+            <article
+                class="fs-template-card"
+                data-template-id="urban-market"
+                data-template-status="published"
+            >
+
+                <div class="fs-template-preview fs-preview-urban">
+                    <span class="fs-preview-placeholder">
+                        <i class="fa-solid fa-store"></i>
+                        URBAN MARKET
+                    </span>
+                    <span class="fs-status-pill fs-status-published">
+                        Published
+                    </span>
+                </div>
+
+                <div class="fs-template-card-body">
+
+                    <div class="fs-template-card-title">
+                        <h4>Urban Market</h4>
+                        <span class="fs-featured-label">
+                            <i class="fa-solid fa-star"></i>
+                            Featured
+                        </span>
+                    </div>
+
+                    <p>
+                        A modern retail storefront with a clean
+                        product-focused layout.
+                    </p>
+
+                    <div class="fs-template-meta">
+                        <span>ID: urban-market</span>
+                        <span>Version 1.2.0</span>
+                    </div>
+
+                    <div class="fs-template-usage">
+                        <span><i class="fa-solid fa-store"></i> 86 stores</span>
+                        <span><i class="fa-solid fa-calendar"></i> Updated recently</span>
+                    </div>
+
+                    <div class="fs-card-actions">
+                        <button type="button" data-template-action="preview">
+                            Preview
+                        </button>
+                        <button type="button" data-template-action="manage">
+                            Manage
+                        </button>
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- TEMPLATE CARD 2 -->
+            <article
+                class="fs-template-card"
+                data-template-id="minimal-store"
+                data-template-status="draft"
+            >
+
+                <div class="fs-template-preview fs-preview-minimal">
+                    <span class="fs-preview-placeholder">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        MINIMAL STORE
+                    </span>
+                    <span class="fs-status-pill fs-status-draft">
+                        Draft
+                    </span>
+                </div>
+
+                <div class="fs-template-card-body">
+
+                    <div class="fs-template-card-title">
+                        <h4>Minimal Store</h4>
+                    </div>
+
+                    <p>
+                        A simple and spacious layout for independent
+                        sellers and small collections.
+                    </p>
+
+                    <div class="fs-template-meta">
+                        <span>ID: minimal-store</span>
+                        <span>Version 0.1.0</span>
+                    </div>
+
+                    <div class="fs-template-usage">
+                        <span><i class="fa-solid fa-store"></i> 0 stores</span>
+                        <span><i class="fa-solid fa-pen"></i> Draft version</span>
+                    </div>
+
+                    <div class="fs-card-actions">
+                        <button type="button" data-template-action="edit">
+                            Edit Draft
+                        </button>
+                        <button type="button" data-template-action="preview">
+                            Preview
+                        </button>
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- TEMPLATE CARD 3 -->
+            <article
+                class="fs-template-card"
+                data-template-id="tech-grid"
+                data-template-status="review"
+            >
+
+                <div class="fs-template-preview fs-preview-tech">
+                    <span class="fs-preview-placeholder">
+                        <i class="fa-solid fa-laptop"></i>
+                        TECH GRID
+                    </span>
+                    <span class="fs-status-pill fs-status-review">
+                        Pending review
+                    </span>
+                </div>
+
+                <div class="fs-template-card-body">
+
+                    <div class="fs-template-card-title">
+                        <h4>Tech Grid</h4>
+                    </div>
+
+                    <p>
+                        A structured electronics storefront with
+                        category-focused product discovery.
+                    </p>
+
+                    <div class="fs-template-meta">
+                        <span>ID: tech-grid</span>
+                        <span>Version 1.0.0</span>
+                    </div>
+
+                    <div class="fs-template-usage">
+                        <span><i class="fa-solid fa-store"></i> 24 stores</span>
+                        <span><i class="fa-solid fa-shield"></i> Review needed</span>
+                    </div>
+
+                    <div class="fs-card-actions">
+                        <button type="button" data-template-action="preview">
+                            Preview
+                        </button>
+                        <button type="button" data-template-action="manage">
+                            Review
+                        </button>
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- TEMPLATE CARD 4 -->
+            <article
+                class="fs-template-card"
+                data-template-id="classic-boutique"
+                data-template-status="archived"
+            >
+
+                <div class="fs-template-preview fs-preview-classic">
+                    <span class="fs-preview-placeholder">
+                        <i class="fa-solid fa-shirt"></i>
+                        CLASSIC BOUTIQUE
+                    </span>
+                    <span class="fs-status-pill fs-status-archived">
+                        Archived
+                    </span>
+                </div>
+
+                <div class="fs-template-card-body">
+
+                    <div class="fs-template-card-title">
+                        <h4>Classic Boutique</h4>
+                    </div>
+
+                    <p>
+                        A traditional boutique layout retained
+                        for existing stores.
+                    </p>
+
+                    <div class="fs-template-meta">
+                        <span>ID: classic-boutique</span>
+                        <span>Version 1.0.0</span>
+                    </div>
+
+                    <div class="fs-template-usage">
+                        <span><i class="fa-solid fa-store"></i> 12 stores</span>
+                        <span><i class="fa-solid fa-box-archive"></i> Retired</span>
+                    </div>
+
+                    <div class="fs-card-actions">
+                        <button type="button" data-template-action="manage">
+                            Manage
+                        </button>
+                        <button type="button" data-template-action="duplicate">
+                            Duplicate
+                        </button>
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <div class="fs-empty-state" id="fsLibraryEmptyState" hidden>
+            <i class="fa-solid fa-folder-open"></i>
+            <h3>No templates found</h3>
+            <p>Try changing your search or filters.</p>
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SCREEN 3 — CREATE TEMPLATE
+    ================================================== -->
+
+    <div
+        id="fsScreenCreate"
+        class="fs-screen"
+        data-studio-screen="create"
+        hidden
+    >
+
+        <div class="fs-section-heading">
+            <div>
+                <h3>Create a Storefront Template</h3>
+                <p>
+                    Define the template details before adding its files.
+                </p>
+            </div>
+
+            <span class="fs-status-pill fs-status-draft">
+                New draft
+            </span>
+        </div>
+
+
+        <!-- CREATION STEPS -->
+        <div class="fs-step-indicator">
+
+            <div class="fs-step active">
+                <span>1</span>
+                <small>Details</small>
+            </div>
+
+            <div class="fs-step">
+                <span>2</span>
+                <small>Files</small>
+            </div>
+
+            <div class="fs-step">
+                <span>3</span>
+                <small>Preview</small>
+            </div>
+
+            <div class="fs-step">
+                <span>4</span>
+                <small>Review</small>
+            </div>
+
+        </div>
+
+
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>Template Information</h3>
+                    <p>
+                        These details identify the template in the
+                        Founder workspace.
+                    </p>
+                </div>
+            </div>
+
+
+            <form id="fsCreateTemplateForm">
+
+                <div class="fs-form-grid">
+
+                    <div class="fs-form-group">
+                        <label for="fsTemplateName">
+                            Template Name
+                        </label>
+                        <input
+                            type="text"
+                            id="fsTemplateName"
+                            name="templateName"
+                            placeholder="Example: Modern Boutique"
+                            required
+                        >
+                        <small>Name displayed in the Founder library.</small>
+                    </div>
+
+
+                    <div class="fs-form-group">
+                        <label for="fsTemplateId">
+                            Permanent Template ID
+                        </label>
+                        <input
+                            type="text"
+                            id="fsTemplateId"
+                            name="templateId"
+                            placeholder="modern-boutique"
+                            required
+                        >
+                        <small>
+                            Unique identifier. Changing an ID after
+                            publication should be restricted.
+                        </small>
+                    </div>
+
+
+                    <div class="fs-form-group fs-form-full">
+                        <label for="fsTemplateDescription">
+                            Seller-Facing Description
+                        </label>
+                        <textarea
+                            id="fsTemplateDescription"
+                            name="templateDescription"
+                            rows="4"
+                            placeholder="Describe what sellers can expect from this storefront..."
+                            required
+                        ></textarea>
+                    </div>
+
+
+                    <div class="fs-form-group">
+                        <label for="fsTemplateCategory">
+                            Category
+                        </label>
+                        <select
+                            id="fsTemplateCategory"
+                            name="templateCategory"
+                            required
+                        >
+                            <option value="">Choose a category</option>
+                            <option value="general">General retail</option>
+                            <option value="fashion">Fashion</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="beauty">Beauty</option>
+                            <option value="food">Food and grocery</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+
+                    <div class="fs-form-group">
+                        <label for="fsTemplateVersion">
+                            Initial Version
+                        </label>
+                        <input
+                            type="text"
+                            id="fsTemplateVersion"
+                            name="templateVersion"
+                            value="1.0.0"
+                            placeholder="1.0.0"
+                            required
+                        >
+                        <small>Use a version format such as 1.0.0.</small>
+                    </div>
+
+
+                    <div class="fs-form-group fs-form-full">
+                        <label for="fsTemplateTags">
+                            Search Tags
+                        </label>
+                        <input
+                            type="text"
+                            id="fsTemplateTags"
+                            name="templateTags"
+                            placeholder="modern, clean, retail, responsive"
+                        >
+                        <small>Separate tags with commas.</small>
+                    </div>
+
+
+                    <div class="fs-form-group fs-form-full">
+                        <label for="fsTemplatePreviewImage">
+                            16:9 Template Preview Image
+                        </label>
+
+                        <div class="fs-upload-area">
+                            <i class="fa-solid fa-image"></i>
+                            <strong>Choose a preview image</strong>
+                            <span>
+                                Recommended dimensions: 1280 × 720 pixels.
+                            </span>
+
+                            <input
+                                type="file"
+                                id="fsTemplatePreviewImage"
+                                name="templatePreviewImage"
+                                accept="image/png,image/jpeg,image/webp"
+                            >
+                        </div>
+
+                        <div
+                            class="fs-image-preview"
+                            id="fsTemplateImagePreview"
+                            hidden
+                        >
+                            <img
+                                id="fsTemplatePreviewImageOutput"
+                                alt="Selected template preview"
+                            >
+                        </div>
+                    </div>
+
+
+                    <div class="fs-form-group fs-form-full">
+                        <label for="fsFounderNotes">
+                            Private Founder Notes
+                        </label>
+                        <textarea
+                            id="fsFounderNotes"
+                            name="founderNotes"
+                            rows="3"
+                            placeholder="Internal notes. These are not shown to sellers."
+                        ></textarea>
+                        <small>
+                            Internal notes are separate from the
+                            seller-facing description.
+                        </small>
+                    </div>
+
+                </div>
+
+
+                <div class="fs-form-footer">
+                    <button
+                        type="reset"
+                        class="fs-secondary-btn"
+                    >
+                        Clear Form
+                    </button>
+
+                    <button
+                        type="button"
+                        class="fs-primary-btn"
+                        data-studio-screen-target="files"
+                    >
+                        Continue to Files
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <div class="fs-info-banner">
+            <i class="fa-solid fa-circle-info"></i>
+            <p>
+                Creating a template starts a draft. It does not make
+                the template visible to sellers or publish it.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SCREEN 4 — TEMPLATE FILES
+    ================================================== -->
+
+    <div
+        id="fsScreenFiles"
+        class="fs-screen"
+        data-studio-screen="files"
+        hidden
+    >
+
+        <div class="fs-section-heading">
+            <div>
+                <h3>Template Files</h3>
+                <p>
+                    Add and manage the three required storefront files.
+                </p>
+            </div>
+
+            <span class="fs-status-pill fs-status-draft">
+                Draft workspace
+            </span>
+        </div>
+
+
+        <div class="fs-info-banner">
+            <i class="fa-solid fa-circle-info"></i>
+            <p>
+                Every template must contain exactly these three
+                primary files: index.html, style.css and app.js.
+                Uploaded code must pass security and compatibility
+                validation before publication.
+            </p>
+        </div>
+
+
+        <!-- REQUIRED FILES -->
+        <div class="fs-file-grid">
+
+            <article class="fs-file-card">
+
+                <div class="fs-file-icon fs-file-html">
+                    <i class="fa-brands fa-html5"></i>
+                </div>
+
+                <div class="fs-file-content">
+                    <h4>index.html</h4>
+                    <p>Storefront structure and page elements.</p>
+                    <span class="fs-file-state" id="fsHtmlFileState">
+                        No file uploaded
+                    </span>
+                </div>
+
+                <label class="fs-file-upload-btn">
+                    <i class="fa-solid fa-upload"></i>
+                    Choose File
+                    <input
+                        type="file"
+                        id="fsHtmlFile"
+                        accept=".html,text/html"
+                    >
+                </label>
+
+                <button
+                    type="button"
+                    class="fs-file-view-btn"
+                    data-file-view="html"
+                >
+                    View
+                </button>
+
+            </article>
+
+
+            <article class="fs-file-card">
+
+                <div class="fs-file-icon fs-file-css">
+                    <i class="fa-brands fa-css3-alt"></i>
+                </div>
+
+                <div class="fs-file-content">
+                    <h4>style.css</h4>
+                    <p>Visual design, layout and responsive styling.</p>
+                    <span class="fs-file-state" id="fsCssFileState">
+                        No file uploaded
+                    </span>
+                </div>
+
+                <label class="fs-file-upload-btn">
+                    <i class="fa-solid fa-upload"></i>
+                    Choose File
+                    <input
+                        type="file"
+                        id="fsCssFile"
+                        accept=".css,text/css"
+                    >
+                </label>
+
+                <button
+                    type="button"
+                    class="fs-file-view-btn"
+                    data-file-view="css"
+                >
+                    View
+                </button>
+
+            </article>
+
+
+            <article class="fs-file-card">
+
+                <div class="fs-file-icon fs-file-js">
+                    <i class="fa-brands fa-js"></i>
+                </div>
+
+                <div class="fs-file-content">
+                    <h4>app.js</h4>
+                    <p>Storefront interactions and template logic.</p>
+                    <span class="fs-file-state" id="fsJsFileState">
+                        No file uploaded
+                    </span>
+                </div>
+
+                <label class="fs-file-upload-btn">
+                    <i class="fa-solid fa-upload"></i>
+                    Choose File
+                    <input
+                        type="file"
+                        id="fsJsFile"
+                        accept=".js,text/javascript"
+                    >
+                </label>
+
+                <button
+                    type="button"
+                    class="fs-file-view-btn"
+                    data-file-view="js"
+                >
+                    View
+                </button>
+
+            </article>
+
+        </div>
+
+
+        <!-- FILE VALIDATION -->
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>File Validation</h3>
+                    <p>
+                        Example validation checklist for the selected
+                        template files.
+                    </p>
+                </div>
+
+                <span
+                    class="fs-status-pill fs-status-neutral"
+                    id="fsFileValidationStatus"
+                >
+                    Not checked
+                </span>
+            </div>
+
+            <div class="fs-check-list">
+
+                <div class="fs-check-item" data-file-check="html">
+                    <i class="fa-regular fa-circle"></i>
+                    <span>index.html uploaded and readable</span>
+                </div>
+
+                <div class="fs-check-item" data-file-check="css">
+                    <i class="fa-regular fa-circle"></i>
+                    <span>style.css uploaded and readable</span>
+                </div>
+
+                <div class="fs-check-item" data-file-check="js">
+                    <i class="fa-regular fa-circle"></i>
+                    <span>app.js uploaded and readable</span>
+                </div>
+
+                <div class="fs-check-item" data-file-check="names">
+                    <i class="fa-regular fa-circle"></i>
+                    <span>Required file names are correct</span>
+                </div>
+
+                <div class="fs-check-item" data-file-check="syntax">
+                    <i class="fa-regular fa-circle"></i>
+                    <span>Code syntax checks passed</span>
+                </div>
+
+                <div class="fs-check-item" data-file-check="security">
+                    <i class="fa-regular fa-circle"></i>
+                    <span>Security and integration review passed</span>
+                </div>
+
+            </div>
+
+            <div class="fs-panel-actions">
+                <button
+                    type="button"
+                    class="fs-secondary-btn"
+                    id="fsValidateFilesBtn"
+                >
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Run Sample Validation
+                </button>
+
+                <button
+                    type="button"
+                    class="fs-primary-btn"
+                    data-studio-screen-target="preview"
+                >
+                    Continue to Preview
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+        </div>
+
+
+        <!-- FILE VIEWER -->
+        <div class="fs-panel" id="fsFileViewerPanel" hidden>
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3 id="fsFileViewerTitle">File Viewer</h3>
+                    <p>Selected template file content.</p>
+                </div>
+
+                <button
+                    type="button"
+                    class="fs-secondary-btn"
+                    id="fsCloseFileViewer"
+                >
+                    Close
+                </button>
+            </div>
+
+            <pre class="fs-code-viewer"><code id="fsFileViewerContent">No file selected.</code></pre>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SCREEN 5 — PREVIEW LAB
+    ================================================== -->
+
+    <div
+        id="fsScreenPreview"
+        class="fs-screen"
+        data-studio-screen="preview"
+        hidden
+    >
+
+        <div class="fs-section-heading">
+            <div>
+                <h3>Preview Lab</h3>
+                <p>
+                    Test the storefront using controlled sample
+                    seller and product data.
+                </p>
+            </div>
+
+            <span class="fs-status-pill fs-status-neutral">
+                Demo environment
+            </span>
+        </div>
+
+
+        <!-- PREVIEW CONTROLS -->
+        <div class="fs-preview-toolbar">
+
+            <div class="fs-preview-toolbar-group">
+
+                <label for="fsPreviewTemplate">
+                    Template
+                </label>
+
+                <select id="fsPreviewTemplate">
+                    <option value="urban-market">Urban Market</option>
+                    <option value="minimal-store">Minimal Store</option>
+                    <option value="tech-grid">Tech Grid</option>
+                </select>
+
+            </div>
+
+
+            <div class="fs-preview-toolbar-group">
+
+                <label for="fsPreviewData">
+                    Sample Store Data
+                </label>
+
+                <select id="fsPreviewData">
+                    <option value="fashion">Fashion store</option>
+                    <option value="electronics">Electronics store</option>
+                    <option value="empty">Empty store</option>
+                    <option value="large">Large product collection</option>
+                </select>
+
+            </div>
+
+
+            <div class="fs-preview-device-controls">
+                <button
+                    type="button"
+                    class="active"
+                    data-preview-device="desktop"
+                    aria-label="Desktop preview"
+                >
+                    <i class="fa-solid fa-desktop"></i>
+                </button>
+
+                <button
+                    type="button"
+                    data-preview-device="tablet"
+                    aria-label="Tablet preview"
+                >
+                    <i class="fa-solid fa-tablet-screen-button"></i>
+                </button>
+
+                <button
+                    type="button"
+                    data-preview-device="mobile"
+                    aria-label="Mobile preview"
+                >
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </button>
+            </div>
+
+
+            <div class="fs-preview-toolbar-actions">
+                <button
+                    type="button"
+                    class="fs-secondary-btn"
+                    id="fsRefreshPreviewBtn"
+                >
+                    <i class="fa-solid fa-rotate"></i>
+                    Refresh
+                </button>
+
+                <button
+                    type="button"
+                    class="fs-secondary-btn"
+                    id="fsFullscreenPreviewBtn"
+                >
+                    <i class="fa-solid fa-expand"></i>
+                    Full Screen
+                </button>
+            </div>
+
+        </div>
+
+
+        <!-- PREVIEW WORKSPACE -->
+        <div class="fs-preview-workspace">
+
+            <div
+                class="fs-preview-viewport fs-device-desktop"
+                id="fsPreviewViewport"
+            >
+
+                <div class="fs-demo-store">
+
+                    <div class="fs-demo-announcement">
+                        Free delivery on selected orders
+                    </div>
+
+                    <header class="fs-demo-header">
+
+                        <div class="fs-demo-brand">
+                            NEXO<span>DRA</span>
+                        </div>
+
+                        <nav class="fs-demo-store-nav">
+                            <a href="#fsDemoProducts">Shop</a>
+                            <a href="#fsDemoCategories">Categories</a>
+                            <a href="#fsDemoAbout">About</a>
+                        </nav>
+
+                        <div class="fs-demo-header-actions">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <i class="fa-regular fa-user"></i>
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
+
+                    </header>
+
+
+                    <section class="fs-demo-hero">
+
+                        <div>
+                            <span>DEMO STOREFRONT</span>
+                            <h2>Discover Your Next Favourite</h2>
+                            <p>
+                                A sample storefront powered by
+                                demonstration products and content.
+                            </p>
+                            <button type="button">
+                                Explore Collection
+                            </button>
+                        </div>
+
+                    </section>
+
+
+                    <section
+                        class="fs-demo-categories"
+                        id="fsDemoCategories"
+                    >
+                        <h3>Explore Categories</h3>
+
+                        <div class="fs-demo-category-list">
+                            <span>New Arrivals</span>
+                            <span>Popular</span>
+                            <span>Collections</span>
+                            <span>Accessories</span>
+                        </div>
+                    </section>
+
+
+                    <section
+                        class="fs-demo-products"
+                        id="fsDemoProducts"
+                    >
+
+                        <div class="fs-demo-section-heading">
+                            <div>
+                                <span>OUR COLLECTION</span>
+                                <h3>Featured Products</h3>
+                            </div>
+                            <span>Sample products</span>
+                        </div>
+
+
+                        <div class="fs-demo-product-grid">
+
+                            <article class="fs-demo-product">
+                                <div class="fs-demo-product-image">
+                                    <i class="fa-solid fa-shirt"></i>
+                                </div>
+                                <h4>Everyday Essential</h4>
+                                <p>€39.00</p>
+                                <button type="button">View Product</button>
+                            </article>
+
+                            <article class="fs-demo-product">
+                                <div class="fs-demo-product-image">
+                                    <i class="fa-solid fa-bag-shopping"></i>
+                                </div>
+                                <h4>Classic Carry Bag</h4>
+                                <p>€54.00</p>
+                                <button type="button">View Product</button>
+                            </article>
+
+                            <article class="fs-demo-product">
+                                <div class="fs-demo-product-image">
+                                    <i class="fa-solid fa-headphones"></i>
+                                </div>
+                                <h4>Studio Headphones</h4>
+                                <p>€89.00</p>
+                                <button type="button">View Product</button>
+                            </article>
+
+                        </div>
+
+                    </section>
+
+
+                    <footer class="fs-demo-footer" id="fsDemoAbout">
+                        <strong>Demo Store</strong>
+                        <span>Powered by Nexodra</span>
+                    </footer>
+
+                </div>
+
+            </div>
+
+
+            <!-- PREVIEW INFORMATION -->
+            <aside class="fs-preview-sidebar">
+
+                <div class="fs-panel">
+                    <h4>Preview Information</h4>
+
+                    <div class="fs-preview-info-row">
+                        <span>Template</span>
+                        <strong id="fsPreviewInfoTemplate">Urban Market</strong>
+                    </div>
+
+                    <div class="fs-preview-info-row">
+                        <span>Device</span>
+                        <strong id="fsPreviewInfoDevice">Desktop</strong>
+                    </div>
+
+                    <div class="fs-preview-info-row">
+                        <span>Data set</span>
+                        <strong id="fsPreviewInfoData">Fashion store</strong>
+                    </div>
+
+                    <div class="fs-preview-info-row">
+                        <span>Environment</span>
+                        <strong>Sample only</strong>
+                    </div>
+                </div>
+
+
+                <div class="fs-panel">
+                    <h4>Test Checklist</h4>
+
+                    <div class="fs-check-list">
+
+                        <div class="fs-check-item">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>Product layout</span>
+                        </div>
+
+                        <div class="fs-check-item">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>Responsive navigation</span>
+                        </div>
+
+                        <div class="fs-check-item">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>Product details</span>
+                        </div>
+
+                        <div class="fs-check-item">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>Cart interaction</span>
+                        </div>
+
+                        <div class="fs-check-item">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>Empty-store behaviour</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+
+        <div class="fs-info-banner">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <p>
+                This is a visual sample preview, not a live seller
+                storefront. Real template code must later run in an
+                isolated and restricted preview environment.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SCREEN 6 — PUBLISH CENTER
+    ================================================== -->
+
+    <div
+        id="fsScreenPublish"
+        class="fs-screen"
+        data-studio-screen="publish"
+        hidden
+    >
+
+        <div class="fs-section-heading">
+            <div>
+                <h3>Publish Center</h3>
+                <p>
+                    Review the template before making it available
+                    to eligible Nexodra sellers.
+                </p>
+            </div>
+
+            <span class="fs-status-pill fs-status-review">
+                Approval required
+            </span>
+        </div>
+
+
+        <!-- SELECT TEMPLATE -->
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>Publication Candidate</h3>
+                    <p>Example template selected for review.</p>
+                </div>
+            </div>
+
+            <div class="fs-publication-candidate">
+
+                <div class="fs-candidate-preview">
+                    <i class="fa-solid fa-store"></i>
+                </div>
+
+                <div class="fs-candidate-details">
+                    <h4>Minimal Store</h4>
+                    <p>A clean, modern storefront for independent sellers.</p>
+
+                    <div class="fs-template-meta">
+                        <span>ID: minimal-store</span>
+                        <span>Version: 0.1.0</span>
+                        <span>Category: General retail</span>
+                    </div>
+                </div>
+
+                <div class="fs-candidate-status">
+                    <span class="fs-status-pill fs-status-draft">
+                        Draft
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PUBLICATION CHECKLIST -->
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>Publication Requirements</h3>
+                    <p>
+                        Every required check must be completed
+                        before publication.
+                    </p>
+                </div>
+
+                <span
+                    class="fs-status-pill fs-status-neutral"
+                    id="fsPublishChecklistStatus"
+                >
+                    Not verified
+                </span>
+            </div>
+
+
+            <div class="fs-publish-checklist">
+
+                <label class="fs-publish-check">
+                    <input type="checkbox" disabled>
+                    <span>
+                        <strong>Template information complete</strong>
+                        <small>Name, unique ID, description and category.</small>
+                    </span>
+                </label>
+
+                <label class="fs-publish-check">
+                    <input type="checkbox" disabled>
+                    <span>
+                        <strong>Three required files supplied</strong>
+                        <small>index.html, style.css and app.js.</small>
+                    </span>
+                </label>
+
+                <label class="fs-publish-check">
+                    <input type="checkbox" disabled>
+                    <span>
+                        <strong>Code validation passed</strong>
+                        <small>Syntax, file structure and compatibility.</small>
+                    </span>
+                </label>
+
+                <label class="fs-publish-check">
+                    <input type="checkbox" disabled>
+                    <span>
+                        <strong>Security review passed</strong>
+                        <small>
+                            No exposed secrets or unapproved unsafe
+                            integrations.
+                        </small>
+                    </span>
+                </label>
+
+                <label class="fs-publish-check">
+                    <input type="checkbox" disabled>
+                    <span>
+                        <strong>Preview tests completed</strong>
+                        <small>Desktop, tablet, mobile and sample data.</small>
+                    </span>
+                </label>
+
+                <label class="fs-publish-check">
+                    <input type="checkbox" disabled>
+                    <span>
+                        <strong>Preview image approved</strong>
+                        <small>Valid 16:9 storefront preview image.</small>
+                    </span>
+                </label>
+
+                <label class="fs-publish-check">
+                    <input type="checkbox" disabled>
+                    <span>
+                        <strong>Storefront integration verified</strong>
+                        <small>
+                            Required Nexodra storefront interfaces
+                            and expected behaviours.
+                        </small>
+                    </span>
+                </label>
+
+            </div>
+
+        </div>
+
+
+        <!-- SELLER AVAILABILITY -->
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>Seller Availability</h3>
+                    <p>Example publication distribution settings.</p>
+                </div>
+            </div>
+
+            <div class="fs-form-grid">
+
+                <div class="fs-form-group">
+                    <label for="fsPublishVisibility">
+                        Template Visibility
+                    </label>
+                    <select id="fsPublishVisibility">
+                        <option value="all">All eligible sellers</option>
+                        <option value="selected">Founder-selected sellers</option>
+                        <option value="category">Selected categories</option>
+                    </select>
+                </div>
+
+                <div class="fs-form-group">
+                    <label for="fsPublishAvailability">
+                        Publication State
+                    </label>
+                    <select id="fsPublishAvailability">
+                        <option value="available">Available after publication</option>
+                        <option value="hidden">Published but hidden</option>
+                    </select>
+                </div>
+
+                <div class="fs-form-group fs-form-full">
+                    <label class="fs-toggle-row">
+                        <span>
+                            <strong>Featured Template</strong>
+                            <small>Allow this template to appear in featured areas.</small>
+                        </span>
+                        <input type="checkbox" id="fsPublishFeatured">
+                    </label>
+
+                    <label class="fs-toggle-row">
+                        <span>
+                            <strong>Recommended Template</strong>
+                            <small>Allow this template to appear in recommendations.</small>
+                        </span>
+                        <input type="checkbox" id="fsPublishRecommended">
+                    </label>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FINAL PUBLICATION ACTION -->
+        <div class="fs-publish-action-panel">
+
+            <div>
+                <h3>Ready to Publish?</h3>
+                <p>
+                    Publication should only be completed after
+                    server-side Founder authorization and all
+                    required validation checks.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="fs-publish-btn"
+                id="fsPublishTemplateBtn"
+                disabled
+            >
+                <i class="fa-solid fa-rocket"></i>
+                Publish Template
+            </button>
+
+        </div>
+
+
+        <div class="fs-info-banner">
+            <i class="fa-solid fa-lock"></i>
+            <p>
+                This HTML demonstration cannot authorize publication.
+                The real publish action must be protected by the
+                server, independently of the button's visibility
+                or disabled state.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SCREEN 7 — TEMPLATE SETTINGS
+    ================================================== -->
+
+    <div
+        id="fsScreenSettings"
+        class="fs-screen"
+        data-studio-screen="settings"
+        hidden
+    >
+
+        <div class="fs-section-heading">
+            <div>
+                <h3>Template Settings</h3>
+                <p>
+                    Configure template availability, versions,
+                    compatibility and lifecycle policies.
+                </p>
+            </div>
+        </div>
+
+
+        <!-- TEMPLATE SELECTION -->
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>Choose a Template</h3>
+                    <p>Select a sample template to inspect its settings.</p>
+                </div>
+            </div>
+
+            <div class="fs-form-group">
+                <label for="fsSettingsTemplate">
+                    Template
+                </label>
+
+                <select id="fsSettingsTemplate">
+                    <option value="urban-market">Urban Market</option>
+                    <option value="minimal-store">Minimal Store</option>
+                    <option value="tech-grid">Tech Grid</option>
+                    <option value="classic-boutique">Classic Boutique</option>
+                </select>
+            </div>
+
+        </div>
+
+
+        <!-- GENERAL SETTINGS -->
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>General Availability</h3>
+                    <p>Control how sellers can discover the template.</p>
+                </div>
+            </div>
+
+            <div class="fs-form-grid">
+
+                <div class="fs-form-group">
+                    <label for="fsSettingsVisibility">
+                        Visibility
+                    </label>
+                    <select id="fsSettingsVisibility">
+                        <option value="all">All eligible sellers</option>
+                        <option value="selected">Selected sellers only</option>
+                        <option value="category">Selected categories</option>
+                        <option value="hidden">Hidden from new selection</option>
+                    </select>
+                </div>
+
+                <div class="fs-form-group">
+                    <label for="fsSettingsCategory">
+                        Template Category
+                    </label>
+                    <select id="fsSettingsCategory">
+                        <option value="general">General retail</option>
+                        <option value="fashion">Fashion</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="beauty">Beauty</option>
+                        <option value="food">Food and grocery</option>
+                    </select>
+                </div>
+
+                <div class="fs-form-group fs-form-full">
+
+                    <label class="fs-toggle-row">
+                        <span>
+                            <strong>Featured</strong>
+                            <small>Show this template in featured areas.</small>
+                        </span>
+                        <input type="checkbox" id="fsSettingsFeatured">
+                    </label>
+
+                    <label class="fs-toggle-row">
+                        <span>
+                            <strong>Recommended</strong>
+                            <small>Include this template in recommendations.</small>
+                        </span>
+                        <input type="checkbox" id="fsSettingsRecommended">
+                    </label>
+
+                    <label class="fs-toggle-row">
+                        <span>
+                            <strong>Allow New Store Selection</strong>
+                            <small>
+                                Allow eligible sellers to select this template.
+                            </small>
+                        </span>
+                        <input
+                            type="checkbox"
+                            id="fsSettingsAllowSelection"
+                            checked
+                        >
+                    </label>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- VERSION POLICY -->
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>Version and Update Policy</h3>
+                    <p>
+                        Decide how future template versions affect
+                        existing seller stores.
+                    </p>
+                </div>
+            </div>
+
+            <div class="fs-form-grid">
+
+                <div class="fs-form-group">
+                    <label for="fsSettingsCurrentVersion">
+                        Current Version
+                    </label>
+                    <input
+                        type="text"
+                        id="fsSettingsCurrentVersion"
+                        value="1.2.0"
+                    >
+                </div>
+
+                <div class="fs-form-group">
+                    <label for="fsSettingsMinimumVersion">
+                        Minimum Platform Version
+                    </label>
+                    <input
+                        type="text"
+                        id="fsSettingsMinimumVersion"
+                        value="1.0.0"
+                    >
+                </div>
+
+                <div class="fs-form-group fs-form-full">
+                    <label for="fsSettingsUpdatePolicy">
+                        Existing Store Update Policy
+                    </label>
+
+                    <select id="fsSettingsUpdatePolicy">
+                        <option value="pinned">
+                            Keep existing stores on their selected version
+                        </option>
+                        <option value="opt-in">
+                            Allow sellers to opt in to updates
+                        </option>
+                        <option value="approval">
+                            Require seller approval for updates
+                        </option>
+                    </select>
+                </div>
+
+                <div class="fs-form-group fs-form-full">
+                    <label for="fsSettingsReleaseNotes">
+                        Release Notes
+                    </label>
+
+                    <textarea
+                        id="fsSettingsReleaseNotes"
+                        rows="4"
+                        placeholder="Describe changes in this version..."
+                    ></textarea>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- LIFECYCLE MANAGEMENT -->
+        <div class="fs-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>Lifecycle Management</h3>
+                    <p>Manage the template's long-term availability.</p>
+                </div>
+            </div>
+
+            <div class="fs-lifecycle-list">
+
+                <div class="fs-lifecycle-item">
+                    <div>
+                        <strong>Duplicate Template</strong>
+                        <p>Create a separate draft based on this template.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="fs-secondary-btn"
+                        data-template-management="duplicate"
+                    >
+                        Duplicate
+                    </button>
+                </div>
+
+                <div class="fs-lifecycle-item">
+                    <div>
+                        <strong>Version History</strong>
+                        <p>Review earlier versions and release notes.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="fs-secondary-btn"
+                        data-template-management="versions"
+                    >
+                        View History
+                    </button>
+                </div>
+
+                <div class="fs-lifecycle-item">
+                    <div>
+                        <strong>Store Usage</strong>
+                        <p>Review how many stores use this template.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="fs-secondary-btn"
+                        data-template-management="usage"
+                    >
+                        View Usage
+                    </button>
+                </div>
+
+                <div class="fs-lifecycle-item">
+                    <div>
+                        <strong>Archive Template</strong>
+                        <p>
+                            Prevent new selection while preserving
+                            existing stores on their assigned version.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="fs-danger-btn"
+                        data-template-management="archive"
+                    >
+                        Archive
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- EMERGENCY CONTROL -->
+        <div class="fs-panel fs-danger-panel">
+
+            <div class="fs-panel-heading">
+                <div>
+                    <h3>Emergency Template Control</h3>
+                    <p>
+                        Reserved for serious compatibility or
+                        security incidents.
+                    </p>
+                </div>
+
+                <span class="fs-status-pill fs-status-warning">
+                    Restricted action
+                </span>
+            </div>
+
+            <div class="fs-lifecycle-item">
+                <div>
+                    <strong>Disable Template</strong>
+                    <p>
+                        Temporarily stop new use of a template while
+                        an issue is investigated. Existing stores
+                        require a separately planned safe fallback
+                        or migration.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="fs-danger-btn"
+                    id="fsEmergencyDisableBtn"
+                >
+                    Emergency Disable
+                </button>
+            </div>
+
+        </div>
+
+
+        <!-- SAVE SETTINGS -->
+        <div class="fs-form-footer">
+
+            <span class="fs-save-note" id="fsSettingsSaveStatus">
+                Sample settings — not connected to a database.
+            </span>
+
+            <button
+                type="button"
+                class="fs-primary-btn"
+                id="fsSaveTemplateSettingsBtn"
+            >
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Settings
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SHARED STUDIO MODAL
+    ================================================== -->
+
+    <div
+        class="fs-modal-overlay"
+        id="fsStudioModal"
+        hidden
+        aria-hidden="true"
+    >
+
+        <div
+            class="fs-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="fsStudioModalTitle"
+        >
+
+            <div class="fs-modal-header">
+
+                <div>
+                    <p class="fs-eyebrow">NEXODRA STOREFRONT STUDIO</p>
+                    <h3 id="fsStudioModalTitle">Studio Action</h3>
+                </div>
+
+                <button
+                    type="button"
+                    id="fsStudioModalClose"
+                    aria-label="Close dialog"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+
+            <div
+                class="fs-modal-body"
+                id="fsStudioModalBody"
+            >
+                <p>Studio dialog content will appear here.</p>
+            </div>
+
+            <div
+                class="fs-modal-footer"
+                id="fsStudioModalFooter"
+            >
+                <button
+                    type="button"
+                    class="fs-secondary-btn"
+                    id="fsStudioModalCancel"
+                >
+                    Close
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- STUDIO NOTIFICATION AREA -->
+    <div
+        class="fs-notification-area"
+        id="fsStudioNotifications"
+        aria-live="polite"
+    ></div>
+
+</section>
+
+<!-- =====================================================
+     END NEXODRA FOUNDER — STOREFRONT STUDIO
+====================================================== -->
+
             <section
                 id="founderSettingsPage"
                 class="founder-page"
@@ -12781,13 +14929,13 @@
         </p>
 
         <button
-            type="button"
-            class="nexodra-promo-button"
-            id="nexodraExplorePro"
-        >
-            <span>Give Feedback</span>
-            <i class="fa-solid fa-arrow-right"></i>
-        </button>
+    type="button"
+    class="nexodra-promo-button"
+    id="nexodraOpenSupport"
+>
+    <span>Give Feedback</span>
+    <i class="fa-solid fa-arrow-right"></i>
+</button>
 
     </section>
 
@@ -13477,204 +15625,7 @@
     </div>
 
 </section>
-
-      
-<!-- =====================================
-     FEEDBACK-1 — FEEDBACK MODAL HTML
-===================================== -->
-
-<div
-    class="nexodra-feedback-overlay"
-    id="nexodraFeedbackOverlay"
-    aria-hidden="true"
->
-    <section
-        class="nexodra-feedback-panel"
-        id="nexodraFeedbackPanel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="nexodraFeedbackTitle"
-    >
-
-        <!-- HEADER -->
-        <div class="nexodra-feedback-header">
-
-            <div class="nexodra-feedback-heading-group">
-
-                <span class="nexodra-feedback-icon">
-                    <i class="fa-solid fa-message"></i>
-                </span>
-
-                <div>
-                    <h2 id="nexodraFeedbackTitle">
-                        Share your feedback
-                    </h2>
-
-                    <p>
-                        Your thoughts help us improve Nexodra.
-                    </p>
-                </div>
-
-            </div>
-
-            <button
-                type="button"
-                class="nexodra-feedback-close"
-                id="nexodraFeedbackClose"
-                aria-label="Close feedback form"
-            >
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-        </div>
-
-        <!-- FORM -->
-        <form id="nexodraFeedbackForm">
-
-            <!-- CATEGORY -->
-            <div class="nexodra-feedback-field">
-
-                <label>
-                    What would you like to tell us?
-                </label>
-
-                <div class="nexodra-feedback-categories">
-
-                    <label class="nexodra-feedback-category">
-                        <input type="radio" name="feedbackCategory" value="general" required>
-                        <span>
-                            <i class="fa-solid fa-comment-dots"></i>
-                            General feedback
-                        </span>
-                    </label>
-
-                    <label class="nexodra-feedback-category">
-                        <input type="radio" name="feedbackCategory" value="bug">
-                        <span>
-                            <i class="fa-solid fa-bug"></i>
-                            Report a problem
-                        </span>
-                    </label>
-
-                    <label class="nexodra-feedback-category">
-                        <input type="radio" name="feedbackCategory" value="feature">
-                        <span>
-                            <i class="fa-solid fa-lightbulb"></i>
-                            Feature request
-                        </span>
-                    </label>
-
-                    <label class="nexodra-feedback-category">
-                        <input type="radio" name="feedbackCategory" value="other">
-                        <span>
-                            <i class="fa-solid fa-ellipsis"></i>
-                            Something else
-                        </span>
-                    </label>
-
-                </div>
-
-            </div>
-
-            <!-- EXPERIENCE RATING -->
-            <div class="nexodra-feedback-field">
-
-                <label>
-                    How is your experience with Nexodra?
-                </label>
-
-                <div class="nexodra-feedback-ratings">
-
-                    <label>
-                        <input type="radio" name="feedbackRating" value="1" required>
-                        <span>😞</span>
-                    </label>
-
-                    <label>
-                        <input type="radio" name="feedbackRating" value="2">
-                        <span>😕</span>
-                    </label>
-
-                    <label>
-                        <input type="radio" name="feedbackRating" value="3">
-                        <span>😐</span>
-                    </label>
-
-                    <label>
-                        <input type="radio" name="feedbackRating" value="4">
-                        <span>🙂</span>
-                    </label>
-
-                    <label>
-                        <input type="radio" name="feedbackRating" value="5">
-                        <span>🤩</span>
-                    </label>
-
-                </div>
-
-            </div>
-
-            <!-- MESSAGE -->
-            <div class="nexodra-feedback-field">
-
-                <label for="nexodraFeedbackMessage">
-                    Your message
-                </label>
-
-                <textarea
-                    id="nexodraFeedbackMessage"
-                    name="feedbackMessage"
-                    placeholder="Tell us what you think, what went wrong, or what you'd like to see..."
-                    rows="4"
-                    required
-                ></textarea>
-
-            </div>
-
-            <!-- OPTIONAL EMAIL -->
-            <div class="nexodra-feedback-field">
-
-                <label for="nexodraFeedbackEmail">
-                    Email address
-                    <span>(Optional)</span>
-                </label>
-
-                <input
-                    type="email"
-                    id="nexodraFeedbackEmail"
-                    name="feedbackEmail"
-                    placeholder="Enter your email if you'd like us to respond"
-                />
-
-            </div>
-
-            <!-- SUBMIT -->
-            <button
-                type="submit"
-                class="nexodra-feedback-submit"
-                id="nexodraFeedbackSubmit"
-            >
-                <span>Submit Feedback</span>
-                <i class="fa-solid fa-arrow-right"></i>
-            </button>
-
-            <!-- STATUS MESSAGE -->
-            <div
-                class="nexodra-feedback-status"
-                id="nexodraFeedbackStatus"
-                role="status"
-                aria-live="polite"
-            ></div>
-
-            <p class="nexodra-feedback-footer">
-                Thank you for helping make Nexodra better.
-            </p>
-
-        </form>
-
-    </section>
-</div>
-
+  
 <!-- =====================================================
      NEXODRA PHASE 1 — PURCHASE MANAGEMENT
      BRICK P1-08 — STANDALONE HTML SCREEN

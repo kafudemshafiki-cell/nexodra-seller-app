@@ -487,42 +487,37 @@ body {
 }
 
 
-
 /* =========================================
-   NEXODRA BOTTOM NAVIGATION
+   NEXODRA — COMPACT ICON-ONLY BOTTOM NAV
    5 ITEMS
    Store | Sell | Post | Inbox | Profile
-========================================= */
-/* =========================================
-   NEXODRA — FLOATING PILL NAVIGATION
 ========================================= */
 
 .bottom-nav {
     position: fixed;
     left: 50%;
     right: auto;
-    bottom: 16px;
+    bottom: 12px;
     top: auto;
 
     transform: translateX(-50%);
 
-    width: calc(100% - 32px);
+    width: calc(100% - 48px);
     max-width: 460px;
-    height: 68px;
+    height: 56px;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
 
     box-sizing: border-box;
-
-    padding: 6px;
+    padding: 4px 6px;
 
     background: #ffffff;
     border: 1px solid #f1f5f9;
     border-radius: 999px;
 
-    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.12);
 
     z-index: 1000;
 }
@@ -535,17 +530,15 @@ body {
     width: auto;
     min-width: 0;
     max-width: none;
-    height: 54px;
+    height: 46px;
 
     margin: 0;
-    padding: 0 8px;
+    padding: 0;
 
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
-
-    gap: 8px;
 
     box-sizing: border-box;
 
@@ -555,13 +548,9 @@ body {
     background: transparent;
     color: #64748b;
 
-    font-size: 0.78rem;
-    font-weight: 500;
-
     cursor: pointer;
 
     transition:
-        flex 0.3s ease,
         background 0.3s ease,
         color 0.3s ease;
 }
@@ -570,15 +559,14 @@ body {
 /* Icons */
 
 .bottom-nav .nav-btn > i {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     line-height: 1;
     flex-shrink: 0;
 }
 
 
-/* Inactive labels hidden */
-
 /* Hide all navigation labels */
+
 .bottom-nav .nav-btn > span {
     display: none !important;
 }
@@ -596,18 +584,11 @@ body {
 }
 
 
-/* Active label */
-
-.bottom-nav .nav-btn.active > span {
-    display: block;
-}
-
-
 /* Post button */
 
 .bottom-nav .post-nav-btn .plus-circle {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
 
     margin: 0;
 
@@ -653,9 +634,12 @@ body {
 
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
     .bottom-nav {
-        bottom: calc(12px + env(safe-area-inset-bottom));
+        bottom: calc(10px + env(safe-area-inset-bottom));
     }
 }
+
+
+
 
 /* =========================================
    PREVENT HORIZONTAL OVERFLOW
@@ -5766,13 +5750,13 @@ body {
 }
 
 /* =========================================
-   SAASCY - 5 ITEM BOTTOM NAVIGATION
+   Nexodra - 5 ITEM BOTTOM NAVIGATION
 ========================================= */
 
 .bottom-nav {
     display: flex;
-    width: 100%;
-    max-width: 100%;
+    width: calc(100% - 48px);
+    max-width: 460px;
     overflow: hidden;
     box-sizing: border-box;
 }
@@ -17113,8 +17097,7 @@ body.store-theme-dark .bottom-nav {
     background:
         #101112 !important;
 
-    border-top:
-        1px solid var(--nx-border) !important;
+    border: 1px solid var(--nx-border) !important;
 }
 
 
@@ -31316,386 +31299,6 @@ body:not(.store-theme-dark) #salesOverviewScreen .text-action:hover {
 
 }
 
-
-/* =========================================
-   FEEDBACK-2 — FEEDBACK PANEL STYLING
-========================================= */
-
-/* BACKGROUND OVERLAY */
-.nexodra-feedback-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-
-    display: none;
-    align-items: center;
-    justify-content: center;
-
-    padding: 20px;
-
-    background: rgba(10, 15, 25, 0.55);
-
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
-
-    opacity: 0;
-    transition: opacity 0.25s ease;
-}
-
-/* OPEN STATE */
-.nexodra-feedback-overlay.active {
-    display: flex;
-    opacity: 1;
-}
-
-/* FEEDBACK PANEL */
-.nexodra-feedback-panel {
-    width: 100%;
-    max-width: 520px;
-    max-height: 90vh;
-
-    overflow-y: auto;
-
-    background: var(--card-bg, #ffffff);
-    color: var(--text-color, #1f2937);
-
-    border-radius: 18px;
-    padding: 26px;
-
-    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.25);
-
-    transform: translateY(18px) scale(0.98);
-    transition: transform 0.25s ease;
-}
-
-/* PANEL OPEN ANIMATION */
-.nexodra-feedback-overlay.active .nexodra-feedback-panel {
-    transform: translateY(0) scale(1);
-}
-
-/* HEADER */
-.nexodra-feedback-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 15px;
-
-    margin-bottom: 24px;
-}
-
-.nexodra-feedback-heading-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.nexodra-feedback-icon {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: #eaf0ff;
-    color: #3867d6;
-
-    border-radius: 12px;
-    font-size: 19px;
-}
-
-.nexodra-feedback-heading-group h2 {
-    margin: 0 0 5px;
-    font-size: 19px;
-    font-weight: 700;
-}
-
-.nexodra-feedback-heading-group p {
-    margin: 0;
-    color: #8992a2;
-    font-size: 13px;
-}
-
-/* CLOSE BUTTON */
-.nexodra-feedback-close {
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border: none;
-    border-radius: 9px;
-
-    background: transparent;
-    color: #8992a2;
-
-    font-size: 19px;
-    cursor: pointer;
-
-    transition: background 0.2s, color 0.2s;
-}
-
-.nexodra-feedback-close:hover {
-    background: #f1f3f7;
-    color: #333;
-}
-
-/* FORM FIELD GROUPS */
-.nexodra-feedback-field {
-    margin-bottom: 21px;
-}
-
-.nexodra-feedback-field > label {
-    display: block;
-    margin-bottom: 11px;
-
-    font-size: 13px;
-    font-weight: 650;
-}
-
-/* CATEGORY GRID */
-.nexodra-feedback-categories {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.nexodra-feedback-category {
-    position: relative;
-    cursor: pointer;
-}
-
-.nexodra-feedback-category input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.nexodra-feedback-category span {
-    min-height: 48px;
-
-    display: flex;
-    align-items: center;
-    gap: 9px;
-
-    padding: 11px;
-
-    border: 1px solid #e5e8ef;
-    border-radius: 10px;
-
-    background: var(--card-bg, #fff);
-
-    font-size: 12px;
-    font-weight: 550;
-
-    transition: 0.2s ease;
-}
-
-.nexodra-feedback-category span i {
-    color: #64748b;
-    font-size: 15px;
-}
-
-.nexodra-feedback-category input:checked + span {
-    border-color: #3867d6;
-    background: #f0f4ff;
-    color: #315fc5;
-}
-
-.nexodra-feedback-category input:checked + span i {
-    color: #3867d6;
-}
-
-/* KEYBOARD FOCUS */
-.nexodra-feedback-category input:focus-visible + span,
-.nexodra-feedback-ratings input:focus-visible + span {
-    outline: 2px solid #3867d6;
-    outline-offset: 3px;
-}
-
-/* EXPERIENCE RATINGS */
-.nexodra-feedback-ratings {
-    display: flex;
-    justify-content: space-between;
-    gap: 9px;
-}
-
-.nexodra-feedback-ratings label {
-    flex: 1;
-    cursor: pointer;
-}
-
-.nexodra-feedback-ratings input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.nexodra-feedback-ratings span {
-    min-height: 48px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border: 1px solid #e5e8ef;
-    border-radius: 10px;
-
-    font-size: 24px;
-
-    transition: 0.2s ease;
-}
-
-.nexodra-feedback-ratings input:checked + span {
-    border-color: #3867d6;
-    background: #f0f4ff;
-    transform: translateY(-2px);
-}
-
-/* TEXTAREA AND EMAIL INPUT */
-.nexodra-feedback-field textarea,
-.nexodra-feedback-field input[type="email"] {
-    width: 100%;
-    box-sizing: border-box;
-
-    padding: 13px 14px;
-
-    border: 1px solid #e1e5ed;
-    border-radius: 10px;
-
-    background: var(--input-bg, #fff);
-    color: inherit;
-
-    font-family: inherit;
-    font-size: 13px;
-
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.nexodra-feedback-field textarea {
-    resize: vertical;
-    min-height: 105px;
-}
-
-.nexodra-feedback-field textarea:focus,
-.nexodra-feedback-field input[type="email"]:focus {
-    border-color: #3867d6;
-    box-shadow: 0 0 0 3px rgba(56, 103, 214, 0.10);
-}
-
-.nexodra-feedback-field textarea::placeholder,
-.nexodra-feedback-field input::placeholder {
-    color: #a0a8b5;
-}
-
-.nexodra-feedback-field label span {
-    color: #8992a2;
-    font-weight: 400;
-}
-
-/* SUBMIT BUTTON */
-.nexodra-feedback-submit {
-    width: 100%;
-    min-height: 48px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-
-    border: none;
-    border-radius: 10px;
-
-    background: #3867d6;
-    color: #fff;
-
-    font-size: 14px;
-    font-weight: 650;
-
-    cursor: pointer;
-
-    transition: background 0.2s, transform 0.2s;
-}
-
-.nexodra-feedback-submit:hover {
-    background: #2855bd;
-    transform: translateY(-1px);
-}
-
-.nexodra-feedback-submit:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-    transform: none;
-}
-
-/* STATUS MESSAGE */
-.nexodra-feedback-status {
-    display: none;
-    margin-top: 14px;
-    padding: 11px 13px;
-
-    border-radius: 9px;
-    font-size: 13px;
-}
-
-.nexodra-feedback-status.success {
-    display: block;
-    background: #eaf8ef;
-    color: #207344;
-}
-
-.nexodra-feedback-status.error {
-    display: block;
-    background: #fff0f0;
-    color: #b42318;
-}
-
-/* FOOTER */
-.nexodra-feedback-footer {
-    margin: 16px 0 0;
-    text-align: center;
-
-    color: #929baa;
-    font-size: 11px;
-}
-
-/* MOBILE RESPONSIVENESS */
-@media (max-width: 600px) {
-
-    .nexodra-feedback-overlay {
-        padding: 12px;
-    }
-
-    .nexodra-feedback-panel {
-        max-height: 92vh;
-        padding: 20px 17px;
-        border-radius: 15px;
-    }
-
-    .nexodra-feedback-heading-group h2 {
-        font-size: 17px;
-    }
-
-    .nexodra-feedback-heading-group p {
-        font-size: 11px;
-    }
-
-    .nexodra-feedback-category span {
-        padding: 10px 8px;
-        font-size: 11px;
-    }
-
-    .nexodra-feedback-ratings span {
-        min-height: 43px;
-        font-size: 21px;
-    }
-}
-
 /* =========================================================
    NEXODRA PHASE 1 — EXPENSE MANAGEMENT
    BRICK P1-03 — CSS STYLING
@@ -32277,6 +31880,260 @@ body:not(.store-theme-dark) #salesOverviewScreen .text-action:hover {
 
 .reports-dashboard.p1-supplier-mode > #p1SupplierManager {
     display: flex !important;
+}
+
+
+/* ==================================================
+   NEXODRA — PURCHASE RECORD CARDS
+================================================== */
+
+.p1-purchase-record-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 14px 0;
+}
+
+.p1-purchase-record {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 12px;
+    padding: 17px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+    min-width: 0;
+}
+
+.p1-purchase-record > div:first-child {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+.p1-purchase-record-title {
+    font-size: 16px;
+    font-weight: 750;
+    color: #172033;
+    line-height: 1.35;
+    margin-bottom: 5px;
+}
+
+.p1-purchase-record-meta {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.p1-purchase-record-amount {
+    font-size: 16px;
+    font-weight: 800;
+    color: #172033;
+    text-align: right;
+    align-self: center;
+    overflow-wrap: anywhere;
+}
+
+.p1-purchase-record > div:last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #edf0f4;
+}
+
+/* Receiving status */
+
+.p1-purchase-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: capitalize;
+}
+
+.p1-purchase-status.is-received {
+    color: #087443;
+    background: #dcfce7;
+}
+
+.p1-purchase-status.is-pending {
+    color: #9a6700;
+    background: #fef3c7;
+}
+
+.p1-purchase-status.is-cancelled {
+    color: #b42318;
+    background: #fee4e2;
+}
+
+/* Record action buttons */
+
+.p1-purchase-record > div:last-child > div {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 0 !important;
+}
+
+.p1-purchase-record button {
+    min-height: 34px;
+    padding: 7px 13px;
+    border: 0;
+    border-radius: 9px;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.p1-purchase-record button[data-action="receive"] {
+    background: #172033;
+    color: #ffffff;
+}
+
+.p1-purchase-record button:active {
+    transform: scale(0.97);
+}
+
+/* Small phone screens */
+
+@media (max-width: 480px) {
+    .p1-purchase-record-list {
+        gap: 11px;
+        padding: 10px 0;
+    }
+
+    .p1-purchase-record {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .p1-purchase-record-title {
+        font-size: 15px;
+    }
+
+    .p1-purchase-record-amount {
+        font-size: 14px;
+    }
+}
+
+
+/* =========================================
+   NEXODRA — CUSTOMER CONTACT FORM
+========================================= */
+
+.customer-contact-form {
+    padding: 16px;
+    margin: 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.customer-contact-form[hidden] {
+    display: none !important;
+}
+
+.customer-contact-form-header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.customer-contact-form-header strong {
+    color: #0f172a;
+    font-size: 16px;
+}
+
+.customer-contact-form-header span {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.customer-contact-form > label:not(.customer-contact-consent) {
+    display: block;
+    margin: 12px 0 6px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#customerContactPlatform,
+#customerContactNumber {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.customer-contact-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 16px 0;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.customer-contact-consent input {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+#customerContactSubmitBtn {
+    width: 100%;
+    min-height: 46px;
+    border: none;
+    border-radius: 11px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#customerContactSubmitBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Contact card inside customer chat */
+.customer-chat-contact-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px;
+    margin: 4px 0 8px;
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid #d1d5db;
+    border-radius: 14px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.customer-chat-contact-card strong {
+    margin-bottom: 3px;
+    color: #475569;
+    font-size: 11px;
+    letter-spacing: 0.5px;
 }
 
 
@@ -37483,3 +37340,1982 @@ body {
 }
 
 /* END FOUNDER ENVIRONMENT CSS */
+
+
+/* =========================================================
+   NEXODRA FOUNDER — STOREFRONT STUDIO
+   CHAT 2 — COMPLETE CSS BRICK
+   Scoped to .fs-studio to protect existing Nexodra styles.
+========================================================= */
+
+/* ---------- BASE ---------- */
+
+.fs-studio {
+    --fs-bg: #f5f7fb;
+    --fs-surface: #ffffff;
+    --fs-surface-soft: #f8fafc;
+    --fs-text: #172033;
+    --fs-muted: #738096;
+    --fs-border: #e5eaf1;
+    --fs-primary: #3157d5;
+    --fs-primary-dark: #2445b4;
+    --fs-primary-soft: #edf2ff;
+    --fs-green: #16865b;
+    --fs-green-soft: #e8f7ef;
+    --fs-orange: #b96b13;
+    --fs-orange-soft: #fff4e5;
+    --fs-red: #c43c48;
+    --fs-red-soft: #fff0f1;
+    --fs-purple: #7755c9;
+    --fs-purple-soft: #f2edff;
+    --fs-shadow: 0 8px 28px rgba(24, 39, 75, 0.055);
+
+    width: 100%;
+    min-width: 0;
+    color: var(--fs-text);
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.fs-studio *,
+.fs-studio *::before,
+.fs-studio *::after {
+    box-sizing: border-box;
+}
+
+.fs-studio [hidden] {
+    display: none !important;
+}
+
+.fs-studio button,
+.fs-studio input,
+.fs-studio select,
+.fs-studio textarea {
+    font: inherit;
+}
+
+.fs-studio button {
+    cursor: pointer;
+}
+
+.fs-studio button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.fs-studio button:focus-visible,
+.fs-studio input:focus-visible,
+.fs-studio select:focus-visible,
+.fs-studio textarea:focus-visible {
+    outline: 3px solid rgba(49, 87, 213, 0.22);
+    outline-offset: 2px;
+}
+
+.fs-studio p {
+    color: var(--fs-muted);
+    line-height: 1.6;
+}
+
+.fs-studio h2,
+.fs-studio h3,
+.fs-studio h4 {
+    color: var(--fs-text);
+    line-height: 1.3;
+}
+
+
+/* ---------- STUDIO HEADER ---------- */
+
+.fs-studio .fs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 25px;
+}
+
+.fs-studio .fs-eyebrow {
+    margin: 0 0 8px;
+    color: var(--fs-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.fs-studio .fs-header h2 {
+    margin: 0;
+    font-size: clamp(23px, 3vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.fs-studio .fs-subtitle {
+    margin: 8px 0 0;
+    max-width: 620px;
+    font-size: 13px;
+}
+
+.fs-studio .fs-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.fs-studio .fs-environment-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: var(--fs-purple);
+    background: var(--fs-purple-soft);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+
+/* ---------- BUTTONS ---------- */
+
+.fs-studio .fs-primary-btn,
+.fs-studio .fs-secondary-btn,
+.fs-studio .fs-danger-btn,
+.fs-studio .fs-publish-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    min-height: 41px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.fs-studio .fs-primary-btn {
+    border: 1px solid var(--fs-primary);
+    color: #ffffff;
+    background: var(--fs-primary);
+}
+
+.fs-studio .fs-primary-btn:hover:not(:disabled) {
+    background: var(--fs-primary-dark);
+    transform: translateY(-1px);
+}
+
+.fs-studio .fs-secondary-btn {
+    border: 1px solid var(--fs-border);
+    color: var(--fs-text);
+    background: #ffffff;
+}
+
+.fs-studio .fs-secondary-btn:hover:not(:disabled) {
+    border-color: var(--fs-primary);
+    color: var(--fs-primary);
+    background: var(--fs-primary-soft);
+}
+
+.fs-studio .fs-danger-btn {
+    border: 1px solid #f1cbd0;
+    color: var(--fs-red);
+    background: #ffffff;
+}
+
+.fs-studio .fs-danger-btn:hover:not(:disabled) {
+    background: var(--fs-red-soft);
+}
+
+.fs-studio .fs-publish-btn {
+    min-height: 46px;
+    padding: 12px 20px;
+    border: 1px solid var(--fs-green);
+    color: #ffffff;
+    background: var(--fs-green);
+}
+
+.fs-studio .fs-publish-btn:hover:not(:disabled) {
+    background: #116e4a;
+}
+
+
+/* ---------- STUDIO NAVIGATION ---------- */
+
+.fs-studio .fs-navigation {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    margin-bottom: 25px;
+    padding: 7px;
+    overflow-x: auto;
+    border: 1px solid var(--fs-border);
+    border-radius: 12px;
+    background: var(--fs-surface);
+    scrollbar-width: thin;
+}
+
+.fs-studio .fs-nav-item {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 13px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--fs-muted);
+    background: transparent;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.fs-studio .fs-nav-item:hover {
+    color: var(--fs-primary);
+    background: var(--fs-primary-soft);
+}
+
+.fs-studio .fs-nav-item.active {
+    color: #ffffff;
+    background: var(--fs-primary);
+}
+
+
+/* ---------- SCREEN DISPLAY ---------- */
+
+.fs-studio .fs-screen {
+    width: 100%;
+    min-width: 0;
+    animation: fsFadeIn 0.22s ease;
+}
+
+.fs-studio .fs-screen[hidden] {
+    display: none !important;
+}
+
+@keyframes fsFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ---------- SECTION HEADINGS ---------- */
+
+.fs-studio .fs-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.fs-studio .fs-section-heading h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.fs-studio .fs-section-heading p {
+    margin: 6px 0 0;
+    font-size: 12px;
+}
+
+.fs-studio .fs-sample-label {
+    color: var(--fs-muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+/* ---------- PANELS ---------- */
+
+.fs-studio .fs-panel {
+    min-width: 0;
+    margin-bottom: 20px;
+    padding: 21px;
+    border: 1px solid var(--fs-border);
+    border-radius: 13px;
+    background: var(--fs-surface);
+    box-shadow: var(--fs-shadow);
+}
+
+.fs-studio .fs-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 19px;
+}
+
+.fs-studio .fs-panel-heading h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.fs-studio .fs-panel-heading p {
+    margin: 5px 0 0;
+    font-size: 11px;
+}
+
+
+/* ---------- STATUS PILLS ---------- */
+
+.fs-studio .fs-status-pill {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.fs-studio .fs-status-published {
+    color: var(--fs-green);
+    background: var(--fs-green-soft);
+}
+
+.fs-studio .fs-status-draft {
+    color: var(--fs-orange);
+    background: var(--fs-orange-soft);
+}
+
+.fs-studio .fs-status-review {
+    color: var(--fs-purple);
+    background: var(--fs-purple-soft);
+}
+
+.fs-studio .fs-status-archived {
+    color: #657185;
+    background: #edf0f4;
+}
+
+.fs-studio .fs-status-neutral {
+    color: #526177;
+    background: #edf1f6;
+}
+
+.fs-studio .fs-status-warning {
+    color: var(--fs-red);
+    background: var(--fs-red-soft);
+}
+
+
+/* ---------- OVERVIEW STATISTICS ---------- */
+
+.fs-studio .fs-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.fs-studio .fs-stat-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid var(--fs-border);
+    border-radius: 12px;
+    background: var(--fs-surface);
+    box-shadow: var(--fs-shadow);
+}
+
+.fs-studio .fs-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    margin-bottom: 13px;
+    border-radius: 9px;
+    color: var(--fs-primary);
+    background: var(--fs-primary-soft);
+    font-size: 14px;
+}
+
+.fs-studio .fs-stat-card > span {
+    color: var(--fs-muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.fs-studio .fs-stat-card strong {
+    margin: 5px 0;
+    color: var(--fs-text);
+    font-size: 26px;
+    font-weight: 850;
+    letter-spacing: -1px;
+}
+
+.fs-studio .fs-stat-card small {
+    color: var(--fs-muted);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+
+/* ---------- QUICK ACTIONS ---------- */
+
+.fs-studio .fs-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.fs-studio .fs-action-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 135px;
+    padding: 17px;
+    border: 1px solid var(--fs-border);
+    border-radius: 10px;
+    text-align: left;
+    background: var(--fs-surface-soft);
+    transition: border 0.2s ease, transform 0.2s ease;
+}
+
+.fs-studio .fs-action-card:hover {
+    border-color: var(--fs-primary);
+    transform: translateY(-2px);
+}
+
+.fs-studio .fs-action-card > i {
+    margin-bottom: 13px;
+    color: var(--fs-primary);
+    font-size: 19px;
+}
+
+.fs-studio .fs-action-card strong {
+    font-size: 12px;
+}
+
+.fs-studio .fs-action-card span {
+    margin-top: 6px;
+    color: var(--fs-muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+
+/* ---------- TABLES ---------- */
+
+.fs-studio .fs-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.fs-studio .fs-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.fs-studio .fs-table th {
+    padding: 12px 13px;
+    border-bottom: 1px solid var(--fs-border);
+    color: var(--fs-muted);
+    background: var(--fs-surface-soft);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.fs-studio .fs-table td {
+    padding: 13px;
+    border-bottom: 1px solid var(--fs-border);
+    font-size: 11px;
+}
+
+.fs-studio .fs-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+
+/* ---------- LIBRARY FILTERS ---------- */
+
+.fs-studio .fs-filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 13px;
+    border: 1px solid var(--fs-border);
+    border-radius: 11px;
+    background: var(--fs-surface);
+}
+
+.fs-studio .fs-search-box {
+    display: flex;
+    flex: 1 1 230px;
+    align-items: center;
+    gap: 9px;
+    min-width: 180px;
+    padding: 0 12px;
+    border: 1px solid var(--fs-border);
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.fs-studio .fs-search-box i {
+    color: var(--fs-muted);
+    font-size: 12px;
+}
+
+.fs-studio .fs-search-box input {
+    width: 100%;
+    min-height: 39px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--fs-text);
+    font-size: 11px;
+}
+
+.fs-studio .fs-filter-panel select {
+    flex: 0 1 auto;
+    min-width: 135px;
+    min-height: 39px;
+    padding: 8px 11px;
+    border: 1px solid var(--fs-border);
+    border-radius: 8px;
+    color: var(--fs-text);
+    background: #ffffff;
+    font-size: 10px;
+}
+
+
+/* ---------- TEMPLATE CARDS ---------- */
+
+.fs-studio .fs-template-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.fs-studio .fs-template-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--fs-border);
+    border-radius: 13px;
+    background: var(--fs-surface);
+    box-shadow: var(--fs-shadow);
+    transition: transform 0.2s ease, border 0.2s ease;
+}
+
+.fs-studio .fs-template-card:hover {
+    border-color: #cbd6f5;
+    transform: translateY(-2px);
+}
+
+.fs-studio .fs-template-preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 185px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+}
+
+.fs-studio .fs-preview-urban {
+    background: linear-gradient(135deg, #1d3152, #496c9e);
+}
+
+.fs-studio .fs-preview-minimal {
+    background: linear-gradient(135deg, #e8e5de, #c5d0d2);
+}
+
+.fs-studio .fs-preview-tech {
+    background: linear-gradient(135deg, #172039, #566b91);
+}
+
+.fs-studio .fs-preview-classic {
+    background: linear-gradient(135deg, #6b4b45, #c6a58a);
+}
+
+.fs-studio .fs-preview-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 850;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+.fs-studio .fs-preview-placeholder i {
+    font-size: 35px;
+}
+
+.fs-studio .fs-preview-minimal .fs-preview-placeholder {
+    color: #263443;
+}
+
+.fs-studio .fs-template-preview > .fs-status-pill {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+.fs-studio .fs-template-card-body {
+    padding: 16px;
+}
+
+.fs-studio .fs-template-card-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.fs-studio .fs-template-card-title h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.fs-studio .fs-featured-label {
+    color: var(--fs-orange);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.fs-studio .fs-template-card-body > p {
+    min-height: 38px;
+    margin: 9px 0;
+    font-size: 10px;
+}
+
+.fs-studio .fs-template-meta,
+.fs-studio .fs-template-usage {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 9px;
+    color: var(--fs-muted);
+    font-size: 9px;
+}
+
+.fs-studio .fs-template-usage {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--fs-border);
+}
+
+.fs-studio .fs-template-usage i {
+    margin-right: 4px;
+}
+
+.fs-studio .fs-card-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+.fs-studio .fs-card-actions button {
+    flex: 1;
+    min-height: 36px;
+    padding: 8px;
+    border: 1px solid var(--fs-border);
+    border-radius: 7px;
+    color: var(--fs-text);
+    background: #ffffff;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.fs-studio .fs-card-actions button:hover {
+    border-color: var(--fs-primary);
+    color: var(--fs-primary);
+    background: var(--fs-primary-soft);
+}
+
+.fs-studio .fs-empty-state {
+    padding: 45px 20px;
+    border: 1px dashed var(--fs-border);
+    border-radius: 12px;
+    text-align: center;
+    background: var(--fs-surface);
+}
+
+.fs-studio .fs-empty-state > i {
+    color: var(--fs-muted);
+    font-size: 30px;
+}
+
+.fs-studio .fs-empty-state h3 {
+    margin: 13px 0 5px;
+    font-size: 15px;
+}
+
+.fs-studio .fs-empty-state p {
+    margin: 0;
+    font-size: 11px;
+}
+
+
+/* ---------- FORMS ---------- */
+
+.fs-studio .fs-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.fs-studio .fs-form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 7px;
+}
+
+.fs-studio .fs-form-full {
+    grid-column: 1 / -1;
+}
+
+.fs-studio .fs-form-group > label:not(.fs-toggle-row) {
+    color: var(--fs-text);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.fs-studio .fs-form-group input:not([type="checkbox"]):not([type="file"]),
+.fs-studio .fs-form-group select,
+.fs-studio .fs-form-group textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 11px 12px;
+    border: 1px solid var(--fs-border);
+    border-radius: 8px;
+    outline: none;
+    color: var(--fs-text);
+    background: #ffffff;
+    font-size: 11px;
+}
+
+.fs-studio .fs-form-group textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.fs-studio .fs-form-group input:focus,
+.fs-studio .fs-form-group select:focus,
+.fs-studio .fs-form-group textarea:focus {
+    border-color: var(--fs-primary);
+}
+
+.fs-studio .fs-form-group small {
+    color: var(--fs-muted);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.fs-studio .fs-form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.fs-studio .fs-info-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 17px 0;
+    padding: 14px 16px;
+    border: 1px solid #dbe5ff;
+    border-radius: 10px;
+    color: var(--fs-primary);
+    background: var(--fs-primary-soft);
+}
+
+.fs-studio .fs-info-banner > i {
+    margin-top: 3px;
+    font-size: 15px;
+}
+
+.fs-studio .fs-info-banner p {
+    margin: 0;
+    color: #40547d;
+    font-size: 10px;
+}
+
+
+/* ---------- CREATION STEPS ---------- */
+
+.fs-studio .fs-step-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    border: 1px solid var(--fs-border);
+    border-radius: 11px;
+    background: #ffffff;
+}
+
+.fs-studio .fs-step {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 9px;
+    color: var(--fs-muted);
+}
+
+.fs-studio .fs-step > span {
+    display: grid;
+    flex: 0 0 29px;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    border: 1px solid var(--fs-border);
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.fs-studio .fs-step > small {
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.fs-studio .fs-step.active {
+    color: var(--fs-primary);
+}
+
+.fs-studio .fs-step.active > span {
+    border-color: var(--fs-primary);
+    color: #ffffff;
+    background: var(--fs-primary);
+}
+
+
+/* ---------- IMAGE UPLOAD ---------- */
+
+.fs-studio .fs-upload-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 25px;
+    border: 1px dashed #bac7dc;
+    border-radius: 10px;
+    text-align: center;
+    background: var(--fs-surface-soft);
+}
+
+.fs-studio .fs-upload-area > i {
+    color: var(--fs-primary);
+    font-size: 25px;
+}
+
+.fs-studio .fs-upload-area strong {
+    font-size: 12px;
+}
+
+.fs-studio .fs-upload-area span {
+    color: var(--fs-muted);
+    font-size: 10px;
+}
+
+.fs-studio .fs-upload-area input {
+    max-width: 100%;
+    margin-top: 6px;
+    font-size: 10px;
+}
+
+.fs-studio .fs-image-preview {
+    margin-top: 12px;
+}
+
+.fs-studio .fs-image-preview img {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--fs-border);
+    border-radius: 9px;
+}
+
+
+/* ---------- TEMPLATE FILES ---------- */
+
+.fs-studio .fs-file-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.fs-studio .fs-file-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid var(--fs-border);
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: var(--fs-shadow);
+}
+
+.fs-studio .fs-file-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    font-size: 20px;
+}
+
+.fs-studio .fs-file-html {
+    color: #df6547;
+    background: #fff0e9;
+}
+
+.fs-studio .fs-file-css {
+    color: #3478d1;
+    background: #eaf2ff;
+}
+
+.fs-studio .fs-file-js {
+    color: #b58a16;
+    background: #fff7d9;
+}
+
+.fs-studio .fs-file-content h4 {
+    margin: 0;
+    font-size: 13px;
+}
+
+.fs-studio .fs-file-content p {
+    margin: 6px 0;
+    font-size: 10px;
+}
+
+.fs-studio .fs-file-state {
+    display: block;
+    margin-bottom: 13px;
+    color: var(--fs-muted);
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.fs-studio .fs-file-upload-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 36px;
+    margin-top: auto;
+    padding: 8px;
+    border: 1px solid var(--fs-border);
+    border-radius: 7px;
+    color: var(--fs-text);
+    background: #ffffff;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.fs-studio .fs-file-upload-btn:hover {
+    border-color: var(--fs-primary);
+    color: var(--fs-primary);
+}
+
+.fs-studio .fs-file-upload-btn input {
+    display: none;
+}
+
+.fs-studio .fs-file-view-btn {
+    width: 100%;
+    min-height: 33px;
+    margin-top: 7px;
+    border: 0;
+    border-radius: 7px;
+    color: var(--fs-primary);
+    background: var(--fs-primary-soft);
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.fs-studio .fs-file-view-btn:hover {
+    background: #dfe8ff;
+}
+
+
+/* ---------- VALIDATION CHECKLIST ---------- */
+
+.fs-studio .fs-check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.fs-studio .fs-check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fs-text);
+    font-size: 11px;
+}
+
+.fs-studio .fs-check-item > i {
+    color: #9ba7b7;
+    font-size: 15px;
+}
+
+.fs-studio .fs-check-item.is-passed > i {
+    color: var(--fs-green);
+}
+
+.fs-studio .fs-check-item.is-failed > i {
+    color: var(--fs-red);
+}
+
+.fs-studio .fs-panel-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.fs-studio .fs-code-viewer {
+    max-height: 420px;
+    overflow: auto;
+    margin: 0;
+    padding: 18px;
+    border: 1px solid #29344a;
+    border-radius: 9px;
+    color: #dce6fa;
+    background: #101827;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* ---------- PREVIEW TOOLBAR ---------- */
+
+.fs-studio .fs-preview-toolbar {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 17px;
+    padding: 14px;
+    border: 1px solid var(--fs-border);
+    border-radius: 11px;
+    background: #ffffff;
+}
+
+.fs-studio .fs-preview-toolbar-group {
+    display: flex;
+    flex: 1 1 145px;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.fs-studio .fs-preview-toolbar-group label {
+    color: var(--fs-muted);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.fs-studio .fs-preview-toolbar-group select {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px;
+    border: 1px solid var(--fs-border);
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--fs-text);
+    font-size: 10px;
+}
+
+.fs-studio .fs-preview-device-controls {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--fs-border);
+    border-radius: 8px;
+    background: var(--fs-surface-soft);
+}
+
+.fs-studio .fs-preview-device-controls button {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 31px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--fs-muted);
+    background: transparent;
+}
+
+.fs-studio .fs-preview-device-controls button.active {
+    color: #ffffff;
+    background: var(--fs-primary);
+}
+
+.fs-studio .fs-preview-toolbar-actions {
+    display: flex;
+    gap: 7px;
+}
+
+
+/* ---------- PREVIEW WORKSPACE ---------- */
+
+.fs-studio .fs-preview-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 245px;
+    align-items: start;
+    gap: 17px;
+}
+
+.fs-studio .fs-preview-viewport {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    min-height: 600px;
+    padding: 20px;
+    overflow: auto;
+    border: 1px solid var(--fs-border);
+    border-radius: 12px;
+    background: #e9edf4;
+}
+
+.fs-studio .fs-demo-store {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 8px;
+    color: #1d2939;
+    background: #ffffff;
+    box-shadow: 0 8px 28px rgba(20, 30, 50, 0.09);
+    font-family: Arial, sans-serif;
+}
+
+.fs-studio .fs-demo-announcement {
+    padding: 8px;
+    color: #ffffff;
+    background: #1b2941;
+    font-size: 9px;
+    text-align: center;
+}
+
+.fs-studio .fs-demo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 22px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.fs-studio .fs-demo-brand {
+    color: #1d2939;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -1px;
+}
+
+.fs-studio .fs-demo-brand span {
+    color: #3157d5;
+}
+
+.fs-studio .fs-demo-store-nav {
+    display: flex;
+    gap: 17px;
+}
+
+.fs-studio .fs-demo-store-nav a {
+    color: #526177;
+    font-size: 10px;
+    text-decoration: none;
+}
+
+.fs-studio .fs-demo-header-actions {
+    display: flex;
+    gap: 13px;
+    color: #526177;
+    font-size: 12px;
+}
+
+.fs-studio .fs-demo-hero {
+    display: flex;
+    align-items: center;
+    min-height: 220px;
+    padding: 35px;
+    color: #ffffff;
+    background: linear-gradient(120deg, #243b60, #5b7fa8);
+}
+
+.fs-studio .fs-demo-hero > div {
+    max-width: 440px;
+}
+
+.fs-studio .fs-demo-hero span,
+.fs-studio .fs-demo-section-heading span {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.fs-studio .fs-demo-hero h2 {
+    margin: 10px 0;
+    color: #ffffff;
+    font-size: clamp(20px, 3vw, 32px);
+    font-weight: 850;
+}
+
+.fs-studio .fs-demo-hero p {
+    color: rgba(255, 255, 255, 0.83);
+    font-size: 10px;
+}
+
+.fs-studio .fs-demo-hero button {
+    margin-top: 10px;
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 5px;
+    color: #243b60;
+    background: #ffffff;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.fs-studio .fs-demo-categories,
+.fs-studio .fs-demo-products {
+    padding: 23px;
+}
+
+.fs-studio .fs-demo-categories h3,
+.fs-studio .fs-demo-section-heading h3 {
+    margin: 0 0 14px;
+    font-size: 15px;
+}
+
+.fs-studio .fs-demo-category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.fs-studio .fs-demo-category-list span {
+    padding: 9px 12px;
+    border: 1px solid #e6eaf0;
+    border-radius: 6px;
+    color: #526177;
+    font-size: 9px;
+}
+
+.fs-studio .fs-demo-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.fs-studio .fs-demo-section-heading h3 {
+    margin-top: 5px;
+}
+
+.fs-studio .fs-demo-product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.fs-studio .fs-demo-product {
+    min-width: 0;
+}
+
+.fs-studio .fs-demo-product-image {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1;
+    border-radius: 6px;
+    color: #62758e;
+    background: #edf1f6;
+    font-size: 32px;
+}
+
+.fs-studio .fs-demo-product h4 {
+    margin: 9px 0 4px;
+    font-size: 10px;
+}
+
+.fs-studio .fs-demo-product p {
+    margin: 0 0 8px;
+    color: #263b5b;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.fs-studio .fs-demo-product button {
+    width: 100%;
+    min-height: 30px;
+    border: 1px solid #dce3ef;
+    border-radius: 5px;
+    color: #263b5b;
+    background: #ffffff;
+    font-size: 9px;
+}
+
+.fs-studio .fs-demo-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 23px;
+    color: #ffffff;
+    background: #1b2941;
+    font-size: 9px;
+}
+
+.fs-studio .fs-demo-footer span {
+    color: #bdc9d9;
+}
+
+
+/* ---------- DEVICE SIZES ---------- */
+
+.fs-studio .fs-preview-viewport.fs-device-tablet .fs-demo-store {
+    width: 768px;
+    max-width: 100%;
+}
+
+.fs-studio .fs-preview-viewport.fs-device-mobile .fs-demo-store {
+    width: 375px;
+    max-width: 100%;
+}
+
+.fs-studio .fs-preview-viewport.fs-device-mobile {
+    padding: 12px;
+}
+
+.fs-studio .fs-preview-viewport.fs-device-mobile .fs-demo-header {
+    flex-wrap: wrap;
+    padding: 13px;
+}
+
+.fs-studio .fs-preview-viewport.fs-device-mobile .fs-demo-store-nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.fs-studio .fs-preview-viewport.fs-device-mobile .fs-demo-hero {
+    min-height: 180px;
+    padding: 20px;
+}
+
+.fs-studio .fs-preview-viewport.fs-device-mobile .fs-demo-categories,
+.fs-studio .fs-preview-viewport.fs-device-mobile .fs-demo-products {
+    padding: 15px;
+}
+
+.fs-studio .fs-preview-viewport.fs-device-mobile .fs-demo-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fs-studio .fs-preview-viewport.fs-device-mobile .fs-demo-product:last-child {
+    display: none;
+}
+
+
+/* ---------- PREVIEW SIDEBAR ---------- */
+
+.fs-studio .fs-preview-sidebar {
+    min-width: 0;
+}
+
+.fs-studio .fs-preview-sidebar .fs-panel {
+    padding: 16px;
+}
+
+.fs-studio .fs-preview-sidebar h4 {
+    margin: 0 0 15px;
+    font-size: 12px;
+}
+
+.fs-studio .fs-preview-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--fs-border);
+    font-size: 9px;
+}
+
+.fs-studio .fs-preview-info-row:last-child {
+    border-bottom: 0;
+}
+
+.fs-studio .fs-preview-info-row span {
+    color: var(--fs-muted);
+}
+
+.fs-studio .fs-preview-info-row strong {
+    max-width: 55%;
+    text-align: right;
+    overflow-wrap: anywhere;
+    font-size: 9px;
+}
+
+
+/* ---------- PUBLICATION CANDIDATE ---------- */
+
+.fs-studio .fs-publication-candidate {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.fs-studio .fs-candidate-preview {
+    display: grid;
+    flex: 0 0 95px;
+    place-items: center;
+    width: 95px;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #e8e5de, #8b9da3);
+    font-size: 23px;
+}
+
+.fs-studio .fs-candidate-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.fs-studio .fs-candidate-details h4 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.fs-studio .fs-candidate-details p {
+    margin: 6px 0 10px;
+    font-size: 10px;
+}
+
+.fs-studio .fs-candidate-status {
+    align-self: flex-start;
+}
+
+
+/* ---------- PUBLICATION CHECKLIST ---------- */
+
+.fs-studio .fs-publish-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.fs-studio .fs-publish-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--fs-border);
+    cursor: default;
+}
+
+.fs-studio .fs-publish-check:last-child {
+    border-bottom: 0;
+}
+
+.fs-studio .fs-publish-check input {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    accent-color: var(--fs-green);
+}
+
+.fs-studio .fs-publish-check span {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.fs-studio .fs-publish-check strong {
+    font-size: 11px;
+}
+
+.fs-studio .fs-publish-check small {
+    color: var(--fs-muted);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+
+/* ---------- SELLER AVAILABILITY ---------- */
+
+.fs-studio .fs-toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--fs-border);
+    cursor: pointer;
+}
+
+.fs-studio .fs-toggle-row:last-child {
+    border-bottom: 0;
+}
+
+.fs-studio .fs-toggle-row > span {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.fs-studio .fs-toggle-row strong {
+    color: var(--fs-text);
+    font-size: 11px;
+}
+
+.fs-studio .fs-toggle-row small {
+    color: var(--fs-muted);
+    font-size: 9px;
+}
+
+.fs-studio .fs-toggle-row input {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 19px;
+    accent-color: var(--fs-primary);
+}
+
+
+/* ---------- PUBLISH ACTION PANEL ---------- */
+
+.fs-studio .fs-publish-action-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin: 20px 0;
+    padding: 20px;
+    border: 1px solid var(--fs-border);
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.fs-studio .fs-publish-action-panel h3 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.fs-studio .fs-publish-action-panel p {
+    max-width: 580px;
+    margin: 6px 0 0;
+    font-size: 10px;
+}
+
+
+/* ---------- TEMPLATE SETTINGS ---------- */
+
+.fs-studio .fs-lifecycle-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.fs-studio .fs-lifecycle-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--fs-border);
+}
+
+.fs-studio .fs-lifecycle-item:last-child {
+    border-bottom: 0;
+}
+
+.fs-studio .fs-lifecycle-item > div {
+    min-width: 0;
+}
+
+.fs-studio .fs-lifecycle-item strong {
+    font-size: 11px;
+}
+
+.fs-studio .fs-lifecycle-item p {
+    margin: 5px 0 0;
+    font-size: 10px;
+}
+
+.fs-studio .fs-danger-panel {
+    border-color: #f1d7da;
+}
+
+.fs-studio .fs-danger-panel .fs-panel-heading h3 {
+    color: var(--fs-red);
+}
+
+.fs-studio .fs-save-note {
+    color: var(--fs-muted);
+    font-size: 10px;
+}
+
+
+/* ---------- SHARED MODAL ---------- */
+
+.fs-studio .fs-modal-overlay {
+    position: fixed;
+    z-index: 10050;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(12, 20, 36, 0.62);
+    backdrop-filter: blur(3px);
+}
+
+.fs-studio .fs-modal {
+    width: min(560px, 100%);
+    max-height: 85vh;
+    overflow: auto;
+    border: 1px solid var(--fs-border);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2);
+}
+
+.fs-studio .fs-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 19px 21px;
+    border-bottom: 1px solid var(--fs-border);
+}
+
+.fs-studio .fs-modal-header h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.fs-studio .fs-modal-header button {
+    display: grid;
+    place-items: center;
+    width: 33px;
+    height: 33px;
+    border: 0;
+    border-radius: 7px;
+    color: var(--fs-muted);
+    background: var(--fs-surface-soft);
+}
+
+.fs-studio .fs-modal-body {
+    padding: 21px;
+    color: var(--fs-text);
+    font-size: 11px;
+}
+
+.fs-studio .fs-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 15px 21px;
+    border-top: 1px solid var(--fs-border);
+}
+
+
+/* ---------- NOTIFICATIONS ---------- */
+
+.fs-studio .fs-notification-area {
+    position: fixed;
+    z-index: 10060;
+    right: 22px;
+    bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: min(340px, calc(100vw - 40px));
+    pointer-events: none;
+}
+
+.fs-studio .fs-notification {
+    padding: 13px 16px;
+    border: 1px solid var(--fs-border);
+    border-radius: 9px;
+    color: var(--fs-text);
+    background: #ffffff;
+    box-shadow: 0 8px 28px rgba(20, 30, 50, 0.14);
+    font-size: 11px;
+}
+
+
+/* ---------- RESPONSIVE: TABLETS ---------- */
+
+@media (max-width: 1100px) {
+
+    .fs-studio .fs-stat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .fs-studio .fs-quick-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fs-studio .fs-preview-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fs-studio .fs-preview-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .fs-studio .fs-preview-sidebar .fs-panel {
+        margin-bottom: 0;
+    }
+
+}
+
+
+/* ---------- RESPONSIVE: MOBILE ---------- */
+
+@media (max-width: 700px) {
+
+    .fs-studio .fs-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .fs-studio .fs-header-actions {
+        justify-content: flex-start;
+    }
+
+    .fs-studio .fs-navigation {
+        margin-bottom: 18px;
+    }
+
+    .fs-studio .fs-section-heading {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .fs-studio .fs-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .fs-studio .fs-stat-card {
+        padding: 13px;
+    }
+
+    .fs-studio .fs-stat-card strong {
+        font-size: 22px;
+    }
+
+    .fs-studio .fs-quick-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fs-studio .fs-template-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fs-studio .fs-file-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fs-studio .fs-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fs-studio .fs-form-full {
+        grid-column: auto;
+    }
+
+    .fs-studio .fs-filter-panel {
+        align-items: stretch;
+    }
+
+    .fs-studio .fs-filter-panel select {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .fs-studio .fs-search-box {
+        flex-basis: 100%;
+    }
+
+    .fs-studio .fs-panel {
+        padding: 15px;
+    }
+
+    .fs-studio .fs-step-indicator {
+        gap: 5px;
+        padding: 12px 9px;
+    }
+
+    .fs-studio .fs-step {
+        flex-direction: column;
+        gap: 5px;
+        text-align: center;
+    }
+
+    .fs-studio .fs-step > small {
+        font-size: 8px;
+    }
+
+    .fs-studio .fs-preview-toolbar {
+        align-items: stretch;
+    }
+
+    .fs-studio .fs-preview-toolbar-group {
+        flex-basis: 100%;
+    }
+
+    .fs-studio .fs-preview-device-controls {
+        justify-content: center;
+    }
+
+    .fs-studio .fs-preview-toolbar-actions {
+        width: 100%;
+    }
+
+    .fs-studio .fs-preview-toolbar-actions button {
+        flex: 1;
+    }
+
+    .fs-studio .fs-preview-viewport {
+        min-height: 450px;
+        padding: 10px;
+    }
+
+    .fs-studio .fs-preview-sidebar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fs-studio .fs-demo-header {
+        padding: 12px;
+    }
+
+    .fs-studio .fs-demo-store-nav {
+        gap: 9px;
+    }
+
+    .fs-studio .fs-demo-store-nav a {
+        font-size: 8px;
+    }
+
+    .fs-studio .fs-demo-header-actions {
+        gap: 8px;
+        font-size: 10px;
+    }
+
+    .fs-studio .fs-demo-hero {
+        min-height: 175px;
+        padding: 18px;
+    }
+
+    .fs-studio .fs-demo-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fs-studio .fs-demo-product:last-child {
+        display: none;
+    }
+
+    .fs-studio .fs-publication-candidate {
+        flex-wrap: wrap;
+    }
+
+    .fs-studio .fs-candidate-status {
+        width: 100%;
+    }
+
+    .fs-studio .fs-publish-action-panel {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .fs-studio .fs-form-footer {
+        align-items: stretch;
+    }
+
+    .fs-studio .fs-form-footer button {
+        flex: 1;
+    }
+
+}
+
+
+/* ---------- RESPONSIVE: SMALL MOBILE ---------- */
+
+@media (max-width: 390px) {
+
+    .fs-studio .fs-stat-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fs-studio .fs-quick-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fs-studio .fs-template-card-title {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .fs-studio .fs-card-actions {
+        flex-direction: column;
+    }
+
+    .fs-studio .fs-demo-product-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fs-studio .fs-demo-product:last-child {
+        display: none;
+    }
+
+}
+
+
+/* =========================================================
+   END NEXODRA STOREFRONT STUDIO — CHAT 2 CSS BRICK
+========================================================= */

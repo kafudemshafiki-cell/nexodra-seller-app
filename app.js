@@ -23501,76 +23501,134 @@ async function nexodraCheckFounderAccess(existingSession = null) {
     );
 }
 
-                let response = null;
+let response = null;
+let lastNetworkError = null;
 
-        for (let attempt = 1; attempt <= 3; attempt++) {
+const founderTimingStart = performance.now();
 
-            const controller = new AbortController();
+console.info(
+    'FOUNDER TIMING — Retry sequence started.'
+);
 
-            const timeoutId = setTimeout(
-                () => controller.abort(),
-                8000
+for (let attempt = 1; attempt <= 3; attempt++) {
+
+    console.info(
+        `FOUNDER TIMING — Attempt ${attempt}/3 started:`,
+        Math.round(performance.now() - founderTimingStart),
+        'ms'
+    );
+
+    const controller = new AbortController();
+
+    const timeoutId = setTimeout(
+        () => controller.abort(),
+        8000
+    );
+
+    try {
+
+        response = await fetch(
+            `${NEXODRA_API_URL}/founder-check`,
+            {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${session.access_token}`
+                },
+                signal: controller.signal
+            }
+        );
+
+      console.info(
+    `FOUNDER TIMING — Attempt ${attempt}/3 received HTTP response:`,
+    response.status,
+    Math.round(performance.now() - founderTimingStart),
+    'ms'
+);
+
+        // Retry temporary backend errors.
+        if (
+            [500, 502, 503, 504].includes(response.status) &&
+            attempt < 3
+        ) {
+
+            console.warn(
+                `FOUNDER CHECK — Temporary HTTP ${response.status}. Retry ${attempt}/3.`
             );
 
-            try {
+            response = null;
 
-                response = await fetch(
-                    `${NEXODRA_API_URL}/founder-check`,
-                    {
-                        method: 'GET',
-                        headers: {
-                            Authorization: `Bearer ${session.access_token}`
-                        },
-                        signal: controller.signal
-                    }
-                );
+            await new Promise(resolve =>
+                setTimeout(resolve, 800)
+            );
 
-                if (
-                    [500, 502, 503, 504].includes(response.status) &&
-                    attempt < 3
-                ) {
-                    console.warn(
-                        `FOUNDER CHECK — Temporary HTTP ${response.status}. Retry ${attempt}/3.`
-                    );
+            continue;
+        }
 
-                    await new Promise(resolve =>
-                        setTimeout(resolve, 800)
-                    );
+        // A response was received. Process its status below.
+        break;
 
-                    continue;
-                }
+        } catch (error) {
 
-                break;
+        lastNetworkError = error;
 
-            if (attempt === 3) {
+        console.warn(
+            `FOUNDER CHECK — Network request failed. Attempt ${attempt}/3.`,
+            error.message
+        );
+
+        // If two network requests fail, use the existing
+        // restricted Seller offline fallback.
+        if (attempt >= 2) {
+
+            console.warn(
+                'FOUNDER CHECK — Backend unreachable after two network attempts.'
+            );
+
+            break;
+        }
+
+        // Keep one short retry before falling back.
+        await new Promise(resolve =>
+            setTimeout(resolve, 800)
+        );
+
+
+
+    } finally {
+
+        clearTimeout(timeoutId);
+
+    }
+}
+
+      console.info(
+    'FOUNDER TIMING — Retry sequence ended:',
+    Math.round(performance.now() - founderTimingStart),
+    'ms'
+);
+
+// No HTTP response after all three attempts means
+// the backend could not be reached.
+if (!response) {
 
     const networkError = new Error(
-        'Founder verification could not reach the backend after three attempts.'
+        'Founder verification could not reach the backend after repeated network attempts.'
     );
 
     networkError.code =
         'NEXODRA_FOUNDER_NETWORK_UNAVAILABLE';
 
+    networkError.cause = lastNetworkError;
+
     throw networkError;
 }
 
-                console.warn(
-                    `FOUNDER CHECK — Request failed. Retry ${attempt}/3.`,
-                    error.message
-                );
 
-                await new Promise(resolve =>
-                    setTimeout(resolve, 800)
-                );
-
-            } finally {
-
-                clearTimeout(timeoutId);
-
-            }
-        }
-
-        if (!response) {
+     
+      
+      
+      
+      if (!response) {
             throw new Error(
                 'Founder verification did not return a response.'
             );
@@ -24247,6 +24305,12 @@ return;
         let data;
         let error;
 
+        const sr01TimingStart = performance.now();
+
+console.info(
+    'SR-01 TIMING — Local session read started.'
+);
+
         for (let attempt = 1; attempt <= 3; attempt++) {
 
             try {
@@ -24292,6 +24356,12 @@ return;
         console.log(
             'SR-01 — Session read attempts completed.'
         );
+
+      console.info(
+    'SR-01 TIMING — Local session read finished:',
+    Math.round(performance.now() - sr01TimingStart),
+    'ms'
+       );
 
 
         
@@ -24522,8 +24592,20 @@ if (!navigator.onLine) {
 
     try {
 
-        founderAuthorizedOnRestore =
-            await nexodraCheckFounderAccess(session);
+        console.info(
+    'SR-01 TIMING — Founder check started:',
+    Math.round(performance.now() - sr01TimingStart),
+    'ms after startup session read began.'
+);
+
+founderAuthorizedOnRestore =
+    await nexodraCheckFounderAccess(session);
+
+console.info(
+    'SR-01 TIMING — Founder check finished:',
+    Math.round(performance.now() - sr01TimingStart),
+    'ms after startup session read began.'
+);
 
     } catch (error) {
 
@@ -50588,5 +50670,1076 @@ if (document.readyState === "loading") {
     },
     setTheme
   };
+
+})(window, document);
+
+
+/* =========================================================
+   NEXODRA FOUNDER — STOREFRONT STUDIO
+   CHAT 3: SAMPLE-DATA INTERACTIONS ONLY
+
+   - No database or API connection
+   - No uploaded code execution
+   - No real publication
+   - No changes to existing authentication logic
+========================================================= */
+
+(function initialiseNexodraStorefrontStudio(window, document) {
+    'use strict';
+
+    const root = document.getElementById('founderStorefrontStudioPage');
+
+    if (!root || root.dataset.studioJsReady === 'true') {
+        return;
+    }
+
+    root.dataset.studioJsReady = 'true';
+
+    const $ = selector => root.querySelector(selector);
+    const $$ = selector => Array.from(root.querySelectorAll(selector));
+
+    const screens = $$('.fs-screen');
+    const internalNav = $$('.fs-nav-item');
+
+    const sampleFiles = {
+        html: null,
+        css: null,
+        js: null
+    };
+
+    const sampleTemplates = {
+        'urban-market': {
+            name: 'Urban Market',
+            category: 'general',
+            status: 'published',
+            version: '1.2.0',
+            usage: 86
+        },
+        'minimal-store': {
+            name: 'Minimal Store',
+            category: 'fashion',
+            status: 'draft',
+            version: '0.1.0',
+            usage: 0
+        },
+        'tech-grid': {
+            name: 'Tech Grid',
+            category: 'electronics',
+            status: 'review',
+            version: '1.0.0',
+            usage: 24
+        },
+        'classic-boutique': {
+            name: 'Classic Boutique',
+            category: 'fashion',
+            status: 'archived',
+            version: '1.0.0',
+            usage: 12
+        }
+    };
+
+    let selectedTemplate = 'minimal-store';
+    let selectedDevice = 'desktop';
+    let currentWizardStep = 1;
+    let notificationCount = 0;
+
+    /* -----------------------------------------------------
+       BASIC HELPERS
+    ----------------------------------------------------- */
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]);
+    }
+
+    function notify(message, type = 'info') {
+        const area = $('#fsStudioNotifications');
+        if (!area) return;
+
+        const item = document.createElement('div');
+        item.className = 'fs-notification';
+        item.dataset.type = type;
+        item.textContent = message;
+
+        area.appendChild(item);
+        notificationCount++;
+
+        window.setTimeout(() => {
+            item.remove();
+            notificationCount = Math.max(0, notificationCount - 1);
+        }, 4000);
+    }
+
+    function showModal(title, message, confirmText = 'Close', onConfirm = null) {
+        const modal = $('#fsStudioModal');
+        const modalTitle = $('#fsStudioModalTitle');
+        const modalBody = $('#fsStudioModalBody');
+        const footer = $('#fsStudioModalFooter');
+
+        if (!modal || !modalTitle || !modalBody || !footer) return;
+
+        modalTitle.textContent = title;
+        modalBody.textContent = message;
+        footer.replaceChildren();
+
+        const closeButton = document.createElement('button');
+        closeButton.type = 'button';
+        closeButton.className = 'fs-secondary-btn';
+        closeButton.textContent = 'Close';
+        closeButton.addEventListener('click', closeModal);
+
+        footer.appendChild(closeButton);
+
+        if (onConfirm) {
+            const confirmButton = document.createElement('button');
+            confirmButton.type = 'button';
+            confirmButton.className = 'fs-primary-btn';
+            confirmButton.textContent = confirmText;
+
+            confirmButton.addEventListener('click', () => {
+                closeModal();
+                onConfirm();
+            });
+
+            footer.appendChild(confirmButton);
+        }
+
+        modal.hidden = false;
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+        const modal = $('#fsStudioModal');
+        if (!modal) return;
+
+        modal.hidden = true;
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function showScreen(name) {
+        const target = screens.find(
+            screen => screen.dataset.studioScreen === name
+        );
+
+        if (!target) return;
+
+        screens.forEach(screen => {
+            const active = screen === target;
+            screen.hidden = !active;
+            screen.classList.toggle('active', active);
+        });
+
+        internalNav.forEach(button => {
+            button.classList.toggle(
+                'active',
+                button.dataset.studioScreenTarget === name
+            );
+        });
+
+        updateWizardStep(name);
+
+        root.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+
+    function updateWizardStep(screenName) {
+        const steps = {
+            create: 1,
+            files: 2,
+            preview: 3,
+            publish: 4
+        };
+
+        currentWizardStep = steps[screenName] || currentWizardStep;
+
+        $$('.fs-step').forEach((step, index) => {
+            step.classList.toggle(
+                'active',
+                index + 1 <= currentWizardStep
+            );
+        });
+    }
+
+    function getTemplateName(id) {
+        return sampleTemplates[id]?.name || id || 'Sample template';
+    }
+
+    /* -----------------------------------------------------
+       FOUNDER NAVIGATION INTEGRATION
+
+       Existing Founder navigation does not yet include
+       the Storefront Studio page in its page map.
+       This adds the missing page without replacing it.
+    ----------------------------------------------------- */
+
+    const founderEnvironment = document.getElementById('founderEnvironment');
+
+    founderEnvironment?.addEventListener('click', event => {
+        const button = event.target.closest('[data-founder-page]');
+        if (!button) return;
+
+        if (!window.nexodraFounderAuthorized) return;
+
+        if (button.dataset.founderPage === 'storefront') {
+            document.querySelectorAll('.founder-page').forEach(page => {
+                page.hidden = page !== root;
+            });
+
+            root.hidden = false;
+
+            founderEnvironment
+                .querySelectorAll('[data-founder-page]')
+                .forEach(navButton => {
+                    navButton.classList.toggle(
+                        'active',
+                        navButton === button
+                    );
+                });
+
+            const title = document.getElementById('founderPageTitle');
+            if (title) title.textContent = 'Storefront Studio';
+
+            showScreen('overview');
+        } else {
+            // The existing Founder navigation handles the other pages.
+            root.hidden = true;
+        }
+    });
+
+    /* -----------------------------------------------------
+       INTERNAL STUDIO NAVIGATION
+    ----------------------------------------------------- */
+
+    root.addEventListener('click', event => {
+        const targetButton = event.target.closest(
+            '[data-studio-screen-target]'
+        );
+
+        if (!targetButton) return;
+
+        event.preventDefault();
+        showScreen(targetButton.dataset.studioScreenTarget);
+    });
+
+    /* -----------------------------------------------------
+       TEMPLATE LIBRARY
+    ----------------------------------------------------- */
+
+    function filterTemplates() {
+        const search = ($('#fsTemplateSearch')?.value || '')
+            .trim()
+            .toLowerCase();
+
+        const status = $('#fsTemplateStatusFilter')?.value || 'all';
+        const category = $('#fsTemplateCategoryFilter')?.value || 'all';
+        const sort = $('#fsTemplateSort')?.value || 'recent';
+
+        const cards = $$('.fs-template-card');
+
+        cards.forEach(card => {
+            const id = card.dataset.templateId || '';
+            const data = sampleTemplates[id] || {};
+            const name = card.querySelector('h4')?.textContent || '';
+
+            const matchesSearch =
+                !search ||
+                id.toLowerCase().includes(search) ||
+                name.toLowerCase().includes(search);
+
+            const matchesStatus =
+                status === 'all' || card.dataset.templateStatus === status;
+
+            const matchesCategory =
+                category === 'all' || data.category === category;
+
+            card.hidden = !(
+                matchesSearch &&
+                matchesStatus &&
+                matchesCategory
+            );
+        });
+
+        const grid = $('#fsTemplateGrid');
+        if (grid) {
+            const visibleCards = cards.filter(card => !card.hidden);
+
+            visibleCards.sort((a, b) => {
+                if (sort === 'name') {
+                    return (a.querySelector('h4')?.textContent || '')
+                        .localeCompare(
+                            b.querySelector('h4')?.textContent || ''
+                        );
+                }
+
+                if (sort === 'usage') {
+                    return (sampleTemplates[b.dataset.templateId]?.usage || 0) -
+                        (sampleTemplates[a.dataset.templateId]?.usage || 0);
+                }
+
+                return 0;
+            });
+
+            visibleCards.forEach(card => grid.appendChild(card));
+        }
+
+        const emptyState = $('#fsLibraryEmptyState');
+        if (emptyState) {
+            emptyState.hidden = cards.some(card => !card.hidden);
+        }
+    }
+
+    [
+        '#fsTemplateSearch',
+        '#fsTemplateStatusFilter',
+        '#fsTemplateCategoryFilter',
+        '#fsTemplateSort'
+    ].forEach(selector => {
+        $(selector)?.addEventListener(
+            selector === '#fsTemplateSearch' ? 'input' : 'change',
+            filterTemplates
+        );
+    });
+
+    function addSampleTemplateCard(id, name, category, version) {
+        const grid = $('#fsTemplateGrid');
+        if (!grid) return;
+
+        const card = document.createElement('article');
+        card.className = 'fs-template-card';
+        card.dataset.templateId = id;
+        card.dataset.templateStatus = 'draft';
+
+        const safeName = escapeHtml(name);
+        const safeId = escapeHtml(id);
+
+        card.innerHTML = `
+            <div class="fs-template-preview fs-preview-placeholder">
+                <span class="fs-preview-placeholder">
+                    <i class="fa-solid fa-store"></i>
+                    ${safeName.toUpperCase()}
+                </span>
+                <span class="fs-status-pill fs-status-draft">Draft</span>
+            </div>
+            <div class="fs-template-card-body">
+                <div class="fs-template-card-title">
+                    <h4>${safeName}</h4>
+                </div>
+                <p>New sample storefront template.</p>
+                <div class="fs-template-meta">
+                    <span>ID: ${safeId}</span>
+                    <span>Version ${escapeHtml(version)}</span>
+                </div>
+                <div class="fs-template-usage">
+                    <span><i class="fa-solid fa-store"></i> 0 stores</span>
+                    <span>Sample draft</span>
+                </div>
+                <div class="fs-card-actions">
+                    <button type="button" data-template-action="edit">Edit Draft</button>
+                    <button type="button" data-template-action="preview">Preview</button>
+                    <button type="button" data-template-action="duplicate">Duplicate</button>
+                </div>
+            </div>
+        `;
+
+        grid.prepend(card);
+
+        sampleTemplates[id] = {
+            name,
+            category,
+            status: 'draft',
+            version,
+            usage: 0
+        };
+
+        filterTemplates();
+    }
+
+    function duplicateTemplate(id) {
+        const original = sampleTemplates[id];
+        if (!original) {
+            notify('Sample template not found.', 'warning');
+            return;
+        }
+
+        const newId = `${id}-copy-${Date.now().toString().slice(-5)}`;
+        const newName = `${original.name} Copy`;
+
+        addSampleTemplateCard(
+            newId,
+            newName,
+            original.category,
+            original.version
+        );
+
+        notify('A sample draft copy was created.');
+    }
+
+    root.addEventListener('click', event => {
+        const actionButton = event.target.closest('[data-template-action]');
+        if (!actionButton) return;
+
+        const card = actionButton.closest('.fs-template-card');
+        const id = card?.dataset.templateId;
+        if (!id) return;
+
+        selectedTemplate = id;
+
+        const action = actionButton.dataset.templateAction;
+
+        if (action === 'preview') {
+            const select = $('#fsPreviewTemplate');
+            if (select && Array.from(select.options).some(o => o.value === id)) {
+                select.value = id;
+            }
+
+            updatePreview();
+            showScreen('preview');
+        }
+
+        if (action === 'manage') {
+            const select = $('#fsSettingsTemplate');
+            if (select && Array.from(select.options).some(o => o.value === id)) {
+                select.value = id;
+            }
+
+            showScreen('settings');
+        }
+
+        if (action === 'edit') {
+            const template = sampleTemplates[id];
+
+            $('#fsTemplateName').value = template?.name || '';
+            $('#fsTemplateId').value = id;
+            $('#fsTemplateCategory').value = template?.category || 'general';
+            $('#fsTemplateVersion').value = template?.version || '1.0.0';
+
+            showScreen('create');
+        }
+
+        if (action === 'duplicate') {
+            duplicateTemplate(id);
+        }
+    });
+
+    /* -----------------------------------------------------
+       CREATE TEMPLATE FORM
+    ----------------------------------------------------- */
+
+    const createForm = $('#fsCreateTemplateForm');
+
+    createForm?.addEventListener('submit', event => {
+        event.preventDefault();
+    });
+
+    createForm?.addEventListener('reset', () => {
+        window.setTimeout(() => {
+            const preview = $('#fsTemplateImagePreview');
+            const image = $('#fsTemplatePreviewImageOutput');
+
+            if (preview) preview.hidden = true;
+            if (image) image.removeAttribute('src');
+        }, 0);
+    });
+
+    $('#fsTemplatePreviewImage')?.addEventListener('change', event => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+            notify('Please choose an image file.', 'warning');
+            event.target.value = '';
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            notify('The sample preview image must be smaller than 5 MB.', 'warning');
+            event.target.value = '';
+            return;
+        }
+
+        const image = $('#fsTemplatePreviewImageOutput');
+        const preview = $('#fsTemplateImagePreview');
+
+        if (image && preview) {
+            if (image.dataset.objectUrl) {
+                URL.revokeObjectURL(image.dataset.objectUrl);
+            }
+
+            const objectUrl = URL.createObjectURL(file);
+            image.src = objectUrl;
+            image.dataset.objectUrl = objectUrl;
+            preview.hidden = false;
+        }
+
+        notify('Sample preview image selected.');
+    });
+
+    function createDraftFromForm() {
+        if (!createForm) return false;
+
+        if (!createForm.reportValidity()) {
+            notify('Complete the required template details first.', 'warning');
+            return false;
+        }
+
+        const name = $('#fsTemplateName').value.trim();
+        const id = $('#fsTemplateId').value.trim().toLowerCase();
+        const category = $('#fsTemplateCategory').value;
+        const version = $('#fsTemplateVersion').value.trim();
+
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+            notify('Use a template ID with lowercase letters, numbers and hyphens.', 'warning');
+            return false;
+        }
+
+        if (sampleTemplates[id] && id !== selectedTemplate) {
+            notify('That sample template ID is already in use.', 'warning');
+            return false;
+        }
+
+        if (!/^\d+\.\d+\.\d+$/.test(version)) {
+            notify('Version must use the format 1.0.0.', 'warning');
+            return false;
+        }
+
+        selectedTemplate = id;
+
+        sampleTemplates[id] = {
+            name,
+            category,
+            status: 'draft',
+            version,
+            usage: 0
+        };
+
+        const existingCard = $$('.fs-template-card').find(
+            card => card.dataset.templateId === id
+        );
+
+        if (!existingCard) {
+            addSampleTemplateCard(id, name, category, version);
+        }
+
+        return true;
+    }
+
+    root.addEventListener('click', event => {
+        const button = event.target.closest(
+            '[data-studio-screen-target="files"]'
+        );
+
+        if (!button || !button.closest('#fsScreenCreate')) return;
+
+        if (!createDraftFromForm()) {
+            event.preventDefault();
+            event.stopPropagation();
+        } else {
+            notify('Sample draft details saved in this page session.');
+        }
+    });
+
+    /* -----------------------------------------------------
+       THE THREE REQUIRED FILES
+    ----------------------------------------------------- */
+
+    const fileInputs = {
+        html: {
+            input: '#fsHtmlFile',
+            state: '#fsHtmlFileState',
+            expected: 'index.html',
+            extensions: ['html', 'htm']
+        },
+        css: {
+            input: '#fsCssFile',
+            state: '#fsCssFileState',
+            expected: 'style.css',
+            extensions: ['css']
+        },
+        js: {
+            input: '#fsJsFile',
+            state: '#fsJsFileState',
+            expected: 'app.js',
+            extensions: ['js']
+        }
+    };
+
+    Object.entries(fileInputs).forEach(([key, config]) => {
+        $(config.input)?.addEventListener('change', async event => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const extension = file.name.split('.').pop().toLowerCase();
+
+            if (!config.extensions.includes(extension)) {
+                notify(`Choose the correct file type for ${config.expected}.`, 'warning');
+                event.target.value = '';
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+                notify(`${config.expected} must be smaller than 2 MB in this demo.`, 'warning');
+                event.target.value = '';
+                return;
+            }
+
+            try {
+                const content = await file.text();
+
+                sampleFiles[key] = {
+                    name: file.name,
+                    content,
+                    size: file.size,
+                    exactName: file.name === config.expected
+                };
+
+                const state = $(config.state);
+                if (state) {
+                    state.textContent =
+                        `${file.name} · ${(file.size / 1024).toFixed(1)} KB`;
+                }
+
+                $('#fsFileValidationStatus').textContent = 'Files received — demo checks pending';
+
+                notify(`${file.name} loaded into the temporary sample session.`);
+            } catch (error) {
+                console.error('Storefront Studio sample file read failed:', error);
+                notify(`Could not read ${config.expected}.`, 'warning');
+            }
+        });
+    });
+
+    root.addEventListener('click', event => {
+        const viewButton = event.target.closest('[data-file-view]');
+        if (!viewButton) return;
+
+        const key = viewButton.dataset.fileView;
+        const file = sampleFiles[key];
+
+        if (!file) {
+            notify('Choose this file before viewing it.', 'warning');
+            return;
+        }
+
+        const titles = {
+            html: 'index.html',
+            css: 'style.css',
+            js: 'app.js'
+        };
+
+        $('#fsFileViewerTitle').textContent = titles[key];
+        $('#fsFileViewerContent').textContent = file.content;
+        $('#fsFileViewerPanel').hidden = false;
+
+        $('#fsFileViewerPanel').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    });
+
+    $('#fsCloseFileViewer')?.addEventListener('click', () => {
+        $('#fsFileViewerPanel').hidden = true;
+    });
+
+    function setFileCheck(name, passed, label) {
+        const item = $(`[data-file-check="${name}"]`);
+        if (!item) return;
+
+        const icon = item.querySelector('i');
+        const text = item.querySelector('span');
+
+        if (icon) {
+            icon.className = passed
+                ? 'fa-solid fa-circle-check'
+                : 'fa-regular fa-circle';
+        }
+
+        if (text && label) text.textContent = label;
+        item.classList.toggle('passed', passed);
+    }
+
+    $('#fsValidateFilesBtn')?.addEventListener('click', () => {
+        const html = sampleFiles.html;
+        const css = sampleFiles.css;
+        const js = sampleFiles.js;
+
+        const allPresent = Boolean(html && css && js);
+        const exactNames = Boolean(
+            html?.exactName &&
+            css?.exactName &&
+            js?.exactName
+        );
+
+        setFileCheck('html', Boolean(html));
+        setFileCheck('css', Boolean(css));
+        setFileCheck('js', Boolean(js));
+        setFileCheck('names', exactNames);
+
+        // These are deliberately not marked as passed:
+        // a browser-only sample cannot establish secure code,
+        // platform compatibility, or production readiness.
+        setFileCheck(
+            'syntax',
+            false,
+            'Full code syntax analysis not performed in this demo'
+        );
+
+        setFileCheck(
+            'security',
+            false,
+            'Security and integration review requires trusted server-side validation'
+        );
+
+        const status = $('#fsFileValidationStatus');
+
+        if (status) {
+            status.textContent = allPresent && exactNames
+                ? 'Basic file checks only — review required'
+                : 'Files missing or filenames incorrect';
+        }
+
+        notify(
+            allPresent && exactNames
+                ? 'Basic file checks completed. Syntax, security and integration remain unverified.'
+                : 'Some required files are missing or have incorrect filenames.',
+            allPresent && exactNames ? 'info' : 'warning'
+        );
+    });
+
+    /* -----------------------------------------------------
+       SAMPLE PREVIEW LAB
+    ----------------------------------------------------- */
+
+    const demoData = {
+        fashion: {
+            label: 'Fashion store',
+            title: 'Discover Your Next Favourite',
+            categories: ['New Arrivals', 'Clothing', 'Accessories', 'Collections'],
+            products: [
+                ['Everyday Essential', '€39.00', 'fa-shirt'],
+                ['Classic Carry Bag', '€54.00', 'fa-bag-shopping'],
+                ['Studio Headphones', '€89.00', 'fa-headphones']
+            ]
+        },
+        electronics: {
+            label: 'Electronics store',
+            title: 'Explore the Latest Technology',
+            categories: ['Audio', 'Computers', 'Accessories', 'Smart Devices'],
+            products: [
+                ['Wireless Headphones', '€89.00', 'fa-headphones'],
+                ['Compact Laptop', '€749.00', 'fa-laptop'],
+                ['Smart Watch', '€129.00', 'fa-clock']
+            ]
+        },
+        empty: {
+            label: 'Empty store',
+            title: 'Your Store Is Getting Ready',
+            categories: ['New collection coming soon'],
+            products: []
+        },
+        large: {
+            label: 'Large product collection',
+            title: 'Explore the Full Collection',
+            categories: ['Popular', 'New Arrivals', 'Collections', 'Offers'],
+            products: Array.from({ length: 12 }, (_, index) => [
+                `Sample Product ${index + 1}`,
+                `€${(20 + index * 7).toFixed(2)}`,
+                'fa-box'
+            ])
+        }
+    };
+
+    function updatePreview() {
+        const templateId = $('#fsPreviewTemplate')?.value || 'urban-market';
+        const dataKey = $('#fsPreviewData')?.value || 'fashion';
+        const data = demoData[dataKey] || demoData.fashion;
+
+        const template = getTemplateName(templateId);
+
+        const title = $('.fs-demo-hero h2');
+        const categoryList = $('#fsDemoCategories .fs-demo-category-list');
+        const productGrid = $('#fsDemoProducts .fs-demo-product-grid');
+        const productHeading = $('#fsDemoProducts .fs-demo-section-heading h3');
+
+        if (title) title.textContent = data.title;
+
+        if (categoryList) {
+            categoryList.replaceChildren();
+
+            data.categories.forEach(category => {
+                const item = document.createElement('span');
+                item.textContent = category;
+                categoryList.appendChild(item);
+            });
+        }
+
+        if (productGrid) {
+            productGrid.replaceChildren();
+
+            if (!data.products.length) {
+                const empty = document.createElement('p');
+                empty.textContent = 'No products are available in this sample store yet.';
+                productGrid.appendChild(empty);
+            }
+
+            data.products.forEach(([name, price, iconName]) => {
+                const card = document.createElement('article');
+                card.className = 'fs-demo-product';
+
+                const image = document.createElement('div');
+                image.className = 'fs-demo-product-image';
+
+                const icon = document.createElement('i');
+                icon.className = `fa-solid ${iconName}`;
+                image.appendChild(icon);
+
+                const heading = document.createElement('h4');
+                heading.textContent = name;
+
+                const priceText = document.createElement('p');
+                priceText.textContent = price;
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = 'View Product';
+                button.addEventListener('click', () => {
+                    showModal(
+                        name,
+                        `${name} is a demonstration product priced at ${price}. No real product or order is connected.`,
+                        'Close'
+                    );
+                });
+
+                card.append(image, heading, priceText, button);
+                productGrid.appendChild(card);
+            });
+        }
+
+        if (productHeading) {
+            productHeading.textContent = data.products.length
+                ? 'Featured Products'
+                : 'Your Products';
+        }
+
+        $('#fsPreviewInfoTemplate').textContent = template;
+        $('#fsPreviewInfoData').textContent = data.label;
+        $('#fsPreviewInfoDevice').textContent =
+            selectedDevice.charAt(0).toUpperCase() + selectedDevice.slice(1);
+    }
+
+    $('#fsPreviewTemplate')?.addEventListener('change', updatePreview);
+    $('#fsPreviewData')?.addEventListener('change', updatePreview);
+
+    $$('[data-preview-device]').forEach(button => {
+        button.addEventListener('click', () => {
+            selectedDevice = button.dataset.previewDevice;
+
+            const viewport = $('#fsPreviewViewport');
+            if (!viewport) return;
+
+            viewport.classList.remove(
+                'fs-device-desktop',
+                'fs-device-tablet',
+                'fs-device-mobile'
+            );
+
+            viewport.classList.add(`fs-device-${selectedDevice}`);
+
+            $$('[data-preview-device]').forEach(deviceButton => {
+                deviceButton.classList.toggle(
+                    'active',
+                    deviceButton === button
+                );
+            });
+
+            updatePreview();
+        });
+    });
+
+    $('#fsRefreshPreviewBtn')?.addEventListener('click', () => {
+        updatePreview();
+        notify('Sample preview refreshed.');
+    });
+
+    $('#fsFullscreenPreviewBtn')?.addEventListener('click', async () => {
+        const viewport = $('#fsPreviewViewport');
+        if (!viewport) return;
+
+        try {
+            if (!document.fullscreenElement) {
+                await viewport.requestFullscreen();
+            } else {
+                await document.exitFullscreen();
+            }
+        } catch (error) {
+            notify('Fullscreen preview is not available in this browser.', 'warning');
+        }
+    });
+
+    /* -----------------------------------------------------
+       PUBLISH CENTER — DEMONSTRATION ONLY
+    ----------------------------------------------------- */
+
+    $('#fsPublishTemplateBtn')?.addEventListener('click', () => {
+        showModal(
+            'Publication is disabled in this demo',
+            'This sample interface cannot publish templates. Real publication requires server-side Founder authorization, secure code validation, integration testing and a protected backend publication process.',
+            'Understood'
+        );
+    });
+
+    function updatePublishChecklistNotice() {
+        const status = $('#fsPublishChecklistStatus');
+        if (status) {
+            status.textContent = 'Sample only — production checks not verified';
+        }
+
+        const publishButton = $('#fsPublishTemplateBtn');
+        if (publishButton) {
+            publishButton.disabled = true;
+        }
+    }
+
+    /* -----------------------------------------------------
+       TEMPLATE SETTINGS — LOCAL SAMPLE STATE
+    ----------------------------------------------------- */
+
+    $('#fsSettingsTemplate')?.addEventListener('change', event => {
+        selectedTemplate = event.target.value;
+
+        const template = sampleTemplates[selectedTemplate];
+        if (!template) return;
+
+        $('#fsSettingsCategory').value = template.category || 'general';
+        $('#fsSettingsCurrentVersion').value = template.version || '1.0.0';
+
+        $('#fsSettingsSaveStatus').textContent =
+            `Showing sample settings for ${template.name}.`;
+    });
+
+    $('#fsSaveTemplateSettingsBtn')?.addEventListener('click', () => {
+        const id = $('#fsSettingsTemplate')?.value;
+        const template = sampleTemplates[id];
+
+        if (template) {
+            template.category = $('#fsSettingsCategory').value;
+            template.version = $('#fsSettingsCurrentVersion').value;
+        }
+
+        $('#fsSettingsSaveStatus').textContent =
+            'Sample settings updated in memory only — not saved to a database.';
+
+        notify('Sample settings updated for this page session.');
+    });
+
+    root.addEventListener('click', event => {
+        const managementButton = event.target.closest(
+            '[data-template-management]'
+        );
+
+        if (!managementButton) return;
+
+        const action = managementButton.dataset.templateManagement;
+        const id = $('#fsSettingsTemplate')?.value || selectedTemplate;
+        const template = sampleTemplates[id];
+
+        if (action === 'duplicate') {
+            duplicateTemplate(id);
+            return;
+        }
+
+        if (action === 'versions') {
+            showModal(
+                'Sample version history',
+                `${getTemplateName(id)} currently has one illustrative version: ${template?.version || '1.0.0'}. No real version history is connected.`,
+                'Close'
+            );
+        }
+
+        if (action === 'usage') {
+            showModal(
+                'Sample store usage',
+                `${getTemplateName(id)} is shown with ${template?.usage || 0} illustrative stores using it. This is not live usage data.`,
+                'Close'
+            );
+        }
+
+        if (action === 'archive') {
+            showModal(
+                'Archive sample template?',
+                `This will mark ${getTemplateName(id)} as archived in the local demonstration only.`,
+                'Archive Sample',
+                () => {
+                    if (template) template.status = 'archived';
+
+                    const card = $$('.fs-template-card').find(
+                        item => item.dataset.templateId === id
+                    );
+
+                    if (card) {
+                        card.dataset.templateStatus = 'archived';
+                        const pill = card.querySelector('.fs-status-pill');
+
+                        if (pill) {
+                            pill.textContent = 'Archived';
+                            pill.className = 'fs-status-pill fs-status-archived';
+                        }
+                    }
+
+                    notify('Sample template marked as archived.');
+                    filterTemplates();
+                }
+            );
+        }
+    });
+
+    $('#fsEmergencyDisableBtn')?.addEventListener('click', () => {
+        showModal(
+            'Emergency control is not connected',
+            'This demonstration cannot disable a real template or affect seller stores. Emergency controls must be implemented and authorized on the server.',
+            'Close'
+        );
+    });
+
+    /* -----------------------------------------------------
+       MODAL CONTROLS
+    ----------------------------------------------------- */
+
+    $('#fsStudioModalClose')?.addEventListener('click', closeModal);
+    $('#fsStudioModalCancel')?.addEventListener('click', closeModal);
+
+    $('#fsStudioModal')?.addEventListener('click', event => {
+        if (event.target.id === 'fsStudioModal') {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !$('#fsStudioModal')?.hidden) {
+            closeModal();
+        }
+    });
+
+    /* -----------------------------------------------------
+       INITIAL SAMPLE STATE
+    ----------------------------------------------------- */
+
+    updatePreview();
+    filterTemplates();
+    updatePublishChecklistNotice();
+
+    // Never enable publication from this sample-only script.
+    const publishButton = $('#fsPublishTemplateBtn');
+    if (publishButton) publishButton.disabled = true;
+
+    console.info(
+        'Nexodra Storefront Studio initialized in sample-only mode.'
+    );
 
 })(window, document);

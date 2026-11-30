@@ -15498,6 +15498,65 @@ const publicPlaceOrderBtn =
         'publicPlaceOrderBtn'
     );
 
+// =========================================
+// CLOUDFLARE TURNSTILE — PUBLIC CHECKOUT
+// =========================================
+
+const checkoutTurnstileContainer =
+    document.getElementById('checkoutTurnstile');
+
+let checkoutTurnstileWidgetId = null;
+let checkoutTurnstileToken = '';
+
+function renderCheckoutTurnstile() {
+
+    if (!checkoutTurnstileContainer) {
+        console.error('Turnstile container was not found.');
+        return;
+    }
+
+    if (!window.turnstile) {
+        console.error('Cloudflare Turnstile has not loaded.');
+        return;
+    }
+
+    // Reset an existing widget when checkout is reopened.
+    if (checkoutTurnstileWidgetId !== null) {
+        checkoutTurnstileToken = '';
+        window.turnstile.reset(checkoutTurnstileWidgetId);
+        return;
+    }
+
+    checkoutTurnstileWidgetId =
+        window.turnstile.render(
+            checkoutTurnstileContainer,
+            {
+                sitekey: '0x4AAAAAAGZkswYkYemcfze5',
+                action: 'checkout',
+
+                callback: function (token) {
+                    checkoutTurnstileToken = token;
+
+                    console.log(
+                        'Checkout security verification completed.'
+                    );
+                },
+
+                'expired-callback': function () {
+                    checkoutTurnstileToken = '';
+                },
+
+                'error-callback': function () {
+                    checkoutTurnstileToken = '';
+
+                    console.error(
+                        'Turnstile verification encountered an error.'
+                    );
+                }
+            }
+        );
+}
+
 const publicCartCheckoutBtn =
     document.querySelector(
         '.public-cart-checkout-btn'
@@ -15719,6 +15778,18 @@ async () => {
 
             }
 
+  // =====================================
+// REQUIRE TURNSTILE VERIFICATION
+// =====================================
+
+if (!checkoutTurnstileToken) {
+
+    alert(
+        'Please complete the security check before placing your order.'
+    );
+
+    return;
+}
 
             // =====================================
             // COLLECT CHECKOUT DATA
@@ -16041,6 +16112,8 @@ if (publicCartCheckoutBtn) {
                     'block';
 
             }
+
+          renderCheckoutTurnstile();
 
             const publicCart =
                 document.getElementById(
@@ -30910,7 +30983,7 @@ document.addEventListener("click", async (event) => {
     }
 
     // Sidebar label -> existing app screen ID.
-    const sidebarScreenMap = {
+const sidebarScreenMap = {
     home: 'storeScreen',
     analytics: 'salesOverviewScreen',
     sell: 'sellScreen',
@@ -30918,6 +30991,7 @@ document.addEventListener("click", async (event) => {
     reports: 'reportsScreen',
     cashbook: 'p1CashbookScreen',
     'preview-store': 'previewStoreBtn',
+    'store-design': 'storeDesignScreen',
     profile: 'profileScreen',
     settings: 'settingsScreen'
 };
@@ -30963,6 +31037,72 @@ document.addEventListener("click", async (event) => {
                         'BRICK S1 — Preview Store button not found.'
                     );
                 }
+
+                          } else if (targetId === 'storeDesignScreen') {
+
+                // NEXODRA — OPEN STORE DESIGN SCREEN
+
+                const storeDesignScreen =
+                    document.getElementById('storeDesignScreen');
+
+                if (!storeDesignScreen) {
+                    console.error(
+                        'STORE DESIGN — Screen HTML not found.'
+                    );
+                    return;
+                }
+
+                
+// NEXODRA — SAFELY ATTACH STORE DESIGN TO MAIN CONTENT
+
+const appBody = document.querySelector('.app-body');
+
+if (!appBody) {
+    console.error(
+        'STORE DESIGN — Main content container not found.'
+    );
+    return;
+}
+
+// Attach Store Design if it is outside the main workspace.
+if (!appBody.contains(storeDesignScreen)) {
+    appBody.appendChild(storeDesignScreen);
+}
+
+
+// Deactivate screens inside the main workspace only.
+// Do not modify the sidebar or bottom navigation.
+appBody.querySelectorAll('.screen').forEach(screen => {
+    screen.classList.remove('active');
+});
+
+// Activate Store Design.
+storeDesignScreen.classList.add('active');
+
+                // Highlight Store Design in the sidebar.
+                sidebar.querySelectorAll('.nexodra-sidebar-link').forEach(item => {
+                    item.classList.toggle('active', item === link);
+                });
+
+                // Update dashboard title if available.
+                if (typeof screenTitle !== 'undefined' && screenTitle) {
+                    screenTitle.textContent = 'Store Design';
+                }
+
+                // Return dashboard workspace to the top.
+                // Reuse the appBody variable declared earlier in this branch.
+                if (appBody) {
+                          appBody.scrollTop = 0;
+                }
+
+                // Initialize Store Design interface.
+                if (typeof window.initializeNexodraStoreDesign === 'function') {
+                 window.initializeNexodraStoreDesign();
+                }
+
+                console.log(
+                    'STORE DESIGN — Screen opened successfully.'
+                );
                         } else if (targetId === 'p1CashbookScreen') {
 
                 // BRICK S1-C — Open Cashbook directly.
@@ -35626,10 +35766,11 @@ if (holdSaleButton) {
             return;
         }
 
-        const founderPages = {
+                const founderPages = {
             overview: 'founderOverviewPage',
             businesses: 'founderBusinessesPage',
             users: 'founderUsersPage',
+            reports: 'founderReportsPage',
             analytics: 'founderAnalyticsPage',
             settings: 'founderSettingsPage'
         };
@@ -50907,12 +51048,14 @@ if (document.readyState === "loading") {
             if (title) title.textContent = 'Storefront Studio';
 
             showScreen('overview');
+
+            loadStorefrontTemplates();
+            
         } else {
             // The existing Founder navigation handles the other pages.
             root.hidden = true;
         }
     });
-
     /* -----------------------------------------------------
        INTERNAL STUDIO NAVIGATION
     ----------------------------------------------------- */
@@ -50924,9 +51067,23 @@ if (document.readyState === "loading") {
 
         if (!targetButton) return;
 
+        const targetScreen = targetButton.dataset.studioScreenTarget;
+
+        if (
+            targetScreen === 'files' &&
+            targetButton.closest('#fsScreenCreate')
+        ) {
+            if (!createDraftFromForm()) {
+                event.preventDefault();
+                return;
+            }
+        }
+
         event.preventDefault();
-        showScreen(targetButton.dataset.studioScreenTarget);
+        showScreen(targetScreen);
     });
+
+
 
     /* -----------------------------------------------------
        TEMPLATE LIBRARY
@@ -50995,6 +51152,194 @@ if (document.readyState === "loading") {
         }
     }
 
+
+    /* -----------------------------------------------------
+       LOAD SAVED TEMPLATES FROM THE FOUNDER BACKEND
+    ----------------------------------------------------- */
+
+    async function loadStorefrontTemplates() {
+        const grid = $('#fsTemplateGrid');
+        if (!grid) return;
+
+        try {
+            const {
+                data: { session },
+                error: sessionError
+            } = await supabaseClient.auth.getSession();
+
+            if (sessionError) throw sessionError;
+
+            if (!session?.access_token) {
+                throw new Error('Your session has expired. Sign in again.');
+            }
+
+            const response = await fetch(
+                `${NEXODRA_API_URL}/founder/storefront/templates`,
+                {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${session.access_token}`
+                    }
+                }
+            );
+
+            let result = {};
+
+            try {
+                result = await response.json();
+            } catch {
+                // Handle an empty or non-JSON response below.
+            }
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.detail ||
+                    `Could not load templates (HTTP ${response.status}).`
+                );
+            }
+
+            // Remove only cards previously rendered from the server.
+            grid.querySelectorAll('[data-storefront-source="server"]')
+                .forEach(card => card.remove());
+
+            const templates = Array.isArray(result.templates)
+                ? result.templates
+                : [];
+
+            templates.forEach(template => {
+                const slug = String(template.slug || '');
+                const name = String(template.name || 'Untitled template');
+                const category = String(template.category || 'general');
+                const status = String(template.status || 'draft').toLowerCase();
+
+                if (!slug) return;
+
+                // Replace a demo card if it uses the same slug.
+                grid.querySelectorAll('.fs-template-card').forEach(card => {
+                    if (
+                        card.dataset.templateId === slug &&
+                        card.dataset.storefrontSource !== 'server'
+                    ) {
+                        card.remove();
+                    }
+                });
+
+                sampleTemplates[slug] = {
+                    name,
+                    category,
+                    status,
+                    version: '',
+                    usage: 0
+                };
+
+                const card = document.createElement('article');
+                card.className = 'fs-template-card';
+                card.dataset.templateId = slug;
+                card.dataset.templateUuid = String(template.id || '');
+                card.dataset.templateStatus = status;
+                card.dataset.storefrontSource = 'server';
+
+                const preview = document.createElement('div');
+                preview.className = 'fs-template-preview fs-preview-placeholder';
+
+                const previewLabel = document.createElement('span');
+                previewLabel.className = 'fs-preview-placeholder';
+                previewLabel.textContent = name.toUpperCase();
+
+                const statusLabel = document.createElement('span');
+                const safeStatusClass = ['draft', 'published', 'archived'].includes(status)
+                    ? status
+                    : 'archived';
+
+                statusLabel.className =
+                    `fs-status-pill fs-status-${safeStatusClass}`;
+
+                statusLabel.textContent =
+                    status.charAt(0).toUpperCase() + status.slice(1);
+
+                preview.append(previewLabel, statusLabel);
+
+                const body = document.createElement('div');
+                body.className = 'fs-template-card-body';
+
+                const titleRow = document.createElement('div');
+                titleRow.className = 'fs-template-card-title';
+
+                const title = document.createElement('h4');
+                title.textContent = name;
+                titleRow.appendChild(title);
+
+                const description = document.createElement('p');
+                description.textContent =
+                    String(template.description || 'Saved storefront template.');
+
+                const meta = document.createElement('div');
+                meta.className = 'fs-template-meta';
+
+                const idLabel = document.createElement('span');
+                idLabel.textContent = `ID: ${slug}`;
+
+                const categoryLabel = document.createElement('span');
+                categoryLabel.textContent = `Category: ${category}`;
+
+                meta.append(idLabel, categoryLabel);
+
+                const usage = document.createElement('div');
+                usage.className = 'fs-template-usage';
+
+                const storageLabel = document.createElement('span');
+                storageLabel.textContent = 'Saved in Nexodra';
+
+                const reviewLabel = document.createElement('span');
+                reviewLabel.textContent =
+                    status === 'draft' ? 'Not published' : status;
+
+                          
+usage.append(storageLabel, reviewLabel);
+
+// Actions for templates loaded from Supabase
+const actions = document.createElement('div');
+actions.className = 'fs-card-actions';
+
+const editButton = document.createElement('button');
+editButton.type = 'button';
+editButton.textContent = 'Edit Draft';
+editButton.dataset.serverTemplateAction = 'edit';
+
+const previewButton = document.createElement('button');
+previewButton.type = 'button';
+previewButton.textContent = 'Preview';
+previewButton.dataset.serverTemplateAction = 'preview';
+
+const duplicateButton = document.createElement('button');
+duplicateButton.type = 'button';
+duplicateButton.textContent = 'Duplicate';
+duplicateButton.dataset.serverTemplateAction = 'duplicate';
+
+actions.append(editButton, previewButton, duplicateButton);
+
+body.append(titleRow, description, meta, usage, actions);
+card.append(preview, body);
+
+grid.prepend(card);
+
+            });
+
+            filterTemplates();
+
+            return templates.length;
+
+        } catch (error) {
+            console.error('Storefront template list failed:', error);
+
+            notify(
+                error.message || 'Could not load saved templates.',
+                'warning'
+            );
+        }
+    }
+
+  
     [
         '#fsTemplateSearch',
         '#fsTemplateStatusFilter',
@@ -51128,6 +51473,171 @@ if (document.readyState === "loading") {
         }
     });
 
+
+
+/* -----------------------------------------------------
+   SUPABASE TEMPLATE CARD ACTIONS
+----------------------------------------------------- */
+
+root.addEventListener('click', async event => {
+    const button = event.target.closest(
+        '[data-server-template-action]'
+    );
+
+    if (!button) return;
+
+    const card = button.closest(
+        '[data-storefront-source="server"]'
+    );
+
+    if (!card) return;
+
+    const action = button.dataset.serverTemplateAction;
+    const templateId = card.dataset.templateUuid;
+
+    if (!templateId) {
+        notify('Template UUID is missing. Refresh the library.', 'warning');
+        return;
+    }
+
+    if (action !== 'edit') {
+        notify(
+            'This action will be connected in the next development step.',
+            'warning'
+        );
+        return;
+    }
+
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Loading...';
+
+    try {
+        const {
+            data: { session },
+            error: sessionError
+        } = await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!session?.access_token) {
+            throw new Error('Founder session has expired.');
+        }
+
+        const headers = {
+            Authorization: `Bearer ${session.access_token}`
+        };
+
+        // Retrieve template metadata and versions.
+        const detailResponse = await fetch(
+            `${NEXODRA_API_URL}/founder/storefront/templates/${encodeURIComponent(templateId)}`,
+            { headers }
+        );
+
+        const detail = await detailResponse.json();
+
+        if (!detailResponse.ok || !detail.success) {
+            throw new Error(
+                detail.detail || 'Could not retrieve template details.'
+            );
+        }
+
+        if (!detail.versions?.length) {
+            throw new Error('This template has no saved versions.');
+        }
+
+        const version = detail.versions[0];
+
+        // Retrieve the three actual files.
+        const filesResponse = await fetch(
+            `${NEXODRA_API_URL}/founder/storefront/templates/${encodeURIComponent(templateId)}/versions/${encodeURIComponent(version.id)}/files`,
+            { headers }
+        );
+
+        const result = await filesResponse.json();
+
+        if (!filesResponse.ok || !result.success) {
+            throw new Error(
+                result.detail || 'Could not retrieve template files.'
+            );
+        }
+
+        const files = result.files;
+
+        // Load saved source into the existing Studio file viewer state.
+        sampleFiles.html = {
+            name: 'index.html',
+            content: files.html,
+            size: new Blob([files.html]).size,
+            exactName: true
+        };
+
+        sampleFiles.css = {
+            name: 'style.css',
+            content: files.css,
+            size: new Blob([files.css]).size,
+            exactName: true
+        };
+
+        sampleFiles.js = {
+            name: 'app.js',
+            content: files.javascript,
+            size: new Blob([files.javascript]).size,
+            exactName: true
+        };
+
+        // Restore the template metadata.
+        selectedTemplate = card.dataset.templateId;
+
+        $('#fsTemplateName').value = detail.template?.name ||
+            card.querySelector('h4')?.textContent || '';
+
+        $('#fsTemplateId').value = detail.template?.slug ||
+            card.dataset.templateId;
+
+        $('#fsTemplateDescription').value =
+            detail.template?.description || '';
+
+        $('#fsTemplateCategory').value =
+            detail.template?.category || 'general';
+
+        $('#fsTemplateVersion').value = version.version || '1.0.0';
+
+        // Show the saved HTML in the existing source viewer.
+        $('#fsFileViewerTitle').textContent =
+            'index.html — Saved template source';
+
+        $('#fsFileViewerContent').textContent = files.html;
+
+        $('#fsFileViewerPanel').hidden = false;
+
+        showScreen('files');
+
+        $('#fsFileViewerPanel').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+
+        notify(
+            'Saved template files retrieved successfully. You can inspect the HTML source.',
+            'success'
+        );
+
+    } catch (error) {
+        console.error('Saved template loading failed:', error);
+
+        notify(
+            error.message || 'Could not open this saved template.',
+            'warning'
+        );
+
+    } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+    }
+});
+
+
     /* -----------------------------------------------------
        CREATE TEMPLATE FORM
     ----------------------------------------------------- */
@@ -51180,7 +51690,7 @@ if (document.readyState === "loading") {
 
         notify('Sample preview image selected.');
     });
-
+    
     function createDraftFromForm() {
         if (!createForm) return false;
 
@@ -51190,17 +51700,14 @@ if (document.readyState === "loading") {
         }
 
         const name = $('#fsTemplateName').value.trim();
-        const id = $('#fsTemplateId').value.trim().toLowerCase();
-        const category = $('#fsTemplateCategory').value;
+        const slug = $('#fsTemplateId').value.trim().toLowerCase();
         const version = $('#fsTemplateVersion').value.trim();
 
-        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
-            notify('Use a template ID with lowercase letters, numbers and hyphens.', 'warning');
-            return false;
-        }
-
-        if (sampleTemplates[id] && id !== selectedTemplate) {
-            notify('That sample template ID is already in use.', 'warning');
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+            notify(
+                'Use a template ID with lowercase letters, numbers and hyphens.',
+                'warning'
+            );
             return false;
         }
 
@@ -51209,41 +51716,19 @@ if (document.readyState === "loading") {
             return false;
         }
 
-        selectedTemplate = id;
+        if (!name || name.length > 100) {
+            notify('Template name must be between 1 and 100 characters.', 'warning');
+            return false;
+        }
 
-        sampleTemplates[id] = {
-            name,
-            category,
-            status: 'draft',
-            version,
-            usage: 0
-        };
-
-        const existingCard = $$('.fs-template-card').find(
-            card => card.dataset.templateId === id
-        );
-
-        if (!existingCard) {
-            addSampleTemplateCard(id, name, category, version);
+        if ($('#fsTemplateDescription').value.trim().length > 2000) {
+            notify('Description cannot exceed 2,000 characters.', 'warning');
+            return false;
         }
 
         return true;
     }
 
-    root.addEventListener('click', event => {
-        const button = event.target.closest(
-            '[data-studio-screen-target="files"]'
-        );
-
-        if (!button || !button.closest('#fsScreenCreate')) return;
-
-        if (!createDraftFromForm()) {
-            event.preventDefault();
-            event.stopPropagation();
-        } else {
-            notify('Sample draft details saved in this page session.');
-        }
-    });
 
     /* -----------------------------------------------------
        THE THREE REQUIRED FILES
@@ -51315,6 +51800,145 @@ if (document.readyState === "loading") {
         });
     });
 
+
+    /* -----------------------------------------------------
+       SAVE TEMPLATE TO THE FOUNDER BACKEND
+    ----------------------------------------------------- */
+
+    $('#fsSaveTemplateBtn')?.addEventListener('click', async event => {
+        const button = event.currentTarget;
+
+        if (!createDraftFromForm()) return;
+
+        const htmlFile = $('#fsHtmlFile')?.files?.[0];
+        const cssFile = $('#fsCssFile')?.files?.[0];
+        const jsFile = $('#fsJsFile')?.files?.[0];
+
+        if (!htmlFile || !cssFile || !jsFile) {
+            notify('Choose all three required files before saving.', 'warning');
+            return;
+        }
+
+        const requiredFiles = [
+            { file: htmlFile, expected: 'index.html', extensions: ['html', 'htm'] },
+            { file: cssFile, expected: 'style.css', extensions: ['css'] },
+            { file: jsFile, expected: 'app.js', extensions: ['js'] }
+        ];
+
+        for (const item of requiredFiles) {
+            const extension = item.file.name.split('.').pop().toLowerCase();
+
+            if (!item.extensions.includes(extension)) {
+                notify(`Choose a valid ${item.expected} file.`, 'warning');
+                return;
+            }
+
+            if (item.file.size === 0 || item.file.size > 2 * 1024 * 1024) {
+                notify(`${item.expected} must be non-empty and no larger than 2 MB.`, 'warning');
+                return;
+            }
+        }
+
+        const name = $('#fsTemplateName').value.trim();
+        const slug = $('#fsTemplateId').value.trim().toLowerCase();
+        const description = $('#fsTemplateDescription').value.trim();
+        const category = $('#fsTemplateCategory').value;
+        const version = $('#fsTemplateVersion').value.trim();
+
+        const originalButtonText = button.innerHTML;
+
+        button.disabled = true;
+        button.textContent = 'Saving draft...';
+
+        try {
+            if (
+                typeof NEXODRA_API_URL === 'undefined' ||
+                typeof supabaseClient === 'undefined'
+            ) {
+                throw new Error('Nexodra API or Supabase client is unavailable.');
+            }
+
+            const {
+                data: { session },
+                error: sessionError
+            } = await supabaseClient.auth.getSession();
+
+            if (sessionError) throw sessionError;
+
+            if (!session?.access_token) {
+                throw new Error('Your session has expired. Sign in again.');
+            }
+
+            const formData = new FormData();
+
+            formData.append('name', name);
+            formData.append('slug', slug);
+            formData.append('description', description);
+            formData.append('category', category);
+            formData.append('version', version);
+
+            // Set the exact filenames expected by the backend.
+            formData.append('html_file', htmlFile, 'index.html');
+            formData.append('css_file', cssFile, 'style.css');
+            formData.append('js_file', jsFile, 'app.js');
+
+            const response = await fetch(
+                `${NEXODRA_API_URL}/founder/storefront/templates`,
+                {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${session.access_token}`
+                    },
+                    body: formData
+                }
+            );
+
+            let result = {};
+
+            try {
+                result = await response.json();
+            } catch {
+                // Keep the response empty if the server did not return JSON.
+            }
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.detail ||
+                    result.message ||
+                    `The server rejected the upload (HTTP ${response.status}).`
+                );
+            }
+
+            selectedTemplate = slug;
+
+            // Reload the actual server records after successful upload.
+            await loadStorefrontTemplates();
+
+            const status = $('#fsFileValidationStatus');
+            if (status) {
+                status.textContent = 'Draft saved on server — review pending';
+            }
+
+            notify(
+                `Draft "${name}" saved successfully. It is not published.`,
+                'success'
+            );
+
+        } catch (error) {
+            console.error('Storefront template upload failed:', error);
+
+            notify(
+                error.message || 'Could not save the template. Please try again.',
+                'warning'
+            );
+
+        } finally {
+            button.disabled = false;
+            button.innerHTML = originalButtonText;
+        }
+    });
+
+  
     root.addEventListener('click', event => {
         const viewButton = event.target.closest('[data-file-view]');
         if (!viewButton) return;
@@ -51743,3 +52367,1729 @@ if (document.readyState === "loading") {
     );
 
 })(window, document);
+
+
+/* =========================================================
+   NEXODRA FOUNDER — USER REPORTS
+   CHAT 3 — FRONTEND INTERACTIONS
+
+   Responsibilities:
+   - Load support tickets from the Nexodra backend
+   - Search, filter and sort reports
+   - Render desktop table and mobile cards
+   - Open ticket details and conversation
+   - Send public replies and private internal notes
+   - Save ticket status and priority
+
+   IMPORTANT:
+   This module does not access Supabase tables directly.
+   Backend endpoints will be implemented in Chat 4.
+========================================================= */
+
+(function initialiseNexodraFounderUserReports() {
+
+    'use strict';
+
+    const root = document.getElementById('founderReportsPage');
+
+    if (!root) {
+        console.warn(
+            'User Reports: founderReportsPage was not found.'
+        );
+        return;
+    }
+
+    // Prevent duplicate event listeners.
+    if (root.dataset.userReportsReady === 'true') {
+        return;
+    }
+
+    root.dataset.userReportsReady = 'true';
+
+    const $ = id => document.getElementById(id);
+
+    const elements = {
+        listView: $('urListView'),
+        detailView: $('urDetailView'),
+
+        refresh: $('urRefreshBtn'),
+
+        total: $('urTotalReports'),
+        open: $('urOpenReports'),
+        high: $('urHighPriorityReports'),
+        urgent: $('urUrgentReports'),
+
+        search: $('urSearchInput'),
+        clearSearch: $('urClearSearchBtn'),
+        statusFilter: $('urStatusFilter'),
+        categoryFilter: $('urCategoryFilter'),
+        priorityFilter: $('urPriorityFilter'),
+        sortFilter: $('urSortFilter'),
+
+        tableBody: $('urReportsTableBody'),
+        cardList: $('urReportsCardList'),
+
+        resultsCount: $('urResultsCount'),
+        paginationInfo: $('urPaginationInfo'),
+        currentPage: $('urCurrentPage'),
+        previousPage: $('urPreviousPageBtn'),
+        nextPage: $('urNextPageBtn'),
+
+        backToList: $('urBackToListBtn'),
+        detailBack: $('urDetailBackBtn'),
+
+        ticketNumber: $('urDetailTicketNumber'),
+        subject: $('urDetailSubject'),
+        submittedAt: $('urDetailSubmittedAt'),
+        statusBadge: $('urDetailStatusBadge'),
+        priorityBadge: $('urDetailPriorityBadge'),
+        description: $('urDetailDescription'),
+
+        conversation: $('urConversationList'),
+        messageInput: $('urMessageInput'),
+        messageCount: $('urMessageCharacterCount'),
+        sendMessage: $('urSendMessageBtn'),
+
+        requesterName: $('urRequesterName'),
+        requesterEmail: $('urRequesterEmail'),
+        requesterUserId: $('urRequesterUserId'),
+        category: $('urDetailCategory'),
+        ticketId: $('urDetailTicketId'),
+
+        detailStatus: $('urDetailStatusSelect'),
+        detailPriority: $('urDetailPrioritySelect'),
+        saveChanges: $('urSaveReportChangesBtn'),
+
+        device: $('urDetailDevice'),
+        browser: $('urDetailBrowser'),
+        store: $('urDetailStore'),
+        error: $('urDetailError'),
+
+        notification: $('urNotification'),
+        loading: $('urLoadingOverlay')
+    };
+
+    const PAGE_SIZE = 10;
+
+    const state = {
+        tickets: [],
+        currentTicket: null,
+        currentMessages: [],
+        currentPage: 1,
+        total: 0,
+        totalPages: 1,
+        loading: false,
+        notificationTimer: null
+    };
+
+
+    /* =====================================================
+       SAFE TEXT AND DISPLAY HELPERS
+    ===================================================== */
+
+    function escapeHTML(value) {
+
+        return String(value ?? '').replace(
+            /[&<>"']/g,
+            character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[character]
+        );
+    }
+
+
+    function displayValue(value, fallback = 'Not provided') {
+
+        if (
+            value === null ||
+            value === undefined ||
+            String(value).trim() === ''
+        ) {
+            return fallback;
+        }
+
+        return String(value);
+    }
+
+
+    function formatDate(value) {
+
+        if (!value) return 'Date unavailable';
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return 'Date unavailable';
+        }
+
+        return date.toLocaleString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+
+    function readableLabel(value) {
+
+        return String(value || '')
+            .replace(/[_-]/g, ' ')
+            .replace(/\b\w/g, character =>
+                character.toUpperCase()
+            );
+    }
+
+
+    function normalisePriority(value) {
+
+        const priority = String(value || 'normal').toLowerCase();
+
+        if (priority === 'urgent') return 'urgent';
+        if (priority === 'high') return 'high';
+
+        return 'normal';
+    }
+
+
+    function normaliseStatus(value) {
+
+        return String(value || 'open').toLowerCase();
+    }
+
+
+    function setText(element, value, fallback = '—') {
+
+        if (element) {
+            element.textContent = displayValue(value, fallback);
+        }
+    }
+
+
+    /* =====================================================
+       NOTIFICATIONS
+    ===================================================== */
+
+    function notify(message, type = 'success') {
+
+        if (!elements.notification) {
+            console.log('User Reports:', message);
+            return;
+        }
+
+        clearTimeout(state.notificationTimer);
+
+        elements.notification.textContent = message;
+        elements.notification.dataset.type = type;
+        elements.notification.hidden = false;
+
+        state.notificationTimer = setTimeout(() => {
+            elements.notification.hidden = true;
+        }, 4500);
+    }
+
+
+    /* =====================================================
+       LOADING STATE
+    ===================================================== */
+
+    function setLoading(active) {
+
+        state.loading = Boolean(active);
+
+        if (elements.loading) {
+            elements.loading.hidden = !active;
+        }
+
+        if (elements.refresh) {
+            elements.refresh.disabled = active;
+        }
+    }
+
+
+    /* =====================================================
+       AUTHENTICATED BACKEND REQUEST
+    ===================================================== */
+
+    async function backendRequest(path, options = {}) {
+
+        if (
+            typeof supabaseClient === 'undefined' ||
+            !supabaseClient?.auth
+        ) {
+            throw new Error(
+                'The authentication connection is unavailable.'
+            );
+        }
+
+        const {
+            data: { session },
+            error: sessionError
+        } = await supabaseClient.auth.getSession();
+
+        if (sessionError) {
+            throw sessionError;
+        }
+
+        if (!session?.access_token) {
+            throw new Error(
+                'Your session has expired. Please sign in again.'
+            );
+        }
+
+        if (
+            typeof NEXODRA_API_URL === 'undefined' ||
+            !NEXODRA_API_URL
+        ) {
+            throw new Error(
+                'The Nexodra backend address is unavailable.'
+            );
+        }
+
+        const headers = {
+            'Authorization': `Bearer ${session.access_token}`,
+            ...(options.body
+                ? { 'Content-Type': 'application/json' }
+                : {}),
+            ...(options.headers || {})
+        };
+
+        const response = await fetch(
+            `${NEXODRA_API_URL}${path}`,
+            {
+                ...options,
+                headers
+            }
+        );
+
+        const responseText = await response.text();
+
+        let result = {};
+
+        if (responseText) {
+            try {
+                result = JSON.parse(responseText);
+            } catch {
+                throw new Error(
+                    'The server returned an invalid response.'
+                );
+            }
+        }
+
+        if (!response.ok) {
+
+            const message =
+                result.detail ||
+                result.message ||
+                `Server request failed (${response.status}).`;
+
+            throw new Error(message);
+        }
+
+        if (result.success === false) {
+            throw new Error(
+                result.detail ||
+                result.message ||
+                'The server could not complete the request.'
+            );
+        }
+
+        return result;
+    }
+
+
+    /* =====================================================
+       FILTER AND PAGINATION PARAMETERS
+    ===================================================== */
+
+    function getListParameters() {
+
+        const parameters = new URLSearchParams();
+
+        parameters.set('page', String(state.currentPage));
+        parameters.set('page_size', String(PAGE_SIZE));
+
+        const search = elements.search?.value.trim();
+
+        if (search) {
+            parameters.set('search', search);
+        }
+
+        if (elements.statusFilter?.value) {
+            parameters.set(
+                'status',
+                elements.statusFilter.value
+            );
+        }
+
+        if (elements.categoryFilter?.value) {
+            parameters.set(
+                'category',
+                elements.categoryFilter.value
+            );
+        }
+
+        if (elements.priorityFilter?.value) {
+            parameters.set(
+                'priority',
+                elements.priorityFilter.value
+            );
+        }
+
+        if (elements.sortFilter?.value) {
+            parameters.set(
+                'sort',
+                elements.sortFilter.value
+            );
+        }
+
+        return parameters;
+    }
+
+
+    /* =====================================================
+       SUMMARY CARDS
+    ===================================================== */
+
+    function renderSummary(summary = {}) {
+
+        const tickets = state.tickets;
+
+        const total = Number(
+            summary.total ?? state.total
+        );
+
+        const open = Number(
+            summary.open ??
+            tickets.filter(ticket =>
+                normaliseStatus(ticket.status) === 'open'
+            ).length
+        );
+
+        const high = Number(
+            summary.high_priority ??
+            tickets.filter(ticket =>
+                ['high', 'urgent'].includes(
+                    normalisePriority(ticket.priority)
+                )
+            ).length
+        );
+
+        const urgent = Number(
+            summary.urgent ??
+            tickets.filter(ticket =>
+                normalisePriority(ticket.priority) === 'urgent'
+            ).length
+        );
+
+        setText(elements.total, total, '0');
+        setText(elements.open, open, '0');
+        setText(elements.high, high, '0');
+        setText(elements.urgent, urgent, '0');
+    }
+
+
+    /* =====================================================
+       STATUS AND PRIORITY BADGES
+    ===================================================== */
+
+    function statusBadge(status) {
+
+        const value = normaliseStatus(status);
+
+        return `
+            <span class="ur-status-badge ur-status-${escapeHTML(value)}">
+                ${escapeHTML(readableLabel(value))}
+            </span>
+        `;
+    }
+
+
+    function priorityBadge(priority) {
+
+        const value = normalisePriority(priority);
+
+        return `
+            <span class="ur-priority-badge ur-priority-${escapeHTML(value)}">
+                ${escapeHTML(readableLabel(value))}
+            </span>
+        `;
+    }
+
+
+    /* =====================================================
+       EMPTY STATE
+    ===================================================== */
+
+    function emptyState(message, description) {
+
+        return `
+            <div class="ur-empty-state">
+                <i class="fa-solid fa-inbox"></i>
+                <strong>${escapeHTML(message)}</strong>
+                <span>${escapeHTML(description)}</span>
+            </div>
+        `;
+    }
+
+
+    /* =====================================================
+       DESKTOP TABLE
+    ===================================================== */
+
+    function renderTable() {
+
+        if (!elements.tableBody) return;
+
+        if (!state.tickets.length) {
+
+            elements.tableBody.innerHTML = `
+                <tr class="ur-empty-row">
+                    <td colspan="7">
+                        ${emptyState(
+                            'No reports found',
+                            'Try changing your search or filters.'
+                        )}
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        elements.tableBody.innerHTML = state.tickets.map(ticket => {
+
+            const id = escapeHTML(ticket.id);
+            const ticketNumber = escapeHTML(
+                displayValue(ticket.ticket_number, 'Ticket')
+            );
+
+            const requester = escapeHTML(
+                displayValue(ticket.requester_name, 'Unknown requester')
+            );
+
+            const email = escapeHTML(
+                displayValue(ticket.requester_email, 'No email')
+            );
+
+            const category = escapeHTML(
+                readableLabel(ticket.category)
+            );
+
+            const subject = escapeHTML(
+                displayValue(ticket.subject, 'No subject')
+            );
+
+            const submitted = escapeHTML(
+                formatDate(ticket.created_at || ticket.submitted_at)
+            );
+
+            return `
+                <tr data-ticket-id="${id}">
+
+                    <td>
+                        <strong>${ticketNumber}</strong>
+                        <small>${subject}</small>
+                    </td>
+
+                    <td>
+                        <strong>${requester}</strong>
+                        <small>${email}</small>
+                    </td>
+
+                    <td>${category}</td>
+
+                    <td>
+                        ${priorityBadge(ticket.priority)}
+                    </td>
+
+                    <td>
+                        ${statusBadge(ticket.status)}
+                    </td>
+
+                    <td>${submitted}</td>
+
+                    <td>
+                        <button
+                            type="button"
+                            class="ur-button ur-button-secondary"
+                            data-ur-open-ticket="${id}"
+                        >
+                            View
+                        </button>
+                    </td>
+
+                </tr>
+            `;
+        }).join('');
+    }
+
+
+    /* =====================================================
+       MOBILE REPORT CARDS
+    ===================================================== */
+
+    function renderCards() {
+
+        if (!elements.cardList) return;
+
+        if (!state.tickets.length) {
+
+            elements.cardList.innerHTML = emptyState(
+                'No reports found',
+                'Try changing your search or filters.'
+            );
+
+            return;
+        }
+
+        elements.cardList.innerHTML = state.tickets.map(ticket => {
+
+            const id = escapeHTML(ticket.id);
+
+            return `
+                <article
+                    class="ur-report-card"
+                    data-ticket-id="${id}"
+                >
+
+                    <div class="ur-report-card-top">
+
+                        <strong>
+                            ${escapeHTML(
+                                displayValue(ticket.ticket_number, 'Ticket')
+                            )}
+                        </strong>
+
+                        ${statusBadge(ticket.status)}
+
+                    </div>
+
+                    <h4>
+                        ${escapeHTML(
+                            displayValue(ticket.subject, 'No subject')
+                        )}
+                    </h4>
+
+                    <p>
+                        ${escapeHTML(
+                            displayValue(
+                                ticket.requester_name,
+                                'Unknown requester'
+                            )
+                        )}
+                    </p>
+
+                    <p>
+                        ${escapeHTML(
+                            displayValue(
+                                ticket.requester_email,
+                                'No email'
+                            )
+                        )}
+                    </p>
+
+                    <div class="ur-report-card-meta">
+
+                        <span>
+                            ${escapeHTML(
+                                readableLabel(ticket.category)
+                            )}
+                        </span>
+
+                        ${priorityBadge(ticket.priority)}
+
+                    </div>
+
+                    <small>
+                        ${escapeHTML(
+                            formatDate(
+                                ticket.created_at || ticket.submitted_at
+                            )
+                        )}
+                    </small>
+
+                    <button
+                        type="button"
+                        class="ur-button ur-button-primary"
+                        data-ur-open-ticket="${id}"
+                    >
+                        View Report
+                    </button>
+
+                </article>
+            `;
+        }).join('');
+    }
+
+
+    /* =====================================================
+       PAGINATION
+    ===================================================== */
+
+    function renderPagination() {
+
+        const start = state.total === 0
+            ? 0
+            : ((state.currentPage - 1) * PAGE_SIZE) + 1;
+
+        const end = Math.min(
+            state.currentPage * PAGE_SIZE,
+            state.total
+        );
+
+        if (elements.resultsCount) {
+            elements.resultsCount.textContent =
+                `${state.total} report${state.total === 1 ? '' : 's'}`;
+        }
+
+        if (elements.paginationInfo) {
+            elements.paginationInfo.textContent =
+                `Showing ${start}–${end} of ${state.total} reports`;
+        }
+
+        if (elements.currentPage) {
+            elements.currentPage.textContent =
+                String(state.currentPage);
+        }
+
+        if (elements.previousPage) {
+            elements.previousPage.disabled =
+                state.currentPage <= 1;
+        }
+
+        if (elements.nextPage) {
+            elements.nextPage.disabled =
+                state.currentPage >= state.totalPages;
+        }
+    }
+
+
+    /* =====================================================
+       LOAD REPORT LIST
+    ===================================================== */
+
+    async function loadReports(options = {}) {
+
+        if (state.loading) return;
+
+        if (options.resetPage) {
+            state.currentPage = 1;
+        }
+
+        setLoading(true);
+
+        try {
+
+            const parameters = getListParameters();
+
+            const result = await backendRequest(
+                `/founder/support/tickets?${parameters.toString()}`
+            );
+
+            state.tickets = Array.isArray(result.tickets)
+                ? result.tickets
+                : [];
+
+            state.total = Number(
+                result.total ?? state.tickets.length
+            );
+
+            state.totalPages = Math.max(
+                1,
+                Number(
+                    result.total_pages ??
+                    Math.ceil(state.total / PAGE_SIZE)
+                )
+            );
+
+            renderSummary(result.summary || {});
+            renderTable();
+            renderCards();
+            renderPagination();
+
+        } catch (error) {
+
+            console.error(
+                'User Reports: failed to load tickets.',
+                error
+            );
+
+            notify(
+                error.message || 'Could not load reports.',
+                'error'
+            );
+
+        } finally {
+
+            setLoading(false);
+
+        }
+    }
+
+
+    /* =====================================================
+       SHOW LIST AND DETAIL VIEWS
+    ===================================================== */
+
+    function showListView() {
+
+        if (elements.detailView) {
+            elements.detailView.hidden = true;
+        }
+
+        if (elements.listView) {
+            elements.listView.hidden = false;
+        }
+
+        state.currentTicket = null;
+        state.currentMessages = [];
+    }
+
+
+    function showDetailView() {
+
+        if (elements.listView) {
+            elements.listView.hidden = true;
+        }
+
+        if (elements.detailView) {
+            elements.detailView.hidden = false;
+        }
+
+        elements.detailView?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+
+
+    /* =====================================================
+       REQUESTER AND TECHNICAL INFORMATION
+    ===================================================== */
+
+    function renderRequester(ticket) {
+
+        setText(
+            elements.requesterName,
+            ticket.requester_name,
+            'Unknown requester'
+        );
+
+        setText(
+            elements.requesterEmail,
+            ticket.requester_email
+        );
+
+        setText(
+            elements.requesterUserId,
+            ticket.user_id
+        );
+
+        setText(
+            elements.category,
+            readableLabel(ticket.category)
+        );
+
+        setText(
+            elements.ticketId,
+            ticket.id
+        );
+
+        /*
+         * Device, browser, store and error details are
+         * currently embedded in the submitted description
+         * by the existing support-ticket submission code.
+         *
+         * Chat 4 will parse those details from the existing
+         * description format if they are available.
+         */
+
+        setText(elements.device, ticket.device);
+        setText(elements.browser, ticket.browser);
+        setText(elements.store, ticket.store);
+        setText(elements.error, ticket.error);
+    }
+
+
+    /* =====================================================
+       CONVERSATION RENDERING
+    ===================================================== */
+
+    function renderConversation(messages) {
+
+        if (!elements.conversation) return;
+
+        if (!Array.isArray(messages) || !messages.length) {
+
+            elements.conversation.innerHTML = `
+                <div class="ur-empty-conversation">
+                    <i class="fa-regular fa-message"></i>
+                    <span>No conversation messages yet.</span>
+                </div>
+            `;
+
+            return;
+        }
+
+        elements.conversation.innerHTML = messages.map(message => {
+
+            const internal = Boolean(message.is_internal);
+
+            const sender = internal
+                ? 'Internal note'
+                : readableLabel(message.sender_type || 'message');
+
+            return `
+                <article class="ur-message-item ${internal ? 'ur-internal-message' : ''}">
+
+                    <div class="ur-message-header">
+
+                        <strong>
+                            ${escapeHTML(sender)}
+                        </strong>
+
+                        <small>
+                            ${escapeHTML(
+                                formatDate(
+                                    message.created_at || message.sent_at
+                                )
+                            )}
+                        </small>
+
+                    </div>
+
+                    <div class="ur-message-content">
+                        ${escapeHTML(message.message)}
+                    </div>
+
+                    ${internal
+                        ? '<span class="ur-internal-label">Private to support team</span>'
+                        : ''
+                    }
+
+                </article>
+            `;
+        }).join('');
+    }
+
+
+    /* =====================================================
+       OPEN TICKET DETAILS
+    ===================================================== */
+
+    async function openTicket(ticketId) {
+
+        if (!ticketId) return;
+
+        setLoading(true);
+
+        try {
+
+            const result = await backendRequest(
+                `/founder/support/tickets/${encodeURIComponent(ticketId)}`
+            );
+
+            const ticket = result.ticket;
+
+            if (!ticket || !ticket.id) {
+                throw new Error(
+                    'The server did not return a valid ticket.'
+                );
+            }
+
+            state.currentTicket = ticket;
+
+            state.currentMessages = Array.isArray(result.messages)
+                ? result.messages
+                : [];
+
+            setText(
+                elements.ticketNumber,
+                `Ticket: ${ticket.ticket_number || ticket.id}`
+            );
+
+            setText(
+                elements.subject,
+                ticket.subject,
+                'No subject'
+            );
+
+            setText(
+                elements.submittedAt,
+                formatDate(ticket.created_at || ticket.submitted_at),
+                'Submission date unavailable'
+            );
+
+                        const statusElement = $('urDetailStatusBadge');
+
+            if (statusElement) {
+                statusElement.outerHTML = statusBadge(
+                    ticket.status
+                ).replace(
+                    '<span ',
+                    '<span id="urDetailStatusBadge" '
+                );
+            }
+
+            const priorityElement = $('urDetailPriorityBadge');
+
+            if (priorityElement) {
+                priorityElement.outerHTML = priorityBadge(
+                    ticket.priority
+                ).replace(
+                    '<span ',
+                    '<span id="urDetailPriorityBadge" '
+                );
+            }
+
+            setText(
+                elements.description,
+                ticket.description,
+                'No description provided.'
+            );
+
+            renderRequester(ticket);
+            renderConversation(state.currentMessages);
+
+            if (elements.detailStatus) {
+                elements.detailStatus.value =
+                    normaliseStatus(ticket.status);
+            }
+
+            if (elements.detailPriority) {
+                elements.detailPriority.value =
+                    normalisePriority(ticket.priority);
+            }
+
+            if (elements.messageInput) {
+                elements.messageInput.value = '';
+            }
+
+            updateMessageComposer();
+
+            if (elements.saveChanges) {
+                elements.saveChanges.disabled = false;
+            }
+
+            showDetailView();
+
+        } catch (error) {
+
+            console.error(
+                'User Reports: could not open ticket.',
+                error
+            );
+
+            notify(
+                error.message || 'Could not open this report.',
+                'error'
+            );
+
+        } finally {
+
+            setLoading(false);
+
+        }
+    }
+
+
+    /* =====================================================
+       MESSAGE COMPOSER
+    ===================================================== */
+
+    function getMessageMode() {
+
+        const selected = root.querySelector(
+            'input[name="urMessageType"]:checked'
+        );
+
+        return selected?.value === 'internal'
+            ? 'internal'
+            : 'reply';
+    }
+
+
+    function updateMessageComposer() {
+
+        const value = elements.messageInput?.value || '';
+        const length = value.length;
+
+        if (elements.messageCount) {
+            elements.messageCount.textContent =
+                `${length} / 4000`;
+        }
+
+        if (elements.sendMessage) {
+            elements.sendMessage.disabled =
+                !state.currentTicket ||
+                !value.trim() ||
+                state.loading;
+        }
+    }
+
+
+    /* =====================================================
+       SEND REPLY OR INTERNAL NOTE
+    ===================================================== */
+
+    async function sendMessage() {
+
+        if (!state.currentTicket) {
+            notify('Select a report first.', 'warning');
+            return;
+        }
+
+        const message = elements.messageInput?.value.trim();
+
+        if (!message) {
+            notify('Write a message before sending.', 'warning');
+            return;
+        }
+
+        if (message.length > 4000) {
+            notify(
+                'Your message exceeds the 4000-character limit.',
+                'warning'
+            );
+            return;
+        }
+
+        const isInternal = getMessageMode() === 'internal';
+
+        if (
+            !isInternal &&
+            !confirm('Send this reply to the user?')
+        ) {
+            return;
+        }
+
+        if (
+            isInternal &&
+            !confirm('Save this as a private internal note?')
+        ) {
+            return;
+        }
+
+        if (elements.sendMessage) {
+            elements.sendMessage.disabled = true;
+        }
+
+        try {
+
+            const result = await backendRequest(
+                `/founder/support/tickets/${encodeURIComponent(state.currentTicket.id)}/messages`,
+                {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        message,
+                        is_internal: isInternal
+                    })
+                }
+            );
+
+            if (elements.messageInput) {
+                elements.messageInput.value = '';
+            }
+
+            updateMessageComposer();
+
+            if (Array.isArray(result.messages)) {
+
+                state.currentMessages = result.messages;
+
+                renderConversation(state.currentMessages);
+
+            } else {
+
+                await openTicket(state.currentTicket.id);
+
+            }
+
+            notify(
+                isInternal
+                    ? 'Internal note saved.'
+                    : 'Reply sent successfully.'
+            );
+
+        } catch (error) {
+
+            console.error(
+                'User Reports: message submission failed.',
+                error
+            );
+
+            notify(
+                error.message || 'Could not send this message.',
+                'error'
+            );
+
+        } finally {
+
+            updateMessageComposer();
+
+        }
+    }
+
+
+    /* =====================================================
+       SAVE STATUS AND PRIORITY
+    ===================================================== */
+
+    async function saveTicketChanges() {
+
+        if (!state.currentTicket) {
+            notify('No report is currently selected.', 'warning');
+            return;
+        }
+
+        const status = elements.detailStatus?.value;
+        const priority = elements.detailPriority?.value;
+
+        if (!status || !priority) {
+            notify(
+                'Choose a valid status and priority.',
+                'warning'
+            );
+            return;
+        }
+
+        if (elements.saveChanges) {
+            elements.saveChanges.disabled = true;
+        }
+
+        try {
+
+            const result = await backendRequest(
+                `/founder/support/tickets/${encodeURIComponent(state.currentTicket.id)}`,
+                {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        status,
+                        priority
+                    })
+                }
+            );
+
+            if (result.ticket) {
+                state.currentTicket = result.ticket;
+            } else {
+                state.currentTicket.status = status;
+                state.currentTicket.priority = priority;
+            }
+
+            notify('Report changes saved successfully.');
+
+            await openTicket(state.currentTicket.id);
+
+            await loadReports();
+
+        } catch (error) {
+
+            console.error(
+                'User Reports: ticket update failed.',
+                error
+            );
+
+            notify(
+                error.message || 'Could not save report changes.',
+                'error'
+            );
+
+        } finally {
+
+            if (elements.saveChanges) {
+                elements.saveChanges.disabled = false;
+            }
+
+        }
+    }
+
+
+    /* =====================================================
+       OPEN REPORT FROM TABLE OR MOBILE CARD
+    ===================================================== */
+
+    root.addEventListener('click', event => {
+
+        const button = event.target.closest(
+            '[data-ur-open-ticket]'
+        );
+
+        if (!button || !root.contains(button)) return;
+
+        openTicket(button.dataset.urOpenTicket);
+    });
+
+
+    /* =====================================================
+       SEARCH AND FILTER EVENTS
+    ===================================================== */
+
+    let searchTimer = null;
+
+    elements.search?.addEventListener('input', () => {
+
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(() => {
+            loadReports({ resetPage: true });
+        }, 350);
+    });
+
+
+    elements.clearSearch?.addEventListener('click', () => {
+
+        if (elements.search) {
+            elements.search.value = '';
+        }
+
+        loadReports({ resetPage: true });
+    });
+
+
+    [
+        elements.statusFilter,
+        elements.categoryFilter,
+        elements.priorityFilter,
+        elements.sortFilter
+    ].forEach(control => {
+
+        control?.addEventListener('change', () => {
+            loadReports({ resetPage: true });
+        });
+    });
+
+
+    /* =====================================================
+       PAGINATION EVENTS
+    ===================================================== */
+
+    elements.previousPage?.addEventListener('click', () => {
+
+        if (state.currentPage <= 1) return;
+
+        state.currentPage -= 1;
+
+        loadReports();
+    });
+
+
+    elements.nextPage?.addEventListener('click', () => {
+
+        if (state.currentPage >= state.totalPages) return;
+
+        state.currentPage += 1;
+
+        loadReports();
+    });
+
+
+    /* =====================================================
+       DETAIL VIEW EVENTS
+    ===================================================== */
+
+    elements.backToList?.addEventListener('click', () => {
+
+        showListView();
+        loadReports();
+    });
+
+
+    elements.detailBack?.addEventListener('click', () => {
+
+        showListView();
+        loadReports();
+    });
+
+
+    elements.messageInput?.addEventListener(
+        'input',
+        updateMessageComposer
+    );
+
+
+    root.querySelectorAll(
+        'input[name="urMessageType"]'
+    ).forEach(radio => {
+
+        radio.addEventListener('change', () => {
+
+            const internal = getMessageMode() === 'internal';
+
+            if (elements.sendMessage) {
+                elements.sendMessage.innerHTML = internal
+                    ? '<i class="fa-solid fa-lock"></i> Save Internal Note'
+                    : '<i class="fa-solid fa-paper-plane"></i> Send Message';
+            }
+        });
+    });
+
+
+    elements.sendMessage?.addEventListener(
+        'click',
+        sendMessage
+    );
+
+
+    elements.saveChanges?.addEventListener(
+        'click',
+        saveTicketChanges
+    );
+
+
+    /* =====================================================
+       REFRESH BUTTON
+    ===================================================== */
+
+    elements.refresh?.addEventListener('click', () => {
+
+        if (elements.listView?.hidden) {
+
+            if (state.currentTicket) {
+                openTicket(state.currentTicket.id);
+            }
+
+        } else {
+
+            loadReports();
+        }
+    });
+
+
+    /* =====================================================
+       INITIALISE
+    ===================================================== */
+
+    showListView();
+    updateMessageComposer();
+
+    console.log(
+        'Nexodra Founder User Reports frontend initialised.'
+    );
+
+
+    /* =====================================================
+       PUBLIC MODULE API
+    ===================================================== */
+
+    window.NexodraFounderUserReports = {
+
+        refresh: () => loadReports(),
+
+        openTicket: ticketId => openTicket(ticketId),
+
+        show: () => {
+            showListView();
+            loadReports({ resetPage: true });
+        },
+
+        hide: () => {
+            showListView();
+        }
+
+    };
+
+
+})();
+
+
+/* =========================================================
+   NEXODRA — CHAT 3
+   STORE DESIGN INTERFACE
+========================================================= */
+
+(() => {
+    'use strict';
+
+    let storeDesignInitialized = false;
+
+    function getElement(id) {
+        return document.getElementById(id);
+    }
+
+    function initializeNexodraStoreDesign() {
+
+        const screen = getElement('storeDesignScreen');
+
+        if (!screen) {
+            console.warn(
+                'STORE DESIGN — HTML screen not found.'
+            );
+            return;
+        }
+
+        // Avoid attaching duplicate event listeners.
+        if (storeDesignInitialized) return;
+
+        storeDesignInitialized = true;
+
+        const searchInput =
+            getElement('sdTemplateSearch');
+
+        const categoryFilter =
+            getElement('sdTemplateCategoryFilter');
+
+        const templateGrid =
+            getElement('sdTemplateGrid');
+
+        const templateCount =
+            getElement('sdPublishedTemplateCount');
+
+        const loadingState =
+            getElement('sdTemplateLoading');
+
+        const errorState =
+            getElement('sdTemplateError');
+
+        const errorMessage =
+            getElement('sdTemplateErrorMessage');
+
+        const emptyState =
+            getElement('sdTemplateEmpty');
+
+        const noResultsState =
+            getElement('sdTemplateNoResults');
+
+        const loadMoreArea =
+            getElement('sdLoadMoreArea');
+
+        const changeButton =
+            getElement('sdChangeTemplateBtn');
+
+        const retryButton =
+            getElement('sdRetryTemplatesBtn');
+
+        const library =
+            getElement('sdTemplateLibrary');
+
+
+        /* -----------------------------------------
+           LIBRARY STATE
+        ----------------------------------------- */
+
+        function showLibraryState(state) {
+
+            if (loadingState) {
+                loadingState.hidden = state !== 'loading';
+            }
+
+            if (errorState) {
+                errorState.hidden = state !== 'error';
+            }
+
+            if (emptyState) {
+                emptyState.hidden = state !== 'empty';
+            }
+
+            if (noResultsState) {
+                noResultsState.hidden = state !== 'no-results';
+            }
+
+            if (templateGrid) {
+                templateGrid.hidden =
+                    state !== 'templates';
+            }
+
+            if (loadMoreArea) {
+                loadMoreArea.hidden = true;
+            }
+        }
+
+
+        /* -----------------------------------------
+           TEMPLATE SEARCH AND CATEGORY FILTER
+        ----------------------------------------- */
+
+        function filterTemplates() {
+
+            if (!templateGrid) return;
+
+            const cards = Array.from(
+                templateGrid.querySelectorAll('.sd-template-card')
+            );
+
+            const searchTerm = (
+                searchInput?.value || ''
+            ).trim().toLowerCase();
+
+            const selectedCategory = (
+                categoryFilter?.value || 'all'
+            ).toLowerCase();
+
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+
+                const cardText = (
+                    card.textContent || ''
+                ).toLowerCase();
+
+                const cardCategory = (
+                    card.dataset.category || ''
+                ).toLowerCase();
+
+                const matchesSearch =
+                    !searchTerm ||
+                    cardText.includes(searchTerm);
+
+                const matchesCategory =
+                    selectedCategory === 'all' ||
+                    cardCategory === selectedCategory;
+
+                const visible =
+                    matchesSearch && matchesCategory;
+
+                card.hidden = !visible;
+
+                if (visible) {
+                    visibleCount++;
+                }
+
+            });
+
+            if (templateCount) {
+                templateCount.textContent =
+                    cards.length + (
+                        cards.length === 1
+                            ? ' Template'
+                            : ' Templates'
+                    );
+            }
+
+            if (cards.length === 0) {
+                showLibraryState('empty');
+                return;
+            }
+
+            if (visibleCount === 0) {
+                showLibraryState('no-results');
+                return;
+            }
+
+            showLibraryState('templates');
+        }
+
+
+        /* -----------------------------------------
+           SEARCH EVENTS
+        ----------------------------------------- */
+
+        if (searchInput) {
+            searchInput.addEventListener(
+                'input',
+                filterTemplates
+            );
+        }
+
+        if (categoryFilter) {
+            categoryFilter.addEventListener(
+                'change',
+                filterTemplates
+            );
+        }
+
+
+        /* -----------------------------------------
+           CHANGE DESIGN BUTTON
+        ----------------------------------------- */
+
+        if (changeButton && library) {
+
+            changeButton.addEventListener('click', () => {
+
+                library.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+
+                searchInput?.focus();
+
+            });
+
+        }
+
+
+        /* -----------------------------------------
+           RETRY BUTTON
+           
+           The real published-template API will be
+           connected during the backend stage.
+        ----------------------------------------- */
+
+        if (retryButton) {
+
+            retryButton.addEventListener('click', () => {
+
+                if (errorMessage) {
+                    errorMessage.textContent =
+                        'The published-template service has not been connected yet. It will be enabled when the backend integration is added.';
+                }
+
+                showLibraryState('error');
+
+            });
+
+        }
+
+
+        /* -----------------------------------------
+           INITIAL DISPLAY
+        ----------------------------------------- */
+
+        if (loadingState) {
+            loadingState.hidden = true;
+        }
+
+        if (errorState) {
+            errorState.hidden = true;
+        }
+
+        if (noResultsState) {
+            noResultsState.hidden = true;
+        }
+
+        if (templateGrid) {
+            templateGrid.innerHTML = '';
+        }
+
+        if (templateCount) {
+            templateCount.textContent = '0 Templates';
+        }
+
+        showLibraryState('empty');
+
+        console.log(
+            'STORE DESIGN — Interface initialized.'
+        );
+
+    }
+
+
+    // Expose initializer to the dashboard navigation.
+    window.initializeNexodraStoreDesign =
+        initializeNexodraStoreDesign;
+
+
+    // Support scripts loaded before or after DOM readiness.
+    if (document.readyState === 'loading') {
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            initializeNexodraStoreDesign,
+            { once: true }
+        );
+
+    } else {
+
+        initializeNexodraStoreDesign();
+
+    }
+
+})();
+

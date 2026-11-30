@@ -5749,6 +5749,1619 @@ body {
 
 }
 
+
+
+
+
+
+
+/* =====================================================
+   NEXODRA — Needs deleting STORE DESIGN SCREEN
+   CHAT 2 — CSS BRICK
+   Isolated styles: does not modify existing screens
+===================================================== */
+
+#storeDesignScreen {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 4px 0 30px;
+    color: #1e293b;
+    box-sizing: border-box;
+}
+
+#storeDesignScreen *,
+#storeDesignScreen *::before,
+#storeDesignScreen *::after {
+    box-sizing: border-box;
+}
+
+#storeDesignScreen [hidden] {
+    display: none !important;
+}
+
+/* Screen heading */
+
+#storeDesignScreen .sd-page-header {
+    margin-bottom: 20px;
+}
+
+#storeDesignScreen .sd-page-header h2 {
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 1.35rem;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+#storeDesignScreen .sd-page-header p {
+    color: #64748b;
+    font-size: 0.84rem;
+    line-height: 1.6;
+}
+
+/* General section spacing */
+
+#storeDesignScreen .sd-section {
+    margin-bottom: 22px;
+}
+
+#storeDesignScreen .sd-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+#storeDesignScreen .sd-section-heading h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+#storeDesignScreen .sd-muted {
+    color: #64748b;
+    font-size: 0.78rem;
+    line-height: 1.55;
+}
+
+/* Current design card */
+
+#storeDesignScreen .sd-current-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+#storeDesignScreen .sd-current-preview {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 170px;
+    overflow: hidden;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+#storeDesignScreen .sd-current-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 170px;
+    object-fit: cover;
+}
+
+#storeDesignScreen .sd-current-preview-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 24px;
+    color: #94a3b8;
+    text-align: center;
+}
+
+#storeDesignScreen .sd-current-preview-placeholder i {
+    font-size: 2rem;
+}
+
+#storeDesignScreen .sd-current-details {
+    min-width: 0;
+}
+
+#storeDesignScreen #sdCurrentTemplateName {
+    margin: 8px 0 6px;
+    color: #0f172a;
+    font-size: 1.1rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+#storeDesignScreen #sdCurrentTemplateDescription {
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+#storeDesignScreen .sd-current-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 10px 0 14px;
+}
+
+#storeDesignScreen .sd-status,
+#storeDesignScreen .sd-meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    padding: 6px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 650;
+}
+
+#storeDesignScreen .sd-status {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+#storeDesignScreen .sd-meta-tag {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #64748b;
+}
+
+/* Buttons */
+
+#storeDesignScreen .sd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+#storeDesignScreen .sd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#storeDesignScreen .sd-btn-primary {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+}
+
+#storeDesignScreen .sd-btn:hover {
+    background: #f1f5f9;
+}
+
+#storeDesignScreen .sd-btn-primary:hover {
+    background: #263449;
+    border-color: #263449;
+}
+
+#storeDesignScreen .sd-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Template search and filters */
+
+#storeDesignScreen .sd-template-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+#storeDesignScreen .sd-search-box {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    color: #94a3b8;
+}
+
+#storeDesignScreen .sd-search-box input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #1e293b;
+    font-size: 0.82rem;
+}
+
+#storeDesignScreen .sd-search-box input::placeholder {
+    color: #94a3b8;
+}
+
+#storeDesignScreen .sd-filter-select {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.82rem;
+    outline: none;
+}
+
+/* Published template grid */
+
+#storeDesignScreen #sdTemplateGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+}
+
+#storeDesignScreen .sd-template-card {
+    min-width: 0;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+#storeDesignScreen .sd-template-card-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 155px;
+    overflow: hidden;
+    background: #f1f5f9;
+}
+
+#storeDesignScreen .sd-template-card-image img {
+    display: block;
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+}
+
+#storeDesignScreen .sd-template-card-image i {
+    color: #94a3b8;
+    font-size: 2.2rem;
+}
+
+#storeDesignScreen .sd-template-card-content {
+    padding: 14px;
+}
+
+#storeDesignScreen .sd-template-card h4 {
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 0.95rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+#storeDesignScreen .sd-template-card p {
+    margin: 0 0 11px;
+    color: #64748b;
+    font-size: 0.77rem;
+    line-height: 1.55;
+}
+
+#storeDesignScreen .sd-template-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 13px;
+}
+
+#storeDesignScreen .sd-template-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#storeDesignScreen .sd-template-card-actions .sd-btn {
+    flex: 1 1 auto;
+}
+
+/* Loading, error and empty states */
+
+#storeDesignScreen .sd-state {
+    width: 100%;
+    padding: 25px 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    color: #64748b;
+    text-align: center;
+}
+
+#storeDesignScreen .sd-state i {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 1.7rem;
+}
+
+#storeDesignScreen .sd-state h4 {
+    margin-bottom: 6px;
+    color: #1e293b;
+    font-size: 0.9rem;
+}
+
+#storeDesignScreen .sd-state p {
+    font-size: 0.78rem;
+    line-height: 1.55;
+}
+
+#storeDesignScreen .sd-error {
+    border-color: #fecaca;
+    background: #fff7f7;
+    color: #b91c1c;
+}
+
+#storeDesignScreen .sd-loading-icon {
+    animation: sd-spin 1s linear infinite;
+}
+
+@keyframes sd-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Load more */
+
+#storeDesignScreen #sdLoadMoreArea {
+    display: flex;
+    justify-content: center;
+    margin-top: 17px;
+}
+
+/* How it works */
+
+#storeDesignScreen .sd-steps-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+
+#storeDesignScreen .sd-step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+#storeDesignScreen .sd-step-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #f1f5f9;
+    color: #334155;
+}
+
+#storeDesignScreen .sd-step-card h4 {
+    margin: 1px 0 5px;
+    color: #1e293b;
+    font-size: 0.82rem;
+}
+
+#storeDesignScreen .sd-step-card p {
+    color: #64748b;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+/* Public store URL */
+
+#storeDesignScreen .sd-public-url-card {
+    padding: 15px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+}
+
+#storeDesignScreen .sd-public-url-row {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 10px;
+}
+
+#storeDesignScreen #sdPublicStoreUrl {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 11px;
+    overflow-wrap: anywhere;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    color: #334155;
+    font-size: 0.76rem;
+}
+
+/* Informational notice */
+
+#storeDesignScreen .sd-info-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 13px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    color: #64748b;
+    font-size: 0.76rem;
+    line-height: 1.55;
+}
+
+#storeDesignScreen .sd-info-notice i {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #475569;
+}
+
+/* Tablet and desktop */
+
+@media (min-width: 600px) {
+    #storeDesignScreen .sd-template-tools {
+        flex-direction: row;
+    }
+
+    #storeDesignScreen .sd-search-box {
+        flex: 1 1 auto;
+    }
+
+    #storeDesignScreen .sd-filter-select {
+        flex: 0 0 190px;
+        width: auto;
+    }
+
+    #storeDesignScreen #sdTemplateGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #storeDesignScreen .sd-steps-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #storeDesignScreen .sd-public-url-row {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+@media (min-width: 900px) {
+    #storeDesignScreen .sd-current-card {
+        grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.15fr);
+        align-items: center;
+        gap: 22px;
+        padding: 20px;
+    }
+
+    #storeDesignScreen .sd-current-preview,
+    #storeDesignScreen .sd-current-preview img {
+        min-height: 210px;
+    }
+
+    #storeDesignScreen #sdTemplateGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Small phones */
+
+@media (max-width: 380px) {
+    #storeDesignScreen .sd-actions {
+        flex-direction: column;
+    }
+
+    #storeDesignScreen .sd-actions .sd-btn {
+        width: 100%;
+    }
+
+    #storeDesignScreen .sd-current-card {
+        padding: 12px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =====================================================
+   NEXODRA — STORE DESIGN SCREEN
+   CHAT 2 — CORRECTED CSS BRICK
+   Fully aligned with CHAT 1 HTML
+   Isolated styles — does not modify existing screens
+===================================================== */
+
+
+/* =====================================================
+   01. SCREEN FOUNDATION
+===================================================== */
+
+#storeDesignScreen {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 4px 0 30px;
+    color: #1e293b;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+#storeDesignScreen *,
+#storeDesignScreen *::before,
+#storeDesignScreen *::after {
+    box-sizing: border-box;
+}
+
+#storeDesignScreen [hidden] {
+    display: none !important;
+}
+
+#storeDesignScreen .sd-workspace {
+    width: 100%;
+    max-width: 1200px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+#storeDesignScreen h1,
+#storeDesignScreen h2,
+#storeDesignScreen h3,
+#storeDesignScreen p {
+    overflow-wrap: anywhere;
+}
+
+#storeDesignScreen p {
+    margin-top: 0;
+}
+
+
+/* =====================================================
+   02. PAGE HEADER
+   HTML: .sd-header
+===================================================== */
+
+#storeDesignScreen .sd-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 25px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+#storeDesignScreen .sd-header-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#storeDesignScreen .sd-eyebrow,
+#storeDesignScreen .sd-section-eyebrow,
+#storeDesignScreen .sd-card-eyebrow {
+    display: block;
+    margin-bottom: 6px;
+    color: #64748b;
+    font-size: 0.69rem;
+    font-weight: 750;
+    letter-spacing: 0.09em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+#storeDesignScreen .sd-header h1 {
+    margin: 0 0 7px;
+    color: #0f172a;
+    font-size: clamp(1.35rem, 4vw, 1.8rem);
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+#storeDesignScreen .sd-header p {
+    margin: 0;
+    max-width: 620px;
+    color: #64748b;
+    font-size: 0.86rem;
+    line-height: 1.6;
+}
+
+#storeDesignScreen .sd-header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 1.35rem;
+}
+
+
+/* =====================================================
+   03. SECTION HEADINGS
+   HTML: .sd-section-heading
+===================================================== */
+
+#storeDesignScreen .sd-current-section,
+#storeDesignScreen .sd-library-section,
+#storeDesignScreen .sd-how-section {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 26px;
+}
+
+#storeDesignScreen .sd-section-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 15px;
+}
+
+#storeDesignScreen .sd-section-heading > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#storeDesignScreen .sd-section-heading h2 {
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: clamp(1.12rem, 3.5vw, 1.4rem);
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+#storeDesignScreen .sd-section-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.83rem;
+    line-height: 1.6;
+}
+
+#storeDesignScreen .sd-section-eyebrow {
+    margin-bottom: 5px;
+}
+
+#storeDesignScreen .sd-muted {
+    color: #64748b;
+    font-size: 0.8rem;
+    line-height: 1.55;
+}
+
+
+/* =====================================================
+   04. CURRENT STORE STATUS
+   HTML: .sd-status-badge
+===================================================== */
+
+#storeDesignScreen .sd-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: fit-content;
+    max-width: 140px;
+    padding: 7px 11px;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+}
+
+
+/* =====================================================
+   05. CURRENT DESIGN CARD
+   HTML: .sd-current-card
+===================================================== */
+
+#storeDesignScreen .sd-current-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.045);
+}
+
+#storeDesignScreen .sd-current-preview {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 175px;
+    overflow: hidden;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+#storeDesignScreen .sd-current-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 175px;
+    object-fit: cover;
+}
+
+#storeDesignScreen .sd-current-preview-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 175px;
+    padding: 24px;
+    color: #94a3b8;
+    font-size: 0.84rem;
+    text-align: center;
+}
+
+#storeDesignScreen .sd-current-preview-placeholder i {
+    font-size: 2.2rem;
+}
+
+#storeDesignScreen .sd-current-details {
+    min-width: 0;
+}
+
+#storeDesignScreen #sdCurrentTemplateName {
+    margin: 7px 0;
+    color: #0f172a;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+#storeDesignScreen #sdCurrentTemplateDescription {
+    margin: 0 0 13px;
+    color: #64748b;
+    font-size: 0.83rem;
+    line-height: 1.6;
+}
+
+
+/* =====================================================
+   06. CURRENT DESIGN METADATA
+   HTML: .sd-current-meta
+===================================================== */
+
+#storeDesignScreen .sd-current-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 12px 0 15px;
+}
+
+#storeDesignScreen .sd-current-meta > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 100px;
+    padding: 9px 11px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+#storeDesignScreen .sd-current-meta span {
+    color: #94a3b8;
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+#storeDesignScreen .sd-current-meta strong {
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================================
+   07. BUTTONS
+   HTML: .sd-primary-btn
+         .sd-secondary-btn
+===================================================== */
+
+#storeDesignScreen .sd-current-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+#storeDesignScreen .sd-primary-btn,
+#storeDesignScreen .sd-secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    max-width: 100%;
+    padding: 10px 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+#storeDesignScreen .sd-primary-btn {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+}
+
+#storeDesignScreen .sd-secondary-btn:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+#storeDesignScreen .sd-primary-btn:hover {
+    background: #263449;
+    border-color: #263449;
+}
+
+#storeDesignScreen .sd-primary-btn:active,
+#storeDesignScreen .sd-secondary-btn:active {
+    transform: translateY(1px);
+}
+
+#storeDesignScreen .sd-primary-btn:disabled,
+#storeDesignScreen .sd-secondary-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#storeDesignScreen .sd-primary-btn:focus-visible,
+#storeDesignScreen .sd-secondary-btn:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, 0.25);
+    outline-offset: 2px;
+}
+
+
+/* =====================================================
+   08. TEMPLATE LIBRARY COUNT
+   HTML: .sd-library-count
+===================================================== */
+
+#storeDesignScreen .sd-library-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    padding: 8px 11px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+#storeDesignScreen .sd-library-count i {
+    color: #64748b;
+    font-size: 1rem;
+}
+
+
+/* =====================================================
+   09. SEARCH AND FILTER TOOLBAR
+   HTML: .sd-library-toolbar
+         .sd-search-box
+         .sd-filter-box
+===================================================== */
+
+#storeDesignScreen .sd-library-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 16px;
+}
+
+#storeDesignScreen .sd-search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 13px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #94a3b8;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#storeDesignScreen .sd-search-box:focus-within {
+    border-color: #94a3b8;
+    box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.13);
+}
+
+#storeDesignScreen .sd-search-box i {
+    flex: 0 0 auto;
+    font-size: 1rem;
+}
+
+#storeDesignScreen .sd-search-box input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 0.84rem;
+}
+
+#storeDesignScreen .sd-search-box input::placeholder {
+    color: #94a3b8;
+}
+
+#storeDesignScreen .sd-filter-box {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #64748b;
+}
+
+#storeDesignScreen .sd-filter-box i {
+    flex: 0 0 auto;
+}
+
+#storeDesignScreen .sd-filter-box select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 5px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+
+/* =====================================================
+   10. TEMPLATE GRID
+   HTML: .sd-template-grid
+         #sdTemplateGrid
+===================================================== */
+
+#storeDesignScreen .sd-template-grid,
+#storeDesignScreen #sdTemplateGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    width: 100%;
+    min-width: 0;
+}
+
+#storeDesignScreen .sd-template-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    transition:
+        box-shadow 0.2s ease,
+        transform 0.2s ease,
+        border-color 0.2s ease;
+}
+
+#storeDesignScreen .sd-template-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 7px 20px rgba(15, 23, 42, 0.075);
+    transform: translateY(-2px);
+}
+
+#storeDesignScreen .sd-template-card-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 165px;
+    overflow: hidden;
+    background: #f1f5f9;
+}
+
+#storeDesignScreen .sd-template-card-image img {
+    display: block;
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+#storeDesignScreen .sd-template-card-image i {
+    color: #94a3b8;
+    font-size: 2.2rem;
+}
+
+#storeDesignScreen .sd-template-card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 15px;
+}
+
+#storeDesignScreen .sd-template-card h3,
+#storeDesignScreen .sd-template-card h4 {
+    margin: 0 0 7px;
+    color: #0f172a;
+    font-size: 0.98rem;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+#storeDesignScreen .sd-template-card p {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 0.79rem;
+    line-height: 1.55;
+}
+
+#storeDesignScreen .sd-template-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0 0 14px;
+}
+
+#storeDesignScreen .sd-meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 0.69rem;
+    font-weight: 650;
+}
+
+#storeDesignScreen .sd-template-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+}
+
+#storeDesignScreen .sd-template-card-actions .sd-primary-btn,
+#storeDesignScreen .sd-template-card-actions .sd-secondary-btn {
+    flex: 1 1 auto;
+}
+
+
+/* =====================================================
+   11. LOADING, ERROR AND EMPTY STATES
+   HTML: .sd-library-state
+         .sd-error-state
+         .sd-state-icon
+===================================================== */
+
+#storeDesignScreen .sd-library-state {
+    width: 100%;
+    min-width: 0;
+    margin: 12px 0;
+    padding: 28px 17px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #64748b;
+    text-align: center;
+}
+
+#storeDesignScreen .sd-state-icon,
+#storeDesignScreen .sd-loading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    color: #64748b;
+    font-size: 1.8rem;
+}
+
+#storeDesignScreen .sd-library-state h3 {
+    margin: 0 0 7px;
+    color: #1e293b;
+    font-size: 1rem;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+#storeDesignScreen .sd-library-state p {
+    max-width: 520px;
+    margin: 0 auto 12px;
+    color: #64748b;
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+#storeDesignScreen .sd-error-state {
+    border-color: #fecaca;
+    background: #fff7f7;
+}
+
+#storeDesignScreen .sd-error-state .sd-state-icon {
+    color: #dc2626;
+}
+
+#storeDesignScreen .sd-error-state h3 {
+    color: #991b1b;
+}
+
+#storeDesignScreen .sd-error-state p {
+    color: #b91c1c;
+}
+
+#storeDesignScreen .sd-loading-icon {
+    animation: sd-spin 1s linear infinite;
+}
+
+@keyframes sd-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =====================================================
+   12. LOAD MORE
+   HTML: .sd-load-more-area
+         #sdLoadMoreArea
+===================================================== */
+
+#storeDesignScreen .sd-load-more-area,
+#storeDesignScreen #sdLoadMoreArea {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 18px;
+}
+
+#storeDesignScreen .sd-load-more-area button {
+    min-width: 170px;
+}
+
+
+/* =====================================================
+   13. HOW STORE DESIGN WORKS
+   HTML: .sd-how-section
+         .sd-how-grid
+         .sd-how-card
+         .sd-how-icon
+===================================================== */
+
+#storeDesignScreen .sd-how-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+
+#storeDesignScreen .sd-how-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+}
+
+#storeDesignScreen .sd-how-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 1.1rem;
+}
+
+#storeDesignScreen .sd-how-card h3 {
+    margin: 0 0 7px;
+    color: #1e293b;
+    font-size: 0.95rem;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+#storeDesignScreen .sd-how-card p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.79rem;
+    line-height: 1.6;
+}
+
+
+/* =====================================================
+   14. PUBLIC STOREFRONT
+   HTML: .sd-public-store-section
+         .sd-public-store-icon
+         .sd-public-store-content
+         .sd-public-store-url
+===================================================== */
+
+#storeDesignScreen .sd-public-store-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 17px;
+    padding: 17px;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+#storeDesignScreen .sd-public-store-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 1.15rem;
+}
+
+#storeDesignScreen .sd-public-store-content {
+    width: 100%;
+    min-width: 0;
+}
+
+#storeDesignScreen .sd-public-store-content h3 {
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+#storeDesignScreen .sd-public-store-content p {
+    margin: 0 0 11px;
+    color: #64748b;
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+#storeDesignScreen .sd-public-store-url {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    overflow-wrap: anywhere;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+#storeDesignScreen #sdOpenPublicStoreBtn {
+    flex: 0 0 auto;
+}
+
+
+/* =====================================================
+   15. INFORMATION NOTICE
+   HTML: .sd-info-notice
+===================================================== */
+
+#storeDesignScreen .sd-info-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 20px;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 0.79rem;
+    line-height: 1.65;
+}
+
+#storeDesignScreen .sd-info-notice > i {
+    flex: 0 0 auto;
+    margin-top: 3px;
+    color: #475569;
+    font-size: 1rem;
+}
+
+#storeDesignScreen .sd-info-notice p {
+    min-width: 0;
+    margin: 0;
+}
+
+
+/* =====================================================
+   16. TABLET RESPONSIVE
+===================================================== */
+
+@media (min-width: 600px) {
+
+    #storeDesignScreen .sd-workspace {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    #storeDesignScreen .sd-library-toolbar {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    #storeDesignScreen .sd-search-box {
+        flex: 1 1 auto;
+    }
+
+    #storeDesignScreen .sd-filter-box {
+        flex: 0 0 195px;
+        width: auto;
+    }
+
+    #storeDesignScreen .sd-template-grid,
+    #storeDesignScreen #sdTemplateGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #storeDesignScreen .sd-how-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #storeDesignScreen .sd-how-card {
+        height: 100%;
+    }
+
+    #storeDesignScreen .sd-public-store-section {
+        flex-direction: row;
+        align-items: center;
+        gap: 15px;
+    }
+
+    #storeDesignScreen .sd-public-store-content {
+        flex: 1 1 auto;
+    }
+
+    #storeDesignScreen .sd-public-store-section > button {
+        align-self: center;
+    }
+
+}
+
+
+/* =====================================================
+   17. DESKTOP RESPONSIVE
+===================================================== */
+
+@media (min-width: 900px) {
+
+    #storeDesignScreen .sd-workspace {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+
+    #storeDesignScreen .sd-current-card {
+        grid-template-columns:
+            minmax(220px, 0.85fr)
+            minmax(0, 1.15fr);
+        align-items: center;
+        gap: 24px;
+        padding: 21px;
+    }
+
+    #storeDesignScreen .sd-current-preview,
+    #storeDesignScreen .sd-current-preview img,
+    #storeDesignScreen .sd-current-preview-placeholder {
+        min-height: 220px;
+    }
+
+    #storeDesignScreen .sd-template-grid,
+    #storeDesignScreen #sdTemplateGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #storeDesignScreen .sd-header {
+        padding: 24px;
+    }
+
+}
+
+
+/* =====================================================
+   18. SMALL PHONE RESPONSIVE
+===================================================== */
+
+@media (max-width: 380px) {
+
+    #storeDesignScreen .sd-workspace {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    #storeDesignScreen .sd-header {
+        padding: 15px;
+    }
+
+    #storeDesignScreen .sd-header-icon {
+        flex-basis: 40px;
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+    }
+
+    #storeDesignScreen .sd-section-heading {
+        flex-wrap: wrap;
+    }
+
+    #storeDesignScreen .sd-status-badge {
+        max-width: 100%;
+    }
+
+    #storeDesignScreen .sd-current-card {
+        padding: 12px;
+    }
+
+    #storeDesignScreen .sd-current-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #storeDesignScreen .sd-current-actions button {
+        width: 100%;
+    }
+
+    #storeDesignScreen .sd-library-count {
+        font-size: 0.7rem;
+    }
+
+    #storeDesignScreen .sd-public-store-section {
+        padding: 13px;
+    }
+
+    #storeDesignScreen .sd-public-store-section > button {
+        width: 100%;
+    }
+
+}
+
+
+/* =====================================================
+   END NEXODRA — STORE DESIGN SCREEN
+===================================================== */
+
+
+
+
 /* =========================================
    Nexodra - 5 ITEM BOTTOM NAVIGATION
 ========================================= */
@@ -34885,6 +36498,9 @@ body {
 
 /* End R1 */
 
+
+
+
 /* =====================================================
    BRICK R2 — WIDTH-BASED RESPONSIVE SIDEBAR
    Narrow screens: Floating sidebar + bottom navigation
@@ -39318,4 +40934,1388 @@ body {
 
 /* =========================================================
    END NEXODRA STOREFRONT STUDIO — CHAT 2 CSS BRICK
+========================================================= */
+
+/* =========================================================
+   NEXODRA FOUNDER — USER REPORTS
+   CHAT 2 — COMPLETE CSS BRICK
+   Scoped to #founderReportsPage
+   Does not replace or modify existing Founder CSS.
+========================================================= */
+
+/* ---------- PAGE BASE ---------- */
+
+#founderReportsPage {
+    --ur-bg: #f7f8fc;
+    --ur-surface: #ffffff;
+    --ur-soft: #f8fafc;
+    --ur-text: #172033;
+    --ur-muted: #788397;
+    --ur-border: #e7eaf0;
+    --ur-primary: #6558e8;
+    --ur-primary-soft: #f0efff;
+    --ur-green: #16865b;
+    --ur-green-soft: #e9f8f0;
+    --ur-orange: #b96b13;
+    --ur-orange-soft: #fff5e8;
+    --ur-red: #c43c48;
+    --ur-red-soft: #fff0f1;
+    --ur-blue: #2870c7;
+    --ur-blue-soft: #edf5ff;
+    --ur-shadow: 0 5px 20px rgba(24, 39, 75, 0.045);
+
+    width: 100%;
+    min-width: 0;
+    color: var(--ur-text);
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+#founderReportsPage *,
+#founderReportsPage *::before,
+#founderReportsPage *::after {
+    box-sizing: border-box;
+}
+
+#founderReportsPage [hidden] {
+    display: none !important;
+}
+
+#founderReportsPage button,
+#founderReportsPage input,
+#founderReportsPage select,
+#founderReportsPage textarea {
+    font: inherit;
+}
+
+#founderReportsPage button {
+    cursor: pointer;
+}
+
+#founderReportsPage button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+#founderReportsPage h1,
+#founderReportsPage h2,
+#founderReportsPage h3,
+#founderReportsPage h4,
+#founderReportsPage p {
+    overflow-wrap: anywhere;
+}
+
+/* ---------- PAGE HEADER ---------- */
+
+#founderReportsPage .ur-page-header,
+#founderReportsPage .ur-header,
+#founderReportsPage .ur-heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+#founderReportsPage .ur-page-heading,
+#founderReportsPage .ur-heading-content {
+    min-width: 0;
+}
+
+#founderReportsPage .ur-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--ur-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+#founderReportsPage .ur-page-header h1,
+#founderReportsPage .ur-header h1,
+#founderReportsPage .ur-heading-row h1 {
+    margin: 0 0 7px;
+    color: var(--ur-text);
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+#founderReportsPage .ur-page-header p,
+#founderReportsPage .ur-header p,
+#founderReportsPage .ur-heading-row p {
+    margin: 0;
+    color: var(--ur-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#founderReportsPage #urRefreshBtn,
+#founderReportsPage #urRefreshReportsBtn,
+#founderReportsPage .ur-refresh-btn {
+    min-height: 42px;
+    padding: 0 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    border: 1px solid var(--ur-border);
+    border-radius: 9px;
+    background: var(--ur-surface);
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+#founderReportsPage #urRefreshBtn:hover,
+#founderReportsPage #urRefreshReportsBtn:hover,
+#founderReportsPage .ur-refresh-btn:hover {
+    border-color: var(--ur-primary);
+    background: var(--ur-primary-soft);
+    color: var(--ur-primary);
+}
+
+/* ---------- SUMMARY STATISTICS ---------- */
+
+#founderReportsPage .ur-stats-grid,
+#founderReportsPage .ur-summary-grid,
+#founderReportsPage .ur-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 23px;
+}
+
+#founderReportsPage .ur-stat-card,
+#founderReportsPage .ur-summary-card,
+#founderReportsPage .ur-metric-card {
+    position: relative;
+    min-width: 0;
+    min-height: 112px;
+    padding: 17px;
+    overflow: hidden;
+    border: 1px solid var(--ur-border);
+    border-radius: 13px;
+    background: var(--ur-surface);
+    box-shadow: var(--ur-shadow);
+}
+
+#founderReportsPage .ur-stat-card span,
+#founderReportsPage .ur-summary-card span,
+#founderReportsPage .ur-metric-card span {
+    display: block;
+    color: var(--ur-muted);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+#founderReportsPage .ur-stat-card strong,
+#founderReportsPage .ur-summary-card strong,
+#founderReportsPage .ur-metric-card strong {
+    display: block;
+    margin-top: 10px;
+    color: var(--ur-text);
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+#founderReportsPage .ur-stat-card i,
+#founderReportsPage .ur-summary-card i,
+#founderReportsPage .ur-metric-card i {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    color: #a4a9bb;
+    font-size: 18px;
+}
+
+#founderReportsPage #urOpenReports {
+    color: var(--ur-blue);
+}
+
+#founderReportsPage #urHighPriorityReports {
+    color: var(--ur-orange);
+}
+
+#founderReportsPage #urUrgentReports {
+    color: var(--ur-red);
+}
+
+/* Summary card accents */
+
+#founderReportsPage .ur-stat-card.ur-total,
+#founderReportsPage .ur-summary-card.ur-total {
+    border-top: 3px solid var(--ur-primary);
+}
+
+#founderReportsPage .ur-stat-card.ur-open,
+#founderReportsPage .ur-summary-card.ur-open {
+    border-top: 3px solid var(--ur-blue);
+}
+
+#founderReportsPage .ur-stat-card.ur-high,
+#founderReportsPage .ur-summary-card.ur-high {
+    border-top: 3px solid var(--ur-orange);
+}
+
+#founderReportsPage .ur-stat-card.ur-urgent,
+#founderReportsPage .ur-summary-card.ur-urgent {
+    border-top: 3px solid var(--ur-red);
+}
+
+/* ---------- SEARCH AND FILTER TOOLBAR ---------- */
+
+#founderReportsPage .ur-toolbar,
+#founderReportsPage .ur-filter-toolbar,
+#founderReportsPage .ur-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+#founderReportsPage .ur-search,
+#founderReportsPage .ur-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 240px;
+    min-width: 180px;
+    height: 43px;
+    padding: 0 12px;
+    gap: 9px;
+    border: 1px solid var(--ur-border);
+    border-radius: 9px;
+    background: var(--ur-surface);
+}
+
+#founderReportsPage .ur-search > i,
+#founderReportsPage .ur-search-box > i {
+    flex-shrink: 0;
+    color: #9aa3b3;
+    font-size: 13px;
+}
+
+#founderReportsPage #urSearchInput {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ur-text);
+    font-size: 12px;
+}
+
+#founderReportsPage #urSearchInput::placeholder {
+    color: #a0a8b6;
+}
+
+#founderReportsPage #urClearSearchBtn {
+    width: 27px;
+    height: 27px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ur-muted);
+}
+
+#founderReportsPage #urClearSearchBtn:hover {
+    background: var(--ur-soft);
+    color: var(--ur-text);
+}
+
+#founderReportsPage #urStatusFilter,
+#founderReportsPage #urCategoryFilter,
+#founderReportsPage #urPriorityFilter,
+#founderReportsPage #urSortFilter {
+    min-width: 125px;
+    max-width: 100%;
+    height: 43px;
+    padding: 0 30px 0 11px;
+    border: 1px solid var(--ur-border);
+    border-radius: 9px;
+    outline: 0;
+    background-color: var(--ur-surface);
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#founderReportsPage #urStatusFilter:focus,
+#founderReportsPage #urCategoryFilter:focus,
+#founderReportsPage #urPriorityFilter:focus,
+#founderReportsPage #urSortFilter:focus,
+#founderReportsPage #urSearchInput:focus {
+    border-color: var(--ur-primary);
+    outline: 2px solid rgba(101, 88, 232, .10);
+}
+
+/* ---------- REPORTS TABLE PANEL ---------- */
+
+#founderReportsPage .ur-table-panel,
+#founderReportsPage .ur-list-panel,
+#founderReportsPage .ur-reports-panel {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--ur-border);
+    border-radius: 13px;
+    background: var(--ur-surface);
+    box-shadow: var(--ur-shadow);
+}
+
+#founderReportsPage .ur-table-wrapper,
+#founderReportsPage .ur-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+#founderReportsPage table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    border-spacing: 0;
+    text-align: left;
+}
+
+#founderReportsPage thead {
+    background: #f8f9fc;
+}
+
+#founderReportsPage th {
+    padding: 14px 13px;
+    border-bottom: 1px solid var(--ur-border);
+    color: #8490a2;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+#founderReportsPage td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #f0f2f6;
+    color: #475569;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+#founderReportsPage tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+#founderReportsPage tbody tr {
+    transition: background .15s ease;
+}
+
+#founderReportsPage tbody tr:hover {
+    background: #fafaff;
+}
+
+#founderReportsPage td strong {
+    color: var(--ur-text);
+    font-weight: 700;
+}
+
+#founderReportsPage .ur-ticket-number,
+#founderReportsPage .ur-report-number {
+    color: var(--ur-primary);
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+#founderReportsPage .ur-subject {
+    max-width: 260px;
+    overflow: hidden;
+    color: var(--ur-text);
+    font-size: 11px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#founderReportsPage .ur-table-muted {
+    color: var(--ur-muted);
+    font-size: 10px;
+}
+
+/* ---------- STATUS AND PRIORITY BADGES ---------- */
+
+#founderReportsPage .ur-status,
+#founderReportsPage .ur-priority,
+#founderReportsPage .ur-badge,
+#founderReportsPage .ur-status-badge,
+#founderReportsPage .ur-priority-badge {
+    width: fit-content;
+    min-height: 23px;
+    padding: 4px 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+#founderReportsPage .ur-status-open,
+#founderReportsPage .status-open {
+    background: var(--ur-blue-soft);
+    color: var(--ur-blue);
+}
+
+#founderReportsPage .ur-status-in-progress,
+#founderReportsPage .status-in-progress {
+    background: var(--ur-orange-soft);
+    color: var(--ur-orange);
+}
+
+#founderReportsPage .ur-status-resolved,
+#founderReportsPage .status-resolved {
+    background: var(--ur-green-soft);
+    color: var(--ur-green);
+}
+
+#founderReportsPage .ur-status-closed,
+#founderReportsPage .status-closed {
+    background: #f0f1f4;
+    color: #687386;
+}
+
+#founderReportsPage .ur-priority-normal,
+#founderReportsPage .priority-normal {
+    background: #f0f2f5;
+    color: #647084;
+}
+
+#founderReportsPage .ur-priority-high,
+#founderReportsPage .priority-high {
+    background: var(--ur-orange-soft);
+    color: var(--ur-orange);
+}
+
+#founderReportsPage .ur-priority-urgent,
+#founderReportsPage .priority-urgent {
+    background: var(--ur-red-soft);
+    color: var(--ur-red);
+}
+
+/* ---------- TABLE ACTION BUTTONS ---------- */
+
+#founderReportsPage .ur-view-btn,
+#founderReportsPage .ur-open-btn,
+#founderReportsPage [data-ur-action="view"] {
+    min-height: 31px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid #e4e1ff;
+    border-radius: 7px;
+    background: var(--ur-primary-soft);
+    color: var(--ur-primary);
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+    transition: .2s ease;
+}
+
+#founderReportsPage .ur-view-btn:hover,
+#founderReportsPage .ur-open-btn:hover,
+#founderReportsPage [data-ur-action="view"]:hover {
+    border-color: var(--ur-primary);
+    background: var(--ur-primary);
+    color: #ffffff;
+}
+
+/* ---------- MOBILE REPORT CARDS ---------- */
+
+#founderReportsPage #urReportsCardList {
+    display: none;
+    width: 100%;
+    min-width: 0;
+}
+
+#founderReportsPage .ur-report-card,
+#founderReportsPage .ur-mobile-report-card {
+    width: 100%;
+    min-width: 0;
+    padding: 15px;
+    border-bottom: 1px solid var(--ur-border);
+    background: var(--ur-surface);
+}
+
+#founderReportsPage .ur-report-card:last-child,
+#founderReportsPage .ur-mobile-report-card:last-child {
+    border-bottom: 0;
+}
+
+#founderReportsPage .ur-report-card-header,
+#founderReportsPage .ur-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+#founderReportsPage .ur-report-card h3,
+#founderReportsPage .ur-mobile-report-card h3,
+#founderReportsPage .ur-card-title {
+    min-width: 0;
+    margin: 0 0 6px;
+    color: var(--ur-text);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+#founderReportsPage .ur-report-card p,
+#founderReportsPage .ur-mobile-report-card p {
+    margin: 4px 0;
+    color: var(--ur-muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+#founderReportsPage .ur-report-card-footer,
+#founderReportsPage .ur-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+/* ---------- EMPTY STATE ---------- */
+
+#founderReportsPage .ur-empty-state,
+#founderReportsPage .ur-no-results,
+#founderReportsPage .ur-empty {
+    padding: 45px 20px;
+    text-align: center;
+}
+
+#founderReportsPage .ur-empty-state > i,
+#founderReportsPage .ur-no-results > i,
+#founderReportsPage .ur-empty > i {
+    display: block;
+    margin-bottom: 13px;
+    color: #b7bfce;
+    font-size: 30px;
+}
+
+#founderReportsPage .ur-empty-state h3,
+#founderReportsPage .ur-no-results h3,
+#founderReportsPage .ur-empty h3 {
+    margin: 0 0 6px;
+    color: var(--ur-text);
+    font-size: 14px;
+    font-weight: 750;
+}
+
+#founderReportsPage .ur-empty-state p,
+#founderReportsPage .ur-no-results p,
+#founderReportsPage .ur-empty p {
+    margin: 0;
+    color: var(--ur-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* ---------- PAGINATION ---------- */
+
+#founderReportsPage .ur-pagination,
+#founderReportsPage .ur-pagination-container {
+    min-height: 57px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--ur-border);
+    background: #ffffff;
+}
+
+#founderReportsPage .ur-pagination-info {
+    color: var(--ur-muted);
+    font-size: 10px;
+}
+
+#founderReportsPage .ur-pagination-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#founderReportsPage .ur-pagination button,
+#founderReportsPage .ur-pagination-container button,
+#founderReportsPage .ur-page-btn {
+    min-width: 31px;
+    height: 31px;
+    padding: 0 8px;
+    border: 1px solid var(--ur-border);
+    border-radius: 7px;
+    background: #ffffff;
+    color: #647084;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+#founderReportsPage .ur-pagination button:hover,
+#founderReportsPage .ur-pagination-container button:hover,
+#founderReportsPage .ur-page-btn:hover {
+    border-color: var(--ur-primary);
+    color: var(--ur-primary);
+}
+
+#founderReportsPage .ur-pagination button.active,
+#founderReportsPage .ur-pagination-container button.active,
+#founderReportsPage .ur-page-btn.active {
+    border-color: var(--ur-primary);
+    background: var(--ur-primary);
+    color: #ffffff;
+}
+
+/* ---------- REPORT DETAIL HEADER ---------- */
+
+#founderReportsPage #urDetailView {
+    width: 100%;
+    min-width: 0;
+}
+
+#founderReportsPage .ur-detail-header,
+#founderReportsPage .ur-detail-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 19px;
+}
+
+#founderReportsPage .ur-detail-heading {
+    min-width: 0;
+}
+
+#founderReportsPage .ur-detail-heading h2,
+#founderReportsPage .ur-detail-header h2 {
+    margin: 0 0 7px;
+    color: var(--ur-text);
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+#founderReportsPage .ur-detail-heading p,
+#founderReportsPage .ur-detail-header p {
+    margin: 0;
+    color: var(--ur-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+#founderReportsPage #urBackBtn,
+#founderReportsPage #urBackToReportsBtn,
+#founderReportsPage .ur-back-btn {
+    min-height: 37px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-shrink: 0;
+    border: 1px solid var(--ur-border);
+    border-radius: 8px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#founderReportsPage #urBackBtn:hover,
+#founderReportsPage #urBackToReportsBtn:hover,
+#founderReportsPage .ur-back-btn:hover {
+    background: var(--ur-soft);
+}
+
+/* ---------- DETAIL CONTENT LAYOUT ---------- */
+
+#founderReportsPage .ur-detail-grid,
+#founderReportsPage .ur-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(250px, .85fr);
+    align-items: start;
+    gap: 17px;
+}
+
+#founderReportsPage .ur-detail-main,
+#founderReportsPage .ur-detail-sidebar {
+    min-width: 0;
+}
+
+#founderReportsPage .ur-detail-card,
+#founderReportsPage .ur-info-card,
+#founderReportsPage .ur-conversation-panel {
+    min-width: 0;
+    margin-bottom: 15px;
+    padding: 18px;
+    border: 1px solid var(--ur-border);
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: var(--ur-shadow);
+}
+
+#founderReportsPage .ur-detail-card h3,
+#founderReportsPage .ur-info-card h3,
+#founderReportsPage .ur-conversation-panel h3 {
+    margin: 0 0 14px;
+    color: var(--ur-text);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#founderReportsPage .ur-description {
+    color: #536075;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* ---------- CONVERSATION MESSAGES ---------- */
+
+#founderReportsPage #urConversationList,
+#founderReportsPage .ur-conversation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+#founderReportsPage .ur-message,
+#founderReportsPage .ur-message-item {
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    background: #fafbfe;
+}
+
+#founderReportsPage .ur-message-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 8px;
+}
+
+#founderReportsPage .ur-message-header strong,
+#founderReportsPage .ur-message-sender {
+    color: var(--ur-text);
+    font-size: 11px;
+    font-weight: 750;
+}
+
+#founderReportsPage .ur-message-time {
+    color: #9aa3b3;
+    font-size: 9px;
+}
+
+#founderReportsPage .ur-message p,
+#founderReportsPage .ur-message-body {
+    margin: 0;
+    color: #526075;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+#founderReportsPage .ur-message.ur-internal,
+#founderReportsPage .ur-message-item.ur-internal {
+    border-color: #f3dfb9;
+    background: #fffaf0;
+}
+
+#founderReportsPage .ur-internal-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    color: var(--ur-orange);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+/* ---------- REPLY COMPOSER ---------- */
+
+#founderReportsPage .ur-reply-box,
+#founderReportsPage .ur-composer {
+    margin-top: 15px;
+    padding: 15px;
+    border: 1px solid var(--ur-border);
+    border-radius: 11px;
+    background: #ffffff;
+}
+
+#founderReportsPage .ur-reply-mode,
+#founderReportsPage .ur-composer-modes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+#founderReportsPage .ur-reply-mode label,
+#founderReportsPage .ur-composer-modes label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #526075;
+    font-size: 10px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+#founderReportsPage .ur-reply-mode input,
+#founderReportsPage .ur-composer-modes input {
+    accent-color: var(--ur-primary);
+}
+
+#founderReportsPage #urReplyInput,
+#founderReportsPage #urReplyTextarea,
+#founderReportsPage .ur-reply-box textarea,
+#founderReportsPage .ur-composer textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px;
+    display: block;
+    resize: vertical;
+    border: 1px solid var(--ur-border);
+    border-radius: 8px;
+    outline: 0;
+    background: #ffffff;
+    color: var(--ur-text);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+#founderReportsPage #urReplyInput:focus,
+#founderReportsPage #urReplyTextarea:focus,
+#founderReportsPage .ur-reply-box textarea:focus,
+#founderReportsPage .ur-composer textarea:focus {
+    border-color: var(--ur-primary);
+    box-shadow: 0 0 0 3px rgba(101, 88, 232, .09);
+}
+
+#founderReportsPage textarea::placeholder {
+    color: #a0a8b6;
+}
+
+#founderReportsPage #urSendReplyBtn,
+#founderReportsPage .ur-send-btn {
+    min-height: 38px;
+    margin-top: 10px;
+    padding: 0 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--ur-primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 750;
+    transition: .2s ease;
+}
+
+#founderReportsPage #urSendReplyBtn:hover,
+#founderReportsPage .ur-send-btn:hover {
+    background: #5143d0;
+}
+
+/* ---------- REQUESTER INFORMATION ---------- */
+
+#founderReportsPage .ur-info-list,
+#founderReportsPage .ur-requester-info {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+#founderReportsPage .ur-info-row,
+#founderReportsPage .ur-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+#founderReportsPage .ur-info-row span,
+#founderReportsPage .ur-info-item span {
+    color: #929bad;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+}
+
+#founderReportsPage .ur-info-row strong,
+#founderReportsPage .ur-info-item strong {
+    color: #354156;
+    font-size: 11px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- STATUS AND PRIORITY MANAGEMENT ---------- */
+
+#founderReportsPage .ur-management-controls,
+#founderReportsPage .ur-ticket-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#founderReportsPage .ur-management-controls label,
+#founderReportsPage .ur-ticket-controls label {
+    display: block;
+    margin-bottom: 6px;
+    color: #647084;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+#founderReportsPage #urDetailStatus,
+#founderReportsPage #urDetailPriority,
+#founderReportsPage .ur-management-controls select {
+    width: 100%;
+    min-height: 39px;
+    padding: 0 10px;
+    border: 1px solid var(--ur-border);
+    border-radius: 8px;
+    outline: 0;
+    background: #ffffff;
+    color: #475569;
+    font-size: 11px;
+}
+
+#founderReportsPage #urDetailStatus:focus,
+#founderReportsPage #urDetailPriority:focus,
+#founderReportsPage .ur-management-controls select:focus {
+    border-color: var(--ur-primary);
+}
+
+#founderReportsPage #urSaveChangesBtn,
+#founderReportsPage .ur-save-btn {
+    width: 100%;
+    min-height: 40px;
+    margin-top: 4px;
+    padding: 0 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--ur-primary);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+#founderReportsPage #urSaveChangesBtn:hover,
+#founderReportsPage .ur-save-btn:hover {
+    background: #5143d0;
+}
+
+/* ---------- TECHNICAL INFORMATION ---------- */
+
+#founderReportsPage .ur-technical-list,
+#founderReportsPage .ur-technical-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#founderReportsPage .ur-technical-row,
+#founderReportsPage .ur-technical-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f0f2f6;
+}
+
+#founderReportsPage .ur-technical-row:last-child,
+#founderReportsPage .ur-technical-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+#founderReportsPage .ur-technical-row span,
+#founderReportsPage .ur-technical-item span {
+    color: #929bad;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+#founderReportsPage .ur-technical-row strong,
+#founderReportsPage .ur-technical-item strong {
+    color: #526075;
+    font-size: 10px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- NOTIFICATION ---------- */
+
+#founderReportsPage #urNotification,
+#founderReportsPage .ur-notification {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 100100;
+    max-width: min(390px, calc(100vw - 32px));
+    padding: 13px 17px;
+    border: 1px solid var(--ur-border);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--ur-text);
+    box-shadow: 0 12px 35px rgba(15, 23, 42, .16);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+#founderReportsPage .ur-notification.success {
+    border-left: 4px solid var(--ur-green);
+}
+
+#founderReportsPage .ur-notification.error {
+    border-left: 4px solid var(--ur-red);
+}
+
+#founderReportsPage .ur-notification.warning {
+    border-left: 4px solid var(--ur-orange);
+}
+
+/* ---------- LOADING OVERLAY ---------- */
+
+#founderReportsPage #urLoadingOverlay,
+#founderReportsPage .ur-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(255, 255, 255, .82);
+    backdrop-filter: blur(3px);
+}
+
+#founderReportsPage .ur-loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--ur-muted);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+#founderReportsPage .ur-spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #e8e8f4;
+    border-top-color: var(--ur-primary);
+    border-radius: 50%;
+    animation: urSpin .8s linear infinite;
+}
+
+@keyframes urSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- ACCESSIBILITY AND INTERACTION ---------- */
+
+#founderReportsPage button:focus-visible,
+#founderReportsPage input:focus-visible,
+#founderReportsPage select:focus-visible,
+#founderReportsPage textarea:focus-visible {
+    outline: 3px solid rgba(101, 88, 232, .22);
+    outline-offset: 2px;
+}
+
+#founderReportsPage button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+#founderReportsPage .ur-nowrap {
+    white-space: nowrap;
+}
+
+#founderReportsPage .ur-break {
+    overflow-wrap: anywhere;
+}
+
+/* ---------- TABLET ---------- */
+
+@media (max-width: 1100px) {
+    #founderReportsPage .ur-stats-grid,
+    #founderReportsPage .ur-summary-grid,
+    #founderReportsPage .ur-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #founderReportsPage .ur-detail-grid,
+    #founderReportsPage .ur-detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #founderReportsPage .ur-detail-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 12px;
+    }
+
+    #founderReportsPage .ur-detail-sidebar > * {
+        min-width: 0;
+    }
+}
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width: 700px) {
+    #founderReportsPage {
+        padding: 0;
+    }
+
+    #founderReportsPage .ur-page-header,
+    #founderReportsPage .ur-header,
+    #founderReportsPage .ur-heading-row {
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    #founderReportsPage .ur-page-header h1,
+    #founderReportsPage .ur-header h1,
+    #founderReportsPage .ur-heading-row h1 {
+        font-size: 22px;
+    }
+
+    #founderReportsPage .ur-page-header p,
+    #founderReportsPage .ur-header p,
+    #founderReportsPage .ur-heading-row p {
+        font-size: 11px;
+    }
+
+    #founderReportsPage #urRefreshBtn,
+    #founderReportsPage #urRefreshReportsBtn,
+    #founderReportsPage .ur-refresh-btn {
+        min-height: 37px;
+        padding: 0 10px;
+        font-size: 10px;
+    }
+
+    #founderReportsPage .ur-stats-grid,
+    #founderReportsPage .ur-summary-grid,
+    #founderReportsPage .ur-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        margin-bottom: 17px;
+    }
+
+    #founderReportsPage .ur-stat-card,
+    #founderReportsPage .ur-summary-card,
+    #founderReportsPage .ur-metric-card {
+        min-height: 91px;
+        padding: 12px;
+    }
+
+    #founderReportsPage .ur-stat-card strong,
+    #founderReportsPage .ur-summary-card strong,
+    #founderReportsPage .ur-metric-card strong {
+        margin-top: 8px;
+        font-size: 23px;
+    }
+
+    #founderReportsPage .ur-stat-card span,
+    #founderReportsPage .ur-summary-card span,
+    #founderReportsPage .ur-metric-card span {
+        max-width: 85%;
+        font-size: 9px;
+    }
+
+    #founderReportsPage .ur-stat-card i,
+    #founderReportsPage .ur-summary-card i,
+    #founderReportsPage .ur-metric-card i {
+        top: 12px;
+        right: 12px;
+        font-size: 14px;
+    }
+
+    #founderReportsPage .ur-toolbar,
+    #founderReportsPage .ur-filter-toolbar,
+    #founderReportsPage .ur-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    #founderReportsPage .ur-search,
+    #founderReportsPage .ur-search-box {
+        grid-column: 1 / -1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    #founderReportsPage #urStatusFilter,
+    #founderReportsPage #urCategoryFilter,
+    #founderReportsPage #urPriorityFilter,
+    #founderReportsPage #urSortFilter {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        font-size: 10px;
+    }
+
+    #founderReportsPage .ur-table-wrapper,
+    #founderReportsPage .ur-table-scroll {
+        display: none;
+    }
+
+    #founderReportsPage #urReportsCardList {
+        display: block;
+    }
+
+    #founderReportsPage .ur-pagination,
+    #founderReportsPage .ur-pagination-container {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #founderReportsPage .ur-pagination-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    #founderReportsPage .ur-detail-header,
+    #founderReportsPage .ur-detail-top {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #founderReportsPage #urBackBtn,
+    #founderReportsPage #urBackToReportsBtn,
+    #founderReportsPage .ur-back-btn {
+        align-self: flex-start;
+    }
+
+    #founderReportsPage .ur-detail-heading h2,
+    #founderReportsPage .ur-detail-header h2 {
+        font-size: 18px;
+    }
+
+    #founderReportsPage .ur-detail-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    #founderReportsPage .ur-detail-card,
+    #founderReportsPage .ur-info-card,
+    #founderReportsPage .ur-conversation-panel {
+        padding: 14px;
+    }
+
+    #founderReportsPage #urNotification,
+    #founderReportsPage .ur-notification {
+        right: 12px;
+        bottom: 12px;
+        max-width: calc(100vw - 24px);
+    }
+}
+
+/* ---------- SMALL MOBILE ---------- */
+
+@media (max-width: 380px) {
+    #founderReportsPage .ur-page-header,
+    #founderReportsPage .ur-header,
+    #founderReportsPage .ur-heading-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #founderReportsPage #urRefreshBtn,
+    #founderReportsPage #urRefreshReportsBtn,
+    #founderReportsPage .ur-refresh-btn {
+        align-self: flex-start;
+    }
+
+    #founderReportsPage .ur-stats-grid,
+    #founderReportsPage .ur-summary-grid,
+    #founderReportsPage .ur-stat-grid {
+        gap: 7px;
+    }
+
+    #founderReportsPage .ur-stat-card,
+    #founderReportsPage .ur-summary-card,
+    #founderReportsPage .ur-metric-card {
+        padding: 10px;
+    }
+
+    #founderReportsPage .ur-stat-card strong,
+    #founderReportsPage .ur-summary-card strong,
+    #founderReportsPage .ur-metric-card strong {
+        font-size: 20px;
+    }
+}
+
+/* ---------- REDUCED MOTION ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    #founderReportsPage *,
+    #founderReportsPage *::before,
+    #founderReportsPage *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* =========================================================
+   END NEXODRA FOUNDER — USER REPORTS CSS
 ========================================================= */

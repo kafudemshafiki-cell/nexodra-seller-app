@@ -728,6 +728,15 @@
         ></div>
 
 
+        <!-- Cloudflare Turnstile — Checkout Protection -->
+        <div class="public-checkout-field">
+            <p>Security check</p>
+            <div
+                id="checkoutTurnstile"
+                aria-label="Checkout security verification"
+            ></div>
+        </div>
+      
         <!-- Place Order -->
 
         <button
@@ -10877,6 +10886,529 @@
 
 </section>
 
+<!-- =====================================================
+     NEXODRA SELLER — STORE DESIGN
+     CHAT 1 — COMPLETE HTML SCREEN
+===================================================== -->
+
+<section
+    id="storeDesignScreen"
+    class="screen store-design-screen"
+>
+
+    <div class="sd-workspace">
+
+        <!-- =====================================
+             PAGE HEADER
+        ====================================== -->
+
+        <header class="sd-header">
+
+            <div class="sd-header-copy">
+
+                <span class="sd-eyebrow">
+                    YOUR ONLINE STORE
+                </span>
+
+                <h1>Store Design</h1>
+
+                <p>
+                    Choose a professional storefront design
+                    and give your online store its own identity.
+                </p>
+
+            </div>
+
+            <div class="sd-header-icon">
+                <i class="fa-solid fa-palette"></i>
+            </div>
+
+        </header>
+
+
+        <!-- =====================================
+             CURRENT STORE DESIGN
+        ====================================== -->
+
+        <section class="sd-current-section">
+
+            <div class="sd-section-heading">
+
+                <div>
+                    <span class="sd-section-eyebrow">
+                        YOUR STOREFRONT
+                    </span>
+
+                    <h2>Current Store Design</h2>
+
+                    <p>
+                        Manage the design currently assigned
+                        to your online store.
+                    </p>
+                </div>
+
+                <span
+                    class="sd-status-badge"
+                    id="sdCurrentStatus"
+                >
+                    Not selected
+                </span>
+
+            </div>
+
+
+            <div class="sd-current-card">
+
+                <div class="sd-current-preview">
+
+                    <div class="sd-current-preview-placeholder"
+                         id="sdCurrentPreviewPlaceholder">
+
+                        <i class="fa-solid fa-store"></i>
+
+                        <span>
+                            Your storefront preview
+                        </span>
+
+                    </div>
+
+                    <img
+                        id="sdCurrentPreviewImage"
+                        src=""
+                        alt="Current storefront design preview"
+                        hidden
+                    >
+
+                </div>
+
+
+                <div class="sd-current-details">
+
+                    <span class="sd-card-eyebrow">
+                        ACTIVE STORE TEMPLATE
+                    </span>
+
+                    <h3 id="sdCurrentTemplateName">
+                        No design selected
+                    </h3>
+
+                    <p id="sdCurrentTemplateDescription">
+                        Choose a published template from the
+                        library below to begin designing your store.
+                    </p>
+
+
+                    <div class="sd-current-meta">
+
+                        <div>
+                            <span>Version</span>
+
+                            <strong id="sdCurrentTemplateVersion">
+                                —
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Category</span>
+
+                            <strong id="sdCurrentTemplateCategory">
+                                —
+                            </strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="sd-current-actions">
+
+                        <button
+                            type="button"
+                            class="sd-primary-btn"
+                            id="sdPreviewCurrentBtn"
+                            disabled
+                        >
+                            <i class="fa-solid fa-eye"></i>
+                            Preview Design
+                        </button>
+
+                        <button
+                            type="button"
+                            class="sd-secondary-btn"
+                            id="sdChangeTemplateBtn"
+                        >
+                            <i class="fa-solid fa-repeat"></i>
+                            Change Design
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             TEMPLATE LIBRARY HEADER
+        ====================================== -->
+
+        <section class="sd-library-section"
+                 id="sdTemplateLibrary">
+
+            <div class="sd-section-heading">
+
+                <div>
+
+                    <span class="sd-section-eyebrow">
+                        DESIGN COLLECTION
+                    </span>
+
+                    <h2>Explore Templates</h2>
+
+                    <p>
+                        Discover professionally designed
+                        storefronts available on Nexodra.
+                    </p>
+
+                </div>
+
+                <div class="sd-library-count">
+
+                    <i class="fa-solid fa-layer-group"></i>
+
+                    <span id="sdPublishedTemplateCount">
+                        0 Templates
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTERS -->
+
+            <div class="sd-library-toolbar">
+
+                <div class="sd-search-box">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="search"
+                        id="sdTemplateSearch"
+                        placeholder="Search published templates..."
+                        autocomplete="off"
+                    >
+
+                </div>
+
+
+                <div class="sd-filter-box">
+
+                    <i class="fa-solid fa-filter"></i>
+
+                    <select id="sdTemplateCategoryFilter">
+
+                        <option value="all">
+                            All Categories
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- TEMPLATE LOADING STATE -->
+
+            <div
+                class="sd-library-state"
+                id="sdTemplateLoading"
+                hidden
+            >
+
+                <div class="sd-loading-icon">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                </div>
+
+                <h3>Loading templates</h3>
+
+                <p>
+                    Fetching published storefront designs.
+                </p>
+
+            </div>
+
+
+            <!-- TEMPLATE ERROR STATE -->
+
+            <div
+                class="sd-library-state sd-error-state"
+                id="sdTemplateError"
+                hidden
+            >
+
+                <div class="sd-state-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+
+                <h3>Unable to load templates</h3>
+
+                <p id="sdTemplateErrorMessage">
+                    We could not retrieve the published templates.
+                    Please try again.
+                </p>
+
+                <button
+                    type="button"
+                    class="sd-secondary-btn"
+                    id="sdRetryTemplatesBtn"
+                >
+                    <i class="fa-solid fa-rotate"></i>
+                    Try Again
+                </button>
+
+            </div>
+
+
+            <!-- EMPTY LIBRARY STATE -->
+
+            <div
+                class="sd-library-state"
+                id="sdTemplateEmpty"
+                hidden
+            >
+
+                <div class="sd-state-icon">
+                    <i class="fa-solid fa-palette"></i>
+                </div>
+
+                <h3>No templates available yet</h3>
+
+                <p>
+                    There are currently no published storefront
+                    templates available. Please check again later.
+                </p>
+
+            </div>
+
+
+            <!-- NO SEARCH RESULTS -->
+
+            <div
+                class="sd-library-state"
+                id="sdTemplateNoResults"
+                hidden
+            >
+
+                <div class="sd-state-icon">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+
+                <h3>No matching templates</h3>
+
+                <p>
+                    Try another search term or category.
+                </p>
+
+            </div>
+
+
+            <!-- PUBLISHED TEMPLATE CARDS -->
+
+            <div
+                class="sd-template-grid"
+                id="sdTemplateGrid"
+                aria-live="polite"
+            >
+
+                <!--
+                    Published template cards will be generated
+                    here by app.js.
+
+                    Only Founder-published templates may appear.
+                    Draft and unpublished templates must never
+                    be displayed in this library.
+                -->
+
+            </div>
+
+
+            <!-- LOAD MORE -->
+
+            <div
+                class="sd-load-more-area"
+                id="sdLoadMoreArea"
+                hidden
+            >
+
+                <button
+                    type="button"
+                    class="sd-secondary-btn"
+                    id="sdLoadMoreTemplatesBtn"
+                >
+                    Load More Templates
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             HOW IT WORKS
+        ====================================== -->
+
+        <section class="sd-how-section">
+
+            <div class="sd-section-heading">
+
+                <div>
+
+                    <span class="sd-section-eyebrow">
+                        SIMPLE AND FLEXIBLE
+                    </span>
+
+                    <h2>How Store Design Works</h2>
+
+                    <p>
+                        Your store content stays yours.
+                        You can change its appearance without
+                        rebuilding your products.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="sd-how-grid">
+
+                <article class="sd-how-card">
+
+                    <div class="sd-how-icon">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+
+                    <h3>Choose a Template</h3>
+
+                    <p>
+                        Browse published designs and select
+                        the storefront that suits your business.
+                    </p>
+
+                </article>
+
+
+                <article class="sd-how-card">
+
+                    <div class="sd-how-icon">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+
+                    <h3>Preview Your Store</h3>
+
+                    <p>
+                        See how your store information and
+                        products look in the selected design.
+                    </p>
+
+                </article>
+
+
+                <article class="sd-how-card">
+
+                    <div class="sd-how-icon">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+
+                    <h3>Publish Your Design</h3>
+
+                    <p>
+                        Confirm your selection and make the
+                        storefront design available to visitors.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             PUBLIC STORE LINK
+        ====================================== -->
+
+        <section class="sd-public-store-section">
+
+            <div class="sd-public-store-icon">
+                <i class="fa-solid fa-globe"></i>
+            </div>
+
+            <div class="sd-public-store-content">
+
+                <span class="sd-section-eyebrow">
+                    YOUR PUBLIC STOREFRONT
+                </span>
+
+                <h3>Your Store, Your Identity</h3>
+
+                <p>
+                    Your public store address will remain
+                    connected to your Nexodra store.
+                </p>
+
+                <div
+                    class="sd-public-store-url"
+                    id="sdPublicStoreUrl"
+                >
+                    Your public store URL will appear here.
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                class="sd-secondary-btn"
+                id="sdOpenPublicStoreBtn"
+                disabled
+            >
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                Open Store
+            </button>
+
+        </section>
+
+
+        <!-- =====================================
+             INFORMATION NOTICE
+        ====================================== -->
+
+        <div class="sd-info-notice">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <p>
+                Selecting a template will not delete or replace
+                your products, orders, profile or store information.
+                Your selected design controls the appearance of
+                your public storefront.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =====================================================
+     END NEXODRA SELLER — STORE DESIGN
+===================================================== -->
+  
             
 </main>
 
@@ -10980,6 +11512,19 @@
                 Users
             </button>
 
+            
+            <!-- USER REPORTS NAVIGATION -->
+            <button
+                type="button"
+                class="founder-nav-item"
+                data-founder-page="reports"
+            >
+                <i class="fa-solid fa-ticket"></i>
+                User Reports
+            </button>
+            <!-- END USER REPORTS NAVIGATION -->
+
+          
             <button type="button"
                 class="founder-nav-item"
                 data-founder-page="analytics">
@@ -13383,10 +13928,9 @@
                     <i class="fa-solid fa-upload"></i>
                     Choose File
                     <input
-                        type="file"
-                        id="fsJsFile"
-                        accept=".js,text/javascript"
-                    >
+                   type="file"
+                   id="fsJsFile"
+                >
                 </label>
 
                 <button
@@ -13456,6 +14000,7 @@
 
             </div>
 
+            
             <div class="fs-panel-actions">
                 <button
                     type="button"
@@ -13469,12 +14014,22 @@
                 <button
                     type="button"
                     class="fs-primary-btn"
+                    id="fsSaveTemplateBtn"
+                >
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    Save Draft to Nexodra
+                </button>
+
+                <button
+                    type="button"
+                    class="fs-secondary-btn"
                     data-studio-screen-target="preview"
                 >
                     Continue to Preview
                     <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </div>
+
 
         </div>
 
@@ -14478,6 +15033,872 @@
      END NEXODRA FOUNDER — STOREFRONT STUDIO
 ====================================================== -->
 
+
+<!-- =====================================================
+     NEXODRA FOUNDER — USER REPORTS ENVIRONMENT
+     CHAT 1 — HTML STRUCTURE
+====================================================== -->
+
+<section
+    id="founderReportsPage"
+    class="founder-page founder-reports-page"
+    hidden
+>
+
+    <!-- ================================================
+         REPORTS HEADER
+    ================================================= -->
+
+    <div class="ur-header">
+
+        <div class="ur-header-copy">
+
+            <p class="ur-eyebrow">
+                NEXODRA SUPPORT MANAGEMENT
+            </p>
+
+            <h2>User Reports</h2>
+
+            <p class="ur-subtitle">
+                Review, investigate and manage support
+                tickets submitted by Nexodra users.
+            </p>
+
+        </div>
+
+        <div class="ur-header-actions">
+
+            <button
+                type="button"
+                id="urRefreshBtn"
+                class="ur-button ur-button-secondary"
+            >
+                <i class="fa-solid fa-rotate"></i>
+                Refresh Reports
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================
+         REPORTS SUMMARY CARDS
+    ================================================= -->
+
+    <div class="ur-stat-grid">
+
+        <article class="ur-stat-card">
+
+            <div class="ur-stat-top">
+                <span>Total Reports</span>
+
+                <span class="ur-stat-icon ur-icon-purple">
+                    <i class="fa-solid fa-ticket"></i>
+                </span>
+            </div>
+
+            <strong id="urTotalReports">—</strong>
+
+            <small>All submitted support tickets</small>
+
+        </article>
+
+
+        <article class="ur-stat-card">
+
+            <div class="ur-stat-top">
+                <span>Open Reports</span>
+
+                <span class="ur-stat-icon ur-icon-blue">
+                    <i class="fa-solid fa-inbox"></i>
+                </span>
+            </div>
+
+            <strong id="urOpenReports">—</strong>
+
+            <small>Tickets currently open</small>
+
+        </article>
+
+
+        <article class="ur-stat-card">
+
+            <div class="ur-stat-top">
+                <span>High Priority</span>
+
+                <span class="ur-stat-icon ur-icon-orange">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </span>
+            </div>
+
+            <strong id="urHighPriorityReports">—</strong>
+
+            <small>High and urgent priority tickets</small>
+
+        </article>
+
+
+        <article class="ur-stat-card">
+
+            <div class="ur-stat-top">
+                <span>Urgent Reports</span>
+
+                <span class="ur-stat-icon ur-icon-red">
+                    <i class="fa-solid fa-bell"></i>
+                </span>
+            </div>
+
+            <strong id="urUrgentReports">—</strong>
+
+            <small>Tickets marked urgent</small>
+
+        </article>
+
+    </div>
+
+
+    <!-- ================================================
+         REPORTS WORKSPACE
+    ================================================= -->
+
+    <div class="ur-workspace">
+
+
+        <!-- ============================================
+             REPORT LIST VIEW
+        ============================================= -->
+
+        <div
+            id="urListView"
+            class="ur-list-view"
+        >
+
+            <!-- LIST HEADING -->
+
+            <div class="ur-section-heading">
+
+                <div>
+
+                    <h3>Submitted Reports</h3>
+
+                    <p>
+                        Browse and investigate support requests
+                        submitted by Nexodra users.
+                    </p>
+
+                </div>
+
+                <span
+                    id="urResultsCount"
+                    class="ur-results-count"
+                >
+                    0 reports
+                </span>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTER TOOLBAR -->
+
+            <div class="ur-toolbar">
+
+                <div class="ur-search-wrapper">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="search"
+                        id="urSearchInput"
+                        placeholder="Search ticket number, email or subject..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="button"
+                        id="urClearSearchBtn"
+                        class="ur-clear-search"
+                        aria-label="Clear search"
+                    >
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+
+                </div>
+
+
+                <select
+                    id="urStatusFilter"
+                    aria-label="Filter by status"
+                >
+                    <option value="">All statuses</option>
+<option value="open">Open</option>
+<option value="in_progress">In Progress</option>
+<option value="waiting">Waiting</option>
+<option value="resolved">Resolved</option>
+<option value="closed">Closed</option>
+                </select>
+
+
+                <select
+                    id="urCategoryFilter"
+                    aria-label="Filter by category"
+                >
+                    <option value="">All categories</option>
+                    <option value="account">Account</option>
+                    <option value="technical">Technical</option>
+                    <option value="general">General</option>
+                </select>
+
+
+                <select
+                    id="urPriorityFilter"
+                    aria-label="Filter by priority"
+                >
+                    <option value="">All priorities</option>
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+
+
+                <select
+                    id="urSortFilter"
+                    aria-label="Sort reports"
+                >
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="priority">Priority first</option>
+                </select>
+
+            </div>
+
+
+            <!-- REPORT LIST -->
+
+            <div class="ur-table-wrapper">
+
+                <table class="ur-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Requester</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="urReportsTableBody">
+
+                        <tr class="ur-empty-row">
+
+                            <td colspan="7">
+
+                                <div class="ur-empty-state">
+
+                                    <i class="fa-solid fa-inbox"></i>
+
+                                    <strong>No reports loaded</strong>
+
+                                    <span>
+                                        Submitted support tickets
+                                        will appear here.
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- MOBILE REPORT CARDS CONTAINER -->
+
+            <div
+                id="urReportsCardList"
+                class="ur-report-card-list"
+            >
+
+                <div class="ur-empty-state">
+
+                    <i class="fa-solid fa-inbox"></i>
+
+                    <strong>No reports loaded</strong>
+
+                    <span>
+                        Submitted support tickets
+                        will appear here.
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- PAGINATION -->
+
+            <div class="ur-pagination">
+
+                <span id="urPaginationInfo">
+                    Showing 0 reports
+                </span>
+
+                <div class="ur-pagination-actions">
+
+                    <button
+                        type="button"
+                        id="urPreviousPageBtn"
+                        class="ur-pagination-btn"
+                        disabled
+                    >
+                        <i class="fa-solid fa-chevron-left"></i>
+                        Previous
+                    </button>
+
+                    <span id="urCurrentPage">
+                        1
+                    </span>
+
+                    <button
+                        type="button"
+                        id="urNextPageBtn"
+                        class="ur-pagination-btn"
+                        disabled
+                    >
+                        Next
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================
+             REPORT DETAIL VIEW
+        ============================================= -->
+
+        <div
+            id="urDetailView"
+            class="ur-detail-view"
+            hidden
+        >
+
+            <!-- DETAIL TOP BAR -->
+
+            <div class="ur-detail-topbar">
+
+                <button
+                    type="button"
+                    id="urBackToListBtn"
+                    class="ur-back-button"
+                >
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Reports
+                </button>
+
+                <span
+                    id="urDetailTicketNumber"
+                    class="ur-ticket-number"
+                >
+                    Ticket: —
+                </span>
+
+            </div>
+
+
+            <!-- DETAIL HEADER -->
+
+            <div class="ur-detail-header">
+
+                <div>
+
+                    <p class="ur-eyebrow">
+                        SUPPORT TICKET DETAILS
+                    </p>
+
+                    <h3 id="urDetailSubject">
+                        Select a report
+                    </h3>
+
+                    <p
+                        id="urDetailSubmittedAt"
+                        class="ur-detail-date"
+                    >
+                        Submission date unavailable
+                    </p>
+
+                </div>
+
+                <div class="ur-detail-header-badges">
+
+                    <span
+                        id="urDetailStatusBadge"
+                        class="ur-status-badge"
+                    >
+                        Open
+                    </span>
+
+                    <span
+                        id="urDetailPriorityBadge"
+                        class="ur-priority-badge"
+                    >
+                        Normal
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- DETAIL CONTENT GRID -->
+
+            <div class="ur-detail-grid">
+
+
+                <!-- LEFT COLUMN -->
+
+                <div class="ur-detail-main-column">
+
+
+                    <!-- ISSUE DESCRIPTION -->
+
+                    <section class="ur-detail-panel">
+
+                        <div class="ur-panel-heading">
+
+                            <div>
+                                <h4>Issue Description</h4>
+                                <p>
+                                    Original information submitted
+                                    by the user.
+                                </p>
+                            </div>
+
+                            <i class="fa-regular fa-file-lines"></i>
+
+                        </div>
+
+                        <div
+                            id="urDetailDescription"
+                            class="ur-description-content"
+                        >
+                            No report selected.
+                        </div>
+
+                    </section>
+
+
+                    <!-- USER CONVERSATION -->
+
+                    <section class="ur-detail-panel">
+
+                        <div class="ur-panel-heading">
+
+                            <div>
+                                <h4>Conversation & Activity</h4>
+                                <p>
+                                    Review messages and internal
+                                    support activity.
+                                </p>
+                            </div>
+
+                            <i class="fa-regular fa-comments"></i>
+
+                        </div>
+
+
+                        <div
+                            id="urConversationList"
+                            class="ur-conversation-list"
+                        >
+
+                            <div class="ur-empty-conversation">
+
+                                <i class="fa-regular fa-message"></i>
+
+                                <span>
+                                    No conversation loaded.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- REPLY / INTERNAL NOTE COMPOSER -->
+
+                    <section class="ur-detail-panel">
+
+                        <div class="ur-panel-heading">
+
+                            <div>
+                                <h4>Write a Message</h4>
+                                <p>
+                                    Prepare a user reply or
+                                    a private internal note.
+                                </p>
+                            </div>
+
+                            <i class="fa-solid fa-pen-to-square"></i>
+
+                        </div>
+
+
+                        <div class="ur-message-mode">
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="urMessageType"
+                                    value="reply"
+                                    checked
+                                >
+
+                                <span>
+                                    Reply to user
+                                </span>
+                            </label>
+
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="urMessageType"
+                                    value="internal"
+                                >
+
+                                <span>
+                                    Internal note
+                                </span>
+                            </label>
+
+                        </div>
+
+
+                        <textarea
+                            id="urMessageInput"
+                            rows="5"
+                            maxlength="4000"
+                            placeholder="Write your message..."
+                        ></textarea>
+
+
+                        <div class="ur-composer-footer">
+
+                            <small id="urMessageCharacterCount">
+                                0 / 4000
+                            </small>
+
+                            <button
+                                type="button"
+                                id="urSendMessageBtn"
+                                class="ur-button ur-button-primary"
+                                disabled
+                            >
+                                <i class="fa-solid fa-paper-plane"></i>
+                                Send Message
+                            </button>
+
+                        </div>
+
+                    </section>
+
+
+                </div>
+
+
+                <!-- RIGHT SIDEBAR -->
+
+                <aside class="ur-detail-sidebar">
+
+
+                    <!-- REQUESTER INFORMATION -->
+
+                    <section class="ur-detail-panel">
+
+                        <div class="ur-panel-heading">
+
+                            <h4>Requester</h4>
+
+                            <i class="fa-solid fa-user"></i>
+
+                        </div>
+
+
+                        <div class="ur-requester-profile">
+
+                            <div class="ur-requester-avatar">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+
+                            <strong id="urRequesterName">
+                                Unknown requester
+                            </strong>
+
+                            <span id="urRequesterEmail">
+                                —
+                            </span>
+
+                        </div>
+
+
+                        <div class="ur-information-list">
+
+                            <div class="ur-information-row">
+
+                                <span>Account ID</span>
+
+                                <strong id="urRequesterUserId">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="ur-information-row">
+
+                                <span>Category</span>
+
+                                <strong id="urDetailCategory">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="ur-information-row">
+
+                                <span>Ticket ID</span>
+
+                                <strong id="urDetailTicketId">
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- REPORT MANAGEMENT -->
+
+                    <section class="ur-detail-panel">
+
+                        <div class="ur-panel-heading">
+
+                            <h4>Manage Report</h4>
+
+                            <i class="fa-solid fa-sliders"></i>
+
+                        </div>
+
+
+                        <div class="ur-management-field">
+
+                            <label for="urDetailStatusSelect">
+                                Report Status
+                            </label>
+
+                            <select
+                                id="urDetailStatusSelect"
+                            >
+                                <option value="">All statuses</option>
+<option value="open">Open</option>
+<option value="in_progress">In Progress</option>
+<option value="waiting">Waiting</option>
+<option value="resolved">Resolved</option>
+<option value="closed">Closed</option>
+                            </select>
+
+                        </div>
+
+
+                        <div class="ur-management-field">
+
+                            <label for="urDetailPrioritySelect">
+                                Priority
+                            </label>
+
+                            <select
+                                id="urDetailPrioritySelect"
+                            >
+                                <option value="normal">
+                                    Normal
+                                </option>
+
+                                <option value="high">
+                                    High
+                                </option>
+
+                                <option value="urgent">
+                                    Urgent
+                                </option>
+                            </select>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            id="urSaveReportChangesBtn"
+                            class="ur-button ur-button-primary ur-full-button"
+                            disabled
+                        >
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Save Changes
+                        </button>
+
+                    </section>
+
+
+                    <!-- TECHNICAL INFORMATION -->
+
+                    <section class="ur-detail-panel">
+
+                        <div class="ur-panel-heading">
+
+                            <h4>Technical Information</h4>
+
+                            <i class="fa-solid fa-laptop"></i>
+
+                        </div>
+
+
+                        <div class="ur-information-list">
+
+                            <div class="ur-information-row">
+
+                                <span>Device</span>
+
+                                <strong id="urDetailDevice">
+                                    Not provided
+                                </strong>
+
+                            </div>
+
+
+                            <div class="ur-information-row">
+
+                                <span>Browser</span>
+
+                                <strong id="urDetailBrowser">
+                                    Not provided
+                                </strong>
+
+                            </div>
+
+
+                            <div class="ur-information-row">
+
+                                <span>Store</span>
+
+                                <strong id="urDetailStore">
+                                    Not provided
+                                </strong>
+
+                            </div>
+
+
+                            <div class="ur-information-row">
+
+                                <span>Error Details</span>
+
+                                <strong id="urDetailError">
+                                    Not provided
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                </aside>
+
+            </div>
+
+
+            <!-- DETAIL FOOTER -->
+
+            <div class="ur-detail-footer">
+
+                <button
+                    type="button"
+                    id="urDetailBackBtn"
+                    class="ur-button ur-button-secondary"
+                >
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Return to Reports
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================
+         REPORTS NOTIFICATION AREA
+    ================================================= -->
+
+    <div
+        id="urNotification"
+        class="ur-notification"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></div>
+
+
+    <!-- ================================================
+         REPORTS LOADING OVERLAY
+    ================================================= -->
+
+    <div
+        id="urLoadingOverlay"
+        class="ur-loading-overlay"
+        hidden
+    >
+
+        <div class="ur-loading-content">
+
+            <span class="ur-loading-spinner"></span>
+
+            <strong>Loading reports...</strong>
+
+            <small>
+                Retrieving support ticket information.
+            </small>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =====================================================
+     END NEXODRA FOUNDER — USER REPORTS ENVIRONMENT
+====================================================== -->
+
+          
             <section
                 id="founderSettingsPage"
                 class="founder-page"
@@ -14894,14 +16315,18 @@
             <span class="nexodra-sidebar-link-label">Profile</span>
         </a>
 
-        <a
-            href="#"
-            class="nexodra-sidebar-link"
-            data-page="settings"
-        >
-            <i class="fa-solid fa-gear"></i>
-            <span class="nexodra-sidebar-link-label">Settings</span>
-        </a>
+        <a href="#"
+   class="nexodra-sidebar-link"
+   data-page="store-design"
+   aria-label="Store Design">
+
+    <i class="fa-solid fa-palette"></i>
+
+    <span class="nexodra-sidebar-link-label">
+        Store Design
+    </span>
+
+</a>
 
     </nav>
 
@@ -16030,7 +17455,7 @@ const NEXODRA_VAPID_PUBLIC_KEY = 'BC3vqHMDCE9pjvW_c2EE8ZSnQJjYeQgVRX4wG3nD7wIbUY
          JAVASCRIPT
     =========================================== -->
 
-
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
     <script src="app.js"></script>
    
     

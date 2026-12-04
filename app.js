@@ -1,4 +1,4 @@
-alert('shatta  APP.JS STARTED');
+alert('Ahiram APP.JS STARTED');
 window.addEventListener('error', function(event) {
     alert(
         'NEXODRA JAVASCRIPT ERROR:\n' +
@@ -15508,6 +15508,39 @@ const checkoutTurnstileContainer =
 let checkoutTurnstileWidgetId = null;
 let checkoutTurnstileToken = '';
 
+const checkoutTurnstileMessage =
+    document.getElementById('checkoutTurnstileMessage');
+
+function showCheckoutTurnstileMessage(message, type = 'info') {
+
+    if (!checkoutTurnstileMessage) {
+        console.warn('Turnstile message element was not found:', message);
+        return;
+    }
+
+    const styles = {
+        success: {
+            color: '#166534',
+            background: '#dcfce7'
+        },
+        error: {
+            color: '#991b1b',
+            background: '#fee2e2'
+        },
+        info: {
+            color: '#1e40af',
+            background: '#dbeafe'
+        }
+    };
+
+    const selectedStyle = styles[type] || styles.info;
+
+    checkoutTurnstileMessage.textContent = message;
+    checkoutTurnstileMessage.style.color = selectedStyle.color;
+    checkoutTurnstileMessage.style.background = selectedStyle.background;
+    checkoutTurnstileMessage.style.display = 'block';
+}
+
 function renderCheckoutTurnstile() {
 
     if (!checkoutTurnstileContainer) {
@@ -15516,9 +15549,15 @@ function renderCheckoutTurnstile() {
     }
 
     if (!window.turnstile) {
-        console.error('Cloudflare Turnstile has not loaded.');
-        return;
-    }
+    console.error('Cloudflare Turnstile has not loaded.');
+
+    showCheckoutTurnstileMessage(
+        'Security verification could not load. Check your internet connection and try again.',
+        'error'
+    );
+
+    return;
+}
 
     // Reset an existing widget when checkout is reopened.
     if (checkoutTurnstileWidgetId !== null) {
@@ -15535,27 +15574,55 @@ function renderCheckoutTurnstile() {
                 action: 'checkout',
 
                 callback: function (token) {
-                    checkoutTurnstileToken = token;
 
-                    console.log(
-                        'Checkout security verification completed.'
-                    );
-                },
+    checkoutTurnstileToken = token;
 
-                'expired-callback': function () {
-                    checkoutTurnstileToken = '';
-                },
+    showCheckoutTurnstileMessage(
+        'Security verification successful. You can now place your order.',
+        'success'
+    );
 
-                'error-callback': function (errorCode) {
+    console.log(
+        'Checkout security verification completed.'
+    );
+},
+
+'expired-callback': function () {
+
     checkoutTurnstileToken = '';
+
+    showCheckoutTurnstileMessage(
+        'Security verification expired. Please verify again.',
+        'info'
+    );
+
+    console.warn(
+        'Turnstile verification token expired.'
+    );
+},
+
+'error-callback': function (errorCode) {
+
+    checkoutTurnstileToken = '';
+
+    const code = String(errorCode || 'Unknown');
+
+    let message =
+        'Security verification failed. Please check your connection and try again.';
+
+    if (code === '110200') {
+        message =
+            'Domain not authorized. The current hostname is not allowed in the Cloudflare Turnstile widget.';
+    }
+
+    showCheckoutTurnstileMessage(
+        'Verification failed — Error ' + code + '. ' + message,
+        'error'
+    );
 
     console.error(
         'CLOUDFLARE TURNSTILE ERROR CODE:',
         errorCode
-    );
-
-    console.error(
-        'Turnstile verification failed. Check browser access to challenges.cloudflare.com.'
     );
 }
             }

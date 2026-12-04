@@ -15546,13 +15546,18 @@ function renderCheckoutTurnstile() {
                     checkoutTurnstileToken = '';
                 },
 
-                'error-callback': function () {
-                    checkoutTurnstileToken = '';
+                'error-callback': function (errorCode) {
+    checkoutTurnstileToken = '';
 
-                    console.error(
-                        'Turnstile verification encountered an error.'
-                    );
-                }
+    console.error(
+        'CLOUDFLARE TURNSTILE ERROR CODE:',
+        errorCode
+    );
+
+    console.error(
+        'Turnstile verification failed. Check browser access to challenges.cloudflare.com.'
+    );
+}
             }
         );
 }
@@ -15621,6 +15626,14 @@ async () => {
                     .getElementById(
                         'checkoutCustomerPhone'
                     )
+                    ?.value
+                    .trim() || '';
+
+            const customerContactPlatform =
+              document
+                   .getElementById(
+                        'checkoutCustomerContactPlatform'
+                     )
                     ?.value
                     .trim() || '';
 
@@ -15693,7 +15706,25 @@ async () => {
 
             }
 
+// =====================================
+// VALIDATE CONTACT PLATFORM
+// =====================================
 
+if (!customerContactPlatform) {
+
+    alert(
+        'Please choose your preferred contact method.'
+    );
+
+    document
+        .getElementById(
+            'checkoutCustomerContactPlatform'
+        )
+        ?.focus();
+
+    return;
+}
+  
             // =====================================
             // VALIDATE ADDRESS
             // =====================================
@@ -15803,6 +15834,9 @@ if (!checkoutTurnstileToken) {
                 customerPhone:
                     customerPhone,
 
+               customerContactPlatform:
+                   customerContactPlatform,
+
                 customerAddress:
                     customerAddress,
 
@@ -15848,224 +15882,166 @@ if (!checkoutTurnstileToken) {
                 Checking Order...
             `;
 
-
-            // =====================================
-// C3-B — CREATE SUPABASE ORDER
+// =====================================
+// C3-B — CREATE ORDER THROUGH PYTHON BACKEND
 // =====================================
 
 try {
+
     console.log(
-        'BRICK CUSTOMER CHECKOUT C3-B — Creating order.'
+        'BRICK CUSTOMER CHECKOUT C3-B — Sending order to backend.'
     );
 
-    if (!currentStoreOwnerId) {
+    // 1. Confirm the public store slug exists.
+    if (!currentPublicStoreSlug) {
         throw new Error(
-            'The store could not be identified.'
+            'The store could not be identified. Please refresh the page.'
         );
     }
 
-    const {
-        data: orderStores,
-        error: orderStoreError
-    } = await supabaseClient
-        .from('stores')
-        .select('id, owner_id')
-        .eq(
-            'owner_id',
-            currentStoreOwnerId
-        )
-        .limit(1);
+    // 2. Ensure the customer has a Supabase identity.
+    const orderCustomer =
+        await ensureCustomerMessageUser();
 
-    if (orderStoreError) {
-        throw orderStoreError;
+    if (!orderCustomer) {
+        throw new Error(
+            'Customer identity could not be created.'
+        );
     }
+
+    // 3. Retrieve the customer's verified session token.
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+        throw new Error(
+            'Your customer session is unavailable. Please try again.'
+        );
+    }
+
+    // 4. Prepare product IDs and quantities only.
+    // The backend retrieves trusted names and prices.
+    const orderItems = cart.map(item => ({
+        product_id: String(
+            item.productId || item.id || ''
+        ),
+        quantity: Number(item.quantity)
+    }));
 
     if (
-        !orderStores ||
-        orderStores.length === 0
+        orderItems.some(item =>
+            !item.product_id ||
+            !Number.isInteger(item.quantity) ||
+            item.quantity < 1
+        )
     ) {
         throw new Error(
-            'The store could not be found.'
+            'One or more cart items are invalid. Please refresh your cart.'
         );
     }
 
-    const orderStore =
-        orderStores[0];
+    // 5. Prepare the backend request.
+    const orderPayload = {
+        store_slug: currentPublicStoreSlug,
 
-    const orderTotal =
-        cart.reduce(
-            (total, item) =>
-                total +
-                (
-                    (Number(item.price) || 0) *
-                    (Number(item.quantity) || 1)
-                ),
-            0
-        );
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        delivery_address: customerAddress,
+        city: customerCity,
+        customer_notes: customerNotes || null,
 
-  const orderCustomer =
-    await ensureCustomerMessageUser();
+        contact_platform: customerContactPlatform,
 
-if (!orderCustomer) {
-    throw new Error(
-        'Customer identity could not be created.'
+        turnstile_token: checkoutTurnstileToken,
+
+        items: orderItems
+    };
+
+    // 6. Submit to Render / FastAPI.
+    const orderResponse = await fetch(
+        `${NEXODRA_API_URL}/public/orders`,
+        {
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${session.access_token}`
+            },
+
+            body: JSON.stringify(orderPayload)
+        }
     );
-}
 
-console.log(
-    'BRICK CUSTOMER CHECKOUT C3-B — Customer identity:',
-    orderCustomer.id
-);
+    const orderResult = await orderResponse
+        .json()
+        .catch(() => ({}));
 
-    const {
-        data: createdOrder,
-        error: orderInsertError
-    } = await supabaseClient
-        .from('orders')
-        .insert([{
-            store_id:
-                orderStore.id,
+    if (
+        !orderResponse.ok ||
+        !orderResult.success
+    ) {
+        const errorMessage =
+            typeof orderResult.detail === 'string'
+                ? orderResult.detail
+                : 'Your order could not be submitted. Please try again.';
 
-            customer_id:
-    orderCustomer.id,
-
-            customer_name:
-                customerName,
-
-            customer_phone:
-                customerPhone,
-
-            delivery_address:
-                customerAddress,
-
-            city:
-                customerCity,
-
-            customer_notes:
-                customerNotes || null,
-
-            payment_method:
-    String(paymentMethod || 'cash_on_delivery')
-        .trim()
-        .toLowerCase(),
-
-            total_amount:
-                orderTotal,
-
-            status:
-                'pending'
-        }])
-        .select()
-        .single();
-
-    if (orderInsertError) {
-        throw orderInsertError;
-    }
-
-    if (!createdOrder) {
-        throw new Error(
-            'The order was not created.'
-        );
+        throw new Error(errorMessage);
     }
 
     console.log(
-        'BRICK CUSTOMER CHECKOUT C3-B — Order created successfully:',
-        createdOrder
+        'BRICK CUSTOMER CHECKOUT C3-B — Backend created order:',
+        orderResult.order_id
     );
 
-  // =====================================
-// C3-C — CREATE ORDER ITEMS
-// =====================================
+    // 7. The backend has created the order and its items atomically.
+    // Clear the cart only after confirmed success.
+    window.odropCart = [];
 
-console.log(
-    'BRICK CUSTOMER CHECKOUT C3-C — Creating order items.'
-);
+    renderCustomerCart();
 
-console.log(
-    'BRICK CUSTOMER CHECKOUT C3-C — CART BEFORE INSERT:',
-    cart
-);
-  
-const orderItems = cart.map(item => {
-    const itemPrice =
-        Number(item.price) || 0;
+    // Turnstile tokens are single-use. Reset for the next checkout.
+    checkoutTurnstileToken = '';
 
-    const itemQuantity =
-        Number(item.quantity) || 1;
-
-    return {
-        order_id:
-            createdOrder.id,
-
-        product_id:
-    item.productId || item.id || null,
-
-        product_name:
-            item.title || 'Product',
-
-        price:
-            itemPrice,
-
-        quantity:
-            itemQuantity,
-
-        subtotal:
-            itemPrice * itemQuantity
-    };
-});
-
-const {
-    data: createdOrderItems,
-    error: orderItemsInsertError
-} = await supabaseClient
-    .from('order_items')
-    .insert(orderItems)
-    .select();
-
-if (orderItemsInsertError) {
-    throw orderItemsInsertError;
-}
-
-if (
-    !createdOrderItems ||
-    createdOrderItems.length === 0
-) {
-    throw new Error(
-        'The order was created, but its items could not be created.'
-    );
-}
-
-console.log(
-    'BRICK CUSTOMER CHECKOUT C3-C — Order items created successfully:',
-    createdOrderItems
-);
-
-  // =====================================
-// C3-D — COMPLETE CUSTOMER CHECKOUT
-// =====================================
-
-window.odropCart = [];
-
-renderCustomerCart();
-
-console.log(
-    'BRICK CUSTOMER CHECKOUT C3-D — Customer cart cleared.'
-);
-
-publicPlaceOrderBtn.innerHTML = `
-    <i class="fa-solid fa-check"></i>
-    Order Created
-`;
+    if (
+        window.turnstile &&
+        checkoutTurnstileWidgetId !== null
+    ) {
+        window.turnstile.reset(
+            checkoutTurnstileWidgetId
+        );
+    }
 
     publicPlaceOrderBtn.innerHTML = `
         <i class="fa-solid fa-check"></i>
         Order Created
     `;
+
+    console.log(
+        'BRICK CUSTOMER CHECKOUT C3-D — Order submitted successfully:',
+        orderResult
+    );
+
+  
 } catch (error) {
     console.error(
         'BRICK CUSTOMER CHECKOUT C3-B — Order creation failed:',
         error
     );
+
+      // A Turnstile token may have been consumed.
+    // Clear it and let the customer complete a fresh challenge.
+    checkoutTurnstileToken = '';
+
+    if (
+        window.turnstile &&
+        checkoutTurnstileWidgetId !== null
+    ) {
+        window.turnstile.reset(
+            checkoutTurnstileWidgetId
+        );
+    }
 
     alert(
         'Your order could not be submitted.\n\n' +

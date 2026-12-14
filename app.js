@@ -1,4 +1,4 @@
-alert('Ahiram APP.JS STARTED');
+alert('Bronze APP.JS STARTED');
 window.addEventListener('error', function(event) {
     alert(
         'NEXODRA JAVASCRIPT ERROR:\n' +
@@ -16106,9 +16106,17 @@ try {
         }
     );
 
-    const orderResult = await orderResponse
-        .json()
-        .catch(() => ({}));
+    const orderResponseText = await orderResponse.text();
+
+let orderResult;
+
+try {
+    orderResult = JSON.parse(orderResponseText);
+} catch {
+    orderResult = {
+        raw_response: orderResponseText
+    };
+}
 
     if (
         !orderResponse.ok ||
@@ -16117,24 +16125,17 @@ try {
      
         
     const errorMessage =
-    typeof orderResult.detail === 'string'
-        ? orderResult.detail
-        : Array.isArray(orderResult.detail)
-            ? orderResult.detail.map(error => {
-                const field = Array.isArray(error.loc)
-                    ? error.loc.join('.')
-                    : 'unknown field';
+    Array.isArray(orderResult.detail)
+        ? orderResult.detail.map(error =>
+            `${(error.loc || []).join('.')}: ${error.msg}`
+        ).join('\n')
+        : typeof orderResult.detail === 'string'
+            ? orderResult.detail
+            : JSON.stringify(orderResult, null, 2);
 
-                return `${field}: ${error.msg}`;
-            }).join('\n')
-            : 'Your order could not be submitted. Please try again.';
-
-console.error(
-    'PUBLIC ORDER VALIDATION DETAILS:',
-    orderResult.detail
+throw new Error(
+    `HTTP ${orderResponse.status}\n${errorMessage}`
 );
-
-throw new Error(errorMessage);
     }
 
    // Clear the saved key only after confirmed order success.

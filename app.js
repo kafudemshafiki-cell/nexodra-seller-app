@@ -16011,6 +16011,10 @@ try {
 
     // 5. Prepare the backend request.
     const orderPayload = {
+
+      website: document
+    .getElementById('checkoutWebsite')
+    ?.value || '',
         store_slug: currentPublicStoreSlug,
 
         customer_name: customerName,
@@ -16023,8 +16027,69 @@ try {
 
         turnstile_token: checkoutTurnstileToken,
 
-        items: orderItems
+                items: orderItems
     };
+
+    // 5A. Create or reuse an idempotency key for this exact checkout.
+    const checkoutFingerprintData = {
+        customer_id: orderCustomer.id,
+        store_slug: orderPayload.store_slug,
+        customer_name: orderPayload.customer_name,
+        customer_phone: orderPayload.customer_phone,
+        delivery_address: orderPayload.delivery_address,
+        city: orderPayload.city,
+        customer_notes: orderPayload.customer_notes,
+        contact_platform: orderPayload.contact_platform,
+        items: orderPayload.items
+    };
+
+    const fingerprintBytes = new TextEncoder().encode(
+        JSON.stringify(checkoutFingerprintData)
+    );
+
+    const fingerprintHash = await crypto.subtle.digest(
+        'SHA-256',
+        fingerprintBytes
+    );
+
+    const checkoutFingerprint = Array.from(
+        new Uint8Array(fingerprintHash)
+    ).map(byte => byte.toString(16).padStart(2, '0')).join('');
+
+    const idempotencyStorageKey =
+        `nexodra_checkout_${orderCustomer.id}`;
+
+    let savedCheckout = null;
+
+    try {
+        savedCheckout = JSON.parse(
+            sessionStorage.getItem(idempotencyStorageKey) || 'null'
+        );
+    } catch {
+        savedCheckout = null;
+    }
+
+    let idempotencyKey;
+
+    if (
+        savedCheckout &&
+        savedCheckout.fingerprint === checkoutFingerprint &&
+        savedCheckout.key
+    ) {
+        idempotencyKey = savedCheckout.key;
+    } else {
+        idempotencyKey = crypto.randomUUID();
+
+        sessionStorage.setItem(
+            idempotencyStorageKey,
+            JSON.stringify({
+                fingerprint: checkoutFingerprint,
+                key: idempotencyKey
+            })
+        );
+    }
+
+    orderPayload.idempotency_key = idempotencyKey;
 
     // 6. Submit to Render / FastAPI.
     const orderResponse = await fetch(
@@ -16049,14 +16114,45 @@ try {
         !orderResponse.ok ||
         !orderResult.success
     ) {
-        const errorMessage =
-            typeof orderResult.detail === 'string'
-                ? orderResult.detail
-                : 'Your order could not be submitted. Please try again.';
+     
+        
+    const errorMessage =
+    typeof orderResult.detail === 'string'
+        ? orderResult.detail
+        : Array.isArray(orderResult.detail)
+            ? orderResult.detail.map(error => {
+                const field = Array.isArray(error.loc)
+                    ? error.loc.join('.')
+                    : 'unknown field';
 
-        throw new Error(errorMessage);
+                return `${field}: ${error.msg}`;
+            }).join('\n')
+            : 'Your order could not be submitted. Please try again.';
+
+console.error(
+    'PUBLIC ORDER VALIDATION DETAILS:',
+    orderResult.detail
+);
+
+throw new Error(errorMessage);
     }
 
+   // Clear the saved key only after confirmed order success.
+    try {
+        const savedCheckout = JSON.parse(
+            sessionStorage.getItem(idempotencyStorageKey) || 'null'
+        );
+
+        if (savedCheckout?.key === idempotencyKey) {
+            sessionStorage.removeItem(idempotencyStorageKey);
+        }
+    } catch (storageError) {
+        console.warn(
+            'Could not clear checkout idempotency key:',
+            storageError
+        );
+    }
+  
     console.log(
         'BRICK CUSTOMER CHECKOUT C3-B — Backend created order:',
         orderResult.order_id
@@ -50692,15 +50788,166 @@ if (document.readyState === "loading") {
     `).join("");
   }
 
+  
+  /* ---------------------------------------------------------
+     BACKEND ANALYTICS LOADER
+     --------------------------------------------------------- */
+
+  async function loadSalesOverview() {
+    try {
+      if (
+        typeof supabaseClient === "undefined" ||
+        typeof NEXODRA_API_URL === "undefined"
+      ) {
+        throw new Error("Nexodra configuration is unavailable.");
+      }
+
+      const {
+        data: { session },
+        error: sessionError
+      } = await supabaseClient.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      if (!session?.access_token) {
+        throw new Error("Please sign in again.");
+      }
+
+      const response = await fetch(
+        `${NEXODRA_API_URL}/analytics/sales-overview?period=${currentPeriod}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+            Accept: "application/json"
+          }
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.detail || "Unable to load sales analytics."
+        );
+      }
+
+      const revenue = Array.isArray(result.revenue)
+        ? result.revenue
+        : [];
+
+      const channels = Array.isArray(result.channels)
+        ? result.channels
+        : [];
+
+      const channelTotal = channels.reduce(
+        (sum, item) => sum + Number(item.value || 0),
+        0
+      );
+
+      const channelColors = [
+        "#7168df",
+        "#42b99a",
+        "#eaa04c",
+        "#8c9aaf",
+        "#6498e9"
+      ];
+
+      const mappedChannels = channels.map((item, index) => ({
+        name: item.name,
+        value: channelTotal
+          ? Number((Number(item.value || 0) / channelTotal * 100).toFixed(1))
+          : 0,
+        color: channelColors[index % channelColors.length]
+      }));
+
+      const mappedProducts = (result.products || []).map(product => ({
+        name: product.name,
+        sku: product.sku || "—",
+        units: Number(product.units || 0),
+        revenue: Number(product.revenue || 0),
+        stock: product.stock == null ? "—" : Number(product.stock),
+        icon: String(product.name || "?").charAt(0).toUpperCase()
+      }));
+
+      const mappedRecentSales = (result.recentOrders || []).map(sale => ({
+        id: sale.id,
+        customer: sale.customer,
+        date: sale.date
+          ? new Date(sale.date).toLocaleString()
+          : "—",
+        amount: Number(sale.amount || 0),
+        status: "Fulfilled"
+      }));
+
+      const kpis = result.kpis || {};
+
+      setData({
+        kpis: {
+          sales: Number(kpis.sales || 0),
+          profit: kpis.profit == null ? null : Number(kpis.profit),
+          orders: Number(kpis.orders || 0),
+          aov: Number(kpis.aov || 0)
+        },
+
+        revenue: revenue.map(item =>
+          Number(item.revenue || 0)
+        ),
+
+        // Daily order-count series will be added separately.
+        orders: revenue.map(() => 0),
+
+        channels: mappedChannels,
+
+        statuses: [{
+          name: "Completed",
+          value: Number(kpis.orders || 0),
+          color: "#25b486"
+        }],
+
+        products: mappedProducts,
+        recentOrders: mappedRecentSales,
+        activities: []
+      });
+
+      const profitElement = $("#nx-profit");
+
+      if (profitElement && kpis.profit == null) {
+        profitElement.textContent = "Unavailable";
+        profitElement.dataset.current = "0";
+        profitElement.title =
+          "Some sales do not have saved product cost snapshots.";
+      }
+
+      return true;
+
+    } catch (error) {
+      console.error(
+        "SALES OVERVIEW — Backend loading failed:",
+        error
+      );
+
+      toast(error.message || "Could not load sales analytics.");
+
+      return false;
+    }
+  }
+
+
   /* ---------------------------------------------------------
      PERIOD FILTER
      --------------------------------------------------------- */
-  function updatePeriod() {
+  
+  async function updatePeriod() {
     currentPeriod = Number($("#nx-period")?.value || 30);
-    renderKpis();
-    renderRevenueChart();
-    toast(`Showing analytics for ${$("#nx-period").selectedOptions[0].text.toLowerCase()}.`);
+
+    await loadSalesOverview();
+
+    toast(
+      `Showing analytics for the last ${currentPeriod} days.`
+    );
   }
+
 
   /* ---------------------------------------------------------
      THEME SWITCH
@@ -50766,30 +51013,29 @@ if (document.readyState === "loading") {
   /* ---------------------------------------------------------
      REFRESH — sample-data preview animation
      --------------------------------------------------------- */
-  function refreshDashboard() {
+  
+  async function refreshDashboard() {
     const button = $("#nx-refresh");
+
     if (button) {
       button.classList.add("nx-refreshing");
       button.disabled = true;
     }
 
-    setTimeout(() => {
-      renderKpis();
-      renderRevenueChart();
-      renderChannels();
-      renderOrderStatus();
-      renderSparklines();
-      renderProducts();
-      renderRecentOrders();
-      renderActivities();
+    try {
+      const success = await loadSalesOverview();
 
+      if (success) {
+        toast("Sales analytics refreshed.");
+      }
+    } finally {
       if (button) {
         button.classList.remove("nx-refreshing");
         button.disabled = false;
       }
-      toast("Dashboard refreshed.");
-    }, 650);
+    }
   }
+
 
   /* ---------------------------------------------------------
      DATA ADAPTER
@@ -50847,7 +51093,7 @@ if (document.readyState === "loading") {
     show: function () {
       root.hidden = false;
       root.scrollIntoView({ behavior: "smooth", block: "start" });
-      renderAll();
+    loadSalesOverview(); 
     },
     hide: function () {
       root.hidden = true;

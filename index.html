@@ -264,7 +264,7 @@
     </p>
 
 
-</div>
+    </div>
 
 
 
@@ -660,6 +660,27 @@
 
 </div>
 
+<!-- ORDER BOT PROTECTION — HONEYPOT -->
+<div
+    aria-hidden="true"
+    style="
+        position: absolute;
+        left: -10000px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    "
+>
+    <label for="checkoutWebsite">Leave this field empty</label>
+    <input
+        type="text"
+        id="checkoutWebsite"
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+    >
+</div>
+      
         <!-- Payment Method -->
 
         <h2>Payment Method</h2>

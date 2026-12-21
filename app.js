@@ -1,4 +1,4 @@
-alert('Bronze APP.JS STARTED');
+console.log('APP.JS STARTED');
 window.addEventListener('error', function(event) {
     alert(
         'NEXODRA JAVASCRIPT ERROR:\n' +
@@ -996,8 +996,9 @@ function prepareNexodraSaleForOfflineCache(sale) {
         discount: Number(sale.discount) || 0,
         tax: Number(sale.tax) || 0,
         total: Number(sale.total) || 0,
+        customer_id: sale.customer_id || null,
         customer_name: sale.customer_name || 'Walk-in Customer',
-        note: sale.note || '',
+        note: sale.note || '', 
         payment_method: sale.payment_method || 'cash',
         created_at: sale.created_at || null,
         updated_at: sale.updated_at || null
@@ -1512,9 +1513,10 @@ async function cacheAllSellerSales() {
                     discount,
                     tax,
                     total,
-                    customer_name,
-                    note,
-                    payment_method,
+                    customer_id,
+customer_name,
+note,
+payment_method,
                     created_at,
                     updated_at
                 `)
@@ -1796,10 +1798,13 @@ if (
                             offlineSale.tax,
 
                         p_total:
-                            offlineSale.total,
+    offlineSale.total,
 
-                        p_customer_name:
-                            offlineSale.customerName,
+p_customer_id:
+    offlineSale.customerId || null,
+
+p_customer_name:
+    offlineSale.customerName,
 
                         p_note:
                             offlineSale.note || '',
@@ -1836,6 +1841,55 @@ if (
                         saleId
                 }
             );
+
+          // P2 — UPDATE CUSTOMER HISTORY AFTER OFFLINE SYNC
+if (offlineSale.customerId) {
+    try {
+        const customerSales = JSON.parse(
+            localStorage.getItem('odropCustomerSales_local') || '[]'
+        );
+
+        const historyIndex = customerSales.findIndex(
+    sale =>
+        String(sale.localSaleId || sale.saleId) ===
+        String(offlineSale.localSaleId)
+);
+
+        if (historyIndex !== -1) {
+    customerSales[historyIndex].localSaleId =
+        String(offlineSale.localSaleId);
+
+    customerSales[historyIndex].saleId = String(saleId);
+    customerSales[historyIndex].syncStatus = 'synced';
+            customerSales[historyIndex].syncedAt = new Date().toISOString();
+        } else {
+            customerSales.push({
+                saleId: String(saleId),
+                customerId: offlineSale.customerId,
+                customerName: offlineSale.customerName,
+                createdAt: offlineSale.createdAt,
+                items: offlineSale.items,
+                itemsCount: offlineSale.itemsCount,
+                subtotal: offlineSale.subtotal,
+                discount: offlineSale.discount,
+                tax: offlineSale.tax,
+                total: offlineSale.total,
+                paymentMethod: offlineSale.paymentMethod || 'cash',
+                syncStatus: 'synced'
+            });
+        }
+
+        localStorage.setItem(
+            'odropCustomerSales_local',
+            JSON.stringify(customerSales)
+        );
+    } catch (historyError) {
+        console.error(
+            'P2 — Could not update synchronized customer history:',
+            historyError
+        );
+    }
+}
 
           // P2-06D — Record movement after server confirms offline sale.
 window.ODROP_INVENTORY_LOCAL.recordSaleMovements(
@@ -2879,13 +2933,25 @@ if (sellPayBtn) {
             // GET CUSTOMER
             // =====================================
 
-            const customerName =
-                document.getElementById(
-                    'sellCustomerName'
-                )?.textContent?.trim()
-                || 'Walk-in Customer';
+            let selectedPosCustomer = null;
 
+try {
+    selectedPosCustomer = JSON.parse(
+        localStorage.getItem('odropPosCurrentCustomer') || 'null'
+    );
+} catch (error) {
+    console.warn('Could not read selected POS customer.', error);
+}
 
+const customerId = selectedPosCustomer?.id
+    ? String(selectedPosCustomer.id)
+    : null;
+
+const customerName =
+    selectedPosCustomer?.name?.trim()
+    || document.getElementById('sellCustomerName')?.textContent?.trim()
+    || 'Walk-in Customer';
+          
           // =========================================
 // BRICK 1F — OFFLINE SALE COMPLETION
 // =========================================
@@ -2949,10 +3015,13 @@ if (!navigator.onLine) {
             grandTotal,
 
         customerName:
-            customerName,
+    customerName,
 
-        note:
-            '',
+customerId:
+    customerId,
+
+note:
+    '',
 
         paymentMethod:
             'cash',
@@ -2971,6 +3040,47 @@ if (!navigator.onLine) {
     // Save queue immediately.
     saveOdropOfflineSalesQueue();
 
+// P2 — SAVE OFFLINE CUSTOMER SALE HISTORY
+if (offlineSale.customerId) {
+    try {
+        const customerSales = JSON.parse(
+            localStorage.getItem('odropCustomerSales_local') || '[]'
+        );
+
+        const alreadySaved = customerSales.some(
+            sale =>
+                String(sale.saleId) === String(offlineSale.localSaleId)
+        );
+
+        if (!alreadySaved) {
+            customerSales.push({
+                saleId: offlineSale.localSaleId,
+                localSaleId: offlineSale.localSaleId,
+                customerId: offlineSale.customerId,
+                customerName: offlineSale.customerName,
+                createdAt: offlineSale.createdAt,
+                items: offlineSale.items,
+                itemsCount: offlineSale.itemsCount,
+                subtotal: offlineSale.subtotal,
+                discount: offlineSale.discount,
+                tax: offlineSale.tax,
+                total: offlineSale.total,
+                paymentMethod: offlineSale.paymentMethod,
+                syncStatus: 'pending'
+            });
+
+            localStorage.setItem(
+                'odropCustomerSales_local',
+                JSON.stringify(customerSales)
+            );
+        }
+    } catch (historyError) {
+        console.error(
+            'P2 — Could not save offline customer history:',
+            historyError
+        );
+    }
+}
 
     console.log(
         'BRICK 1F — Sale saved offline:',
@@ -3115,10 +3225,13 @@ if (
                                 tax,
 
                             p_total:
-                                grandTotal,
+    grandTotal,
 
-                            p_customer_name:
-                                customerName,
+p_customer_id:
+    customerId,
+
+p_customer_name:
+    customerName,
 
                             p_note:
                                 '',
@@ -3151,6 +3264,52 @@ if (
     'BRICK SELL 8 — Sale completed successfully:',
     saleId
 );
+
+           
+              
+       // P2 — SAVE CUSTOMER-LINKED POS SALE HISTORY
+if (customerId) {
+    try {
+        const customerSales = JSON.parse(
+            localStorage.getItem('odropCustomerSales_local') || '[]'
+        );
+
+        const alreadySaved = customerSales.some(
+            sale => String(sale.saleId) === String(saleId)
+        );
+
+        if (!alreadySaved) {
+            customerSales.push({
+                saleId: String(saleId),
+                customerId: customerId,
+                customerName: customerName,
+                createdAt: new Date().toISOString(),
+                items: currentSaleItems.map(item => ({ ...item })),
+                itemsCount: totalItems,
+                subtotal: subtotal,
+                discount: discount,
+                tax: tax,
+                total: grandTotal,
+                paymentMethod: 'cash',
+                syncStatus: 'synced'
+            });
+
+            localStorage.setItem(
+                'odropCustomerSales_local',
+                JSON.stringify(customerSales)
+            );
+        }
+    } catch (historyError) {
+        console.error(
+            'P2 — Could not save customer sale history:',
+            historyError
+        );
+    }
+}       
+              
+              
+              
+              
 
 // P2-06D — Record confirmed POS sale movements.
 window.ODROP_INVENTORY_LOCAL.recordSaleMovements(
@@ -3444,9 +3603,10 @@ async function loadSellerSales(period = 'month') {
             discount,
             tax,
             total,
-            customer_name,
-            note,
-            payment_method,
+            customer_id,
+customer_name,
+note,
+payment_method,
             created_at,
             updated_at
         `)
@@ -3640,9 +3800,10 @@ if (cachedSale) {
                 discount,
                 tax,
                 total,
-                customer_name,
-                note,
-                payment_method,
+customer_id,
+customer_name,
+note,
+payment_method,
                 created_at,
                 updated_at
             `)
@@ -3987,7 +4148,14 @@ async function loadSalesOverview() {
         }
     );
 
-  renderSalesHistory(sales);
+    // Load the complete history from the all-history IndexedDB cache.
+  const historyUserId =
+      window.NEXODRA_AUTH_GATE.getUserId();
+
+  const allHistorySales =
+      await loadNexodraSalesBatchFromIndexedDB(historyUserId);
+
+  renderSalesHistory(allHistorySales);
 
 /* =========================================================
    BRICK 2 — CONNECT REAL SALES TO REVENUE CHART
@@ -4259,7 +4427,24 @@ function renderSalesHistory(sales) {
 
         alert(
             'SALE DETAILS LOADED\n\n' +
-            'Customer: ' + (sale.customer_name || 'Walk-in Customer') + '\n' +
+            'Customer: ' + (
+    sale.customer_name &&
+    sale.customer_name !== 'Walk-in Customer'
+        ? sale.customer_name
+        : (() => {
+            try {
+                const customers = JSON.parse(
+                    localStorage.getItem('odropCustomers_local') || '[]'
+                );
+                return customers.find(
+                    customer =>
+                        String(customer.id) === String(sale.customer_id)
+                )?.name || 'Walk-in Customer';
+            } catch (error) {
+                return 'Walk-in Customer';
+            }
+        })()
+) + '\n' +
             'Payment: ' + (sale.payment_method || 'Not specified') + '\n' +
             'Product lines: ' + productLines + '\n' +
             'Items count: ' + sale.items_count + '\n' +
@@ -7280,6 +7465,7 @@ async function loadSellerOrders() {
                     customer_id,
                     customer_name,
                     customer_phone,
+                    contact_platform,
                     delivery_address,
                     city,
                     customer_notes,
@@ -7840,11 +8026,14 @@ if (!ordersList) {
                         </p>
 
                         <p>
-                            <strong>
-                                Phone:
-                            </strong>
-                            ${order.customer_phone || ''}
-                        </p>
+    <strong>Phone:</strong>
+    ${order.customer_phone || 'Not provided'}
+</p>
+
+<p>
+    <strong>Preferred platform:</strong>
+    ${order.contact_platform || 'Not specified'}
+</p>
 
                         <p>
                             <strong>
@@ -7950,6 +8139,96 @@ orderDetailCustomerName.textContent =
 
 orderDetailCustomerPhone.textContent =
     selectedOrder.customer_phone || '—';
+const openOrderContact =
+    document.getElementById('openOrderContact');
+
+if (openOrderContact) {
+    const phone = selectedOrder.customer_phone || '';
+    const platform = String(
+        selectedOrder.contact_platform || ''
+    ).toLowerCase();
+
+    const digits = phone.replace(/\D/g, '');
+
+    const supportedPlatforms = [
+        'whatsapp',
+        'phone_call',
+        'sms'
+    ];
+
+    openOrderContact.disabled =
+        !phone || !supportedPlatforms.includes(platform);
+
+    openOrderContact.textContent =
+        platform === 'whatsapp' ? 'Open WhatsApp' :
+        platform === 'phone_call' ? 'Call customer' :
+        platform === 'sms' ? 'Send SMS' :
+        'No direct contact link';
+
+    openOrderContact.onclick = function (event) {
+        event.stopPropagation();
+
+        if (!phone) return;
+
+        if (platform === 'whatsapp' && digits) {
+            window.open(
+                `https://wa.me/${digits}`,
+                '_blank',
+                'noopener,noreferrer'
+            );
+        } else if (platform === 'phone_call') {
+            window.location.href = `tel:${phone}`;
+        } else if (platform === 'sms') {
+            window.location.href = `sms:${phone}`;
+        }
+    };
+}
+              
+const copyOrderCustomerPhone =
+    document.getElementById('copyOrderCustomerPhone');
+
+if (copyOrderCustomerPhone) {
+    const phoneNumber = selectedOrder.customer_phone || '';
+
+    copyOrderCustomerPhone.disabled = !phoneNumber;
+
+    copyOrderCustomerPhone.onclick = async function (event) {
+        event.stopPropagation();
+
+        if (!phoneNumber) return;
+
+        try {
+            await navigator.clipboard.writeText(phoneNumber);
+
+            copyOrderCustomerPhone.textContent = 'Copied!';
+
+        } catch (error) {
+            console.error('Could not copy customer phone number:', error);
+            copyOrderCustomerPhone.textContent = 'Copy failed';
+        }
+    };
+}
+
+              
+const contactPlatformLabels = {
+    whatsapp: 'WhatsApp',
+    phone_call: 'Phone Call',
+    sms: 'SMS',
+    telegram: 'Telegram',
+    other: 'Other'
+};
+
+const orderDetailContactPlatform =
+    document.getElementById('orderDetailContactPlatform');
+
+if (orderDetailContactPlatform) {
+    const platform = String(
+        selectedOrder.contact_platform || ''
+    ).toLowerCase();
+
+    orderDetailContactPlatform.textContent =
+        contactPlatformLabels[platform] || 'Not specified';
+}              
 
 orderDetailAddress.textContent =
     selectedOrder.delivery_address || '—';
@@ -37712,6 +37991,7 @@ function renderPaymentAccounts() {
         const extraCost = Number($('p1PurchaseExtraCost').value || 0);   
         const amountPaid = Number($('p1PurchaseAmountPaid').value || 0);
         const paidFromAccountId =  $('p1PurchasePaidFromAccount')?.value || '';
+        const requestedReceivingStatus = $('p1PurchaseReceivingStatus').value || 'pending';
         const subtotal = items.reduce((sum, item) => sum + item.total, 0);
         const total = subtotal + extraCost;
 
@@ -37763,9 +38043,9 @@ if (amountPaid > 0) {
                 amountPaid,
                 accountId: paidFromAccountId || null, paymentMethod: $('p1PurchasePaymentMethod').value,          
                 paymentReference: $('p1PurchasePaymentReference').value.trim(),
-                status: $('p1PurchaseReceivingStatus').value || 'pending',
-                notes: $('p1PurchaseNotes').value.trim(),
-                stockReceived: false
+                status: 'pending',
+notes: $('p1PurchaseNotes').value.trim(),
+stockReceived: false
             };
 
             let saved;
@@ -37807,13 +38087,17 @@ if (amountPaid > 0) {
 
             window.NEXODRA_SYNC_FINANCIAL_RECORDS?.();
 
-
+           if (requestedReceivingStatus === 'received') {
+    await receivePurchase(saved.id);
+} 
 
           
             formPanel.hidden = true;
             resetForm();
             refresh();
-            alert('Purchase saved. Stock has not been changed.');
+            if (requestedReceivingStatus !== 'received') {
+    alert('Purchase saved. Stock has not been changed.');
+}
         } catch (error) {
             console.error('P1-10: Could not save purchase:', error);
             alert(error.message || 'Could not save this purchase.');
@@ -39595,17 +39879,33 @@ if (cashbookLink) {
             }).length;
 
 
-        // Purchase history will be connected
-// to actual sales in a later brick.
-const active = 0;
+        // Count registered customers who have at least one linked POS sale.
+let customerSales = [];
 
+try {
+    const savedSales = JSON.parse(
+        localStorage.getItem('odropCustomerSales_local') || '[]'
+    );
 
-        const unclassified =
-            p2Customers.filter(customer =>
-                !customer.email &&
-                !customer.address &&
-                !customer.city
-            ).length;
+    customerSales = Array.isArray(savedSales) ? savedSales : [];
+} catch (error) {
+    console.error('Could not read customer purchase history:', error);
+}
+
+const customersWithPurchases = new Set(
+    customerSales
+        .filter(sale => sale.customerId)
+        .map(sale => String(sale.customerId))
+);
+
+const active = p2Customers.filter(customer =>
+    customersWithPurchases.has(String(customer.id))
+).length;
+
+// Unclassified means registered customers with no linked purchase.
+const unclassified = p2Customers.filter(customer =>
+    !customersWithPurchases.has(String(customer.id))
+).length;
 
 
         const totalElement =
@@ -39659,6 +39959,35 @@ const active = 0;
 
     }
 
+    // ================================================
+    // PUBLIC CUSTOMER SUMMARY FOR SALES OVERVIEW
+    // ================================================
+
+    window.NexodraCustomerSummary = {
+        get: function () {
+
+            if (!p2CustomersReady) {
+                return null;
+            }
+
+            const now = new Date();
+
+            const newThisMonth = p2Customers.filter(customer => {
+                const created = new Date(customer.createdAt);
+
+                return (
+                    !Number.isNaN(created.getTime()) &&
+                    created.getMonth() === now.getMonth() &&
+                    created.getFullYear() === now.getFullYear()
+                );
+            }).length;
+
+            return {
+                total: p2Customers.length,
+                newThisMonth: newThisMonth
+            };
+        }
+    };
 
     // ================================================
     // RENDER CUSTOMER DIRECTORY
@@ -40499,8 +40828,7 @@ alert(
             }
 
 
-            storageKey =
-                `odropCustomers_${data.user.id}`;
+            storageKey = 'odropCustomers_local';
 
 
             const saved =
@@ -40934,44 +41262,68 @@ alert(
 
         }
 
+// =====================================
+// CUSTOMER PURCHASE HISTORY
+// =====================================
 
-        // =====================================
-        // PURCHASE HISTORY PLACEHOLDER
-        // =====================================
+const purchaseHistory = document.getElementById(
+    'p2CustomerPurchaseHistory'
+);
 
-        const purchaseHistory =
-            document.getElementById(
-                'p2CustomerPurchaseHistory'
+let customerSales = [];
+
+try {
+    const savedSales = JSON.parse(
+        localStorage.getItem('odropCustomerSales_local') || '[]'
+    );
+
+    customerSales = Array.isArray(savedSales) ? savedSales : [];
+} catch (historyError) {
+    console.error('Could not load customer purchase history:', historyError);
+}
+
+const linkedSales = customerSales
+    .filter(sale =>
+        String(sale.customerId) === String(customer.id)
+    )
+    .sort((a, b) =>
+        new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    );
+
+if (purchaseHistory) {
+    if (linkedSales.length === 0) {
+        purchaseHistory.innerHTML = `
+            <tr>
+                <td colspan="4" class="p2-customer-empty">
+                    No purchases recorded for this customer yet.
+                </td>
+            </tr>
+        `;
+    } else {
+        purchaseHistory.innerHTML = linkedSales.map(sale => {
+            const saleDate = sale.createdAt
+                ? new Date(sale.createdAt).toLocaleDateString()
+                : 'Unknown';
+
+            const reference = escapeHTML(
+                String(sale.saleId || 'Sale')
             );
 
+            const status = sale.syncStatus === 'pending'
+                ? 'Pending sync'
+                : 'Completed';
 
-        if (purchaseHistory) {
-
-            purchaseHistory.innerHTML = `
-
+            return `
                 <tr>
-
-                    <td colspan="4"
-                        class="p2-customer-empty">
-
-                        <i class="fa-solid fa-receipt"></i>
-
-                        <strong>
-                            Purchase history integration pending
-                        </strong>
-
-                        <span>
-                            Customer-linked sales will appear here
-                            after POS integration in P2-05.
-                        </span>
-
-                    </td>
-
+                    <td>${escapeHTML(saleDate)}</td>
+                    <td>${reference}</td>
+                    <td>${formatCurrency(sale.total || 0)}</td>
+                    <td>${status}</td>
                 </tr>
-
             `;
-
-        }
+        }).join('');
+    }
+}
 
 
         // =====================================
@@ -40994,18 +41346,28 @@ alert(
             );
 
 
-        // Do not invent sales or credit figures.
-        if (purchaseCount) {
-            purchaseCount.textContent = '—';
-        }
+        // =====================================
+// CUSTOMER PURCHASE STATISTICS
+// =====================================
 
-        if (totalSpent) {
-            totalSpent.textContent = 'Not linked';
-        }
+if (purchaseCount) {
+    purchaseCount.textContent = String(linkedSales.length);
+}
 
-        if (outstanding) {
-            outstanding.textContent = 'Not linked';
-        }
+if (totalSpent) {
+    const customerTotalSpent = linkedSales.reduce(
+        (sum, sale) => sum + (Number(sale.total) || 0),
+        0
+    );
+
+    totalSpent.textContent = formatCurrency(customerTotalSpent);
+}
+
+// Outstanding balance remains unlinked until
+// a proper customer credit ledger is implemented.
+if (outstanding) {
+    outstanding.textContent = 'Not linked';
+}
 
 
         // =====================================
@@ -50581,8 +50943,10 @@ if (document.readyState === "loading") {
     if (chartTotal) chartTotal.textContent = money(values.sales);
     const channelTotal = root.querySelector(".nx-donut-center strong");
     if (channelTotal) channelTotal.textContent = number(values.orders);
-    const orderTotal = root.querySelector(".nx-order-total strong");
-    if (orderTotal) orderTotal.textContent = number(values.orders);
+    const orderTotal = $("#nx-order-total");
+    if (orderTotal) {
+    orderTotal.textContent = number(DATA.kpis.orders || 0);
+    }
   }
 
   /* ---------------------------------------------------------
@@ -50787,6 +51151,27 @@ if (document.readyState === "loading") {
         <div class="nx-activity-copy"><p>${item.text}</p><span>${item.time}</span></div>
       </div>
     `).join("");
+  }
+
+
+  function renderConversionFunnel() {
+    const funnel = $("#nx-funnel");
+    if (!funnel) return;
+
+    const recordedSales = Number(DATA.kpis.orders || 0);
+
+    funnel.innerHTML = `
+      <div class="nx-funnel-row">
+        <span>Recorded POS sales</span>
+        <strong>${number(recordedSales)}</strong>
+        <div><i style="width:${recordedSales > 0 ? 100 : 0}%"></i></div>
+      </div>
+
+      <p class="nx-funnel-empty">
+        Website visits, product views, cart additions
+        and checkout starts are not tracked yet.
+      </p>
+    `;
   }
 
   
@@ -51071,9 +51456,29 @@ if (document.readyState === "loading") {
     renderProducts();
     renderRecentOrders();
     renderActivities();
+    renderConversionFunnel();
+    renderCustomerInsights();
   }
 
-  /* ---------------------------------------------------------
+function renderCustomerInsights() {
+    const summary = window.NexodraCustomerSummary?.get();
+
+    const totalElement = $("#nx-total-customers");
+    const newElement = $("#nx-new-customers");
+
+    if (!totalElement || !newElement) return;
+
+    if (!summary) {
+        totalElement.textContent = "—";
+        newElement.textContent = "—";
+        return;
+    }
+
+    totalElement.textContent = number(summary.total);
+    newElement.textContent = number(summary.newThisMonth);
+}
+
+    /* ---------------------------------------------------------
      INITIALIZE
      --------------------------------------------------------- */
   function initialize() {
@@ -51082,7 +51487,7 @@ if (document.readyState === "loading") {
     $("#nx-refresh")?.addEventListener("click", refreshDashboard);
     $("#nx-export")?.addEventListener("click", exportCsv);
 
-    renderAll();
+    loadSalesOverview();
   }
 
   initialize();

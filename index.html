@@ -5650,9 +5650,27 @@
                     </p>
 
                     <p>
-                        <strong>Phone:</strong>
-                        <span id="orderDetailCustomerPhone">—</span>
-                    </p>
+    <strong>Phone:</strong>
+    <span id="orderDetailCustomerPhone">—</span>
+    <button
+        type="button"
+        id="copyOrderCustomerPhone"
+        class="order-contact-action"
+    >
+        Copy number
+    </button>
+     <button
+    type="button"
+    id="openOrderContact"
+    class="order-contact-action"
+>
+    Open contact
+</button>                 
+</p>
+                  <p>
+    <strong>Preferred contact method:</strong>
+    <span id="orderDetailContactPlatform">—</span>
+</p>
                 </div>
             </div>
 
@@ -8793,102 +8811,77 @@
                     </div>
 
                     <div class="nx-order-total">
-                        <strong>1,284</strong>
-                        <span>orders received</span>
-                    </div>
+    <strong id="nx-order-total">—</strong>
+    <span>recorded POS sales</span>
+</div>
 
                     <div class="nx-stacked-bar" id="nx-order-bar"></div>
                     <div class="nx-status-list" id="nx-order-status"></div>
                 </article>
 
-                <article class="nx-panel">
-                    <div class="nx-panel-head">
-                        <div>
-                            <h2>Customer insights</h2>
-                            <p>Understand your customer base</p>
-                        </div>
-                    </div>
+                
+<article class="nx-panel">
+    <div class="nx-panel-head">
+        <div>
+            <h2>Customer insights</h2>
+            <p>Overview of your recorded customers</p>
+        </div>
+    </div>
 
-                    <div class="nx-customer-metrics">
-                        <div>
-                            <span class="nx-metric-label">Total customers</span>
-                            <strong>2,846</strong>
-                            <small class="nx-change positive">↑ 9.6%</small>
-                        </div>
+    <div class="nx-customer-metrics">
+        <div>
+            <span class="nx-metric-label">Total customers</span>
+            <strong id="nx-total-customers">—</strong>
+            <small>Customer directory</small>
+        </div>
 
-                        <div>
-                            <span class="nx-metric-label">Returning customers</span>
-                            <strong>38.4%</strong>
-                            <small class="nx-change positive">↑ 4.2%</small>
-                        </div>
-                    </div>
+        <div>
+            <span class="nx-metric-label">New customers</span>
+            <strong id="nx-new-customers">—</strong>
+            <small>This month</small>
+        </div>
+    </div>
 
-                    <div class="nx-customer-chart">
-                        <div class="nx-chart-label-row">
-                            <span>New customers</span>
-                            <strong>684</strong>
-                        </div>
-                        <div class="nx-progress"><i style="width:68%"></i></div>
+    <div class="nx-customer-chart">
+        <div class="nx-chart-label-row">
+            <span>Customers with recorded purchases</span>
+            <strong id="nx-buying-customers">—</strong>
+        </div>
+        <div class="nx-progress">
+            <i id="nx-buying-customers-bar" style="width:0%"></i>
+        </div>
 
-                        <div class="nx-chart-label-row">
-                            <span>Returning customers</span>
-                            <strong>438</strong>
-                        </div>
-                        <div class="nx-progress nx-progress-green"><i style="width:43%"></i></div>
+        <p id="nx-customer-insights-note">
+            Customer statistics will appear when customer records
+            are connected to Sales Overview.
+        </p>
+    </div>
+</article>
 
-                        <div class="nx-chart-label-row">
-                            <span>Guest checkouts</span>
-                            <strong>162</strong>
-                        </div>
-                        <div class="nx-progress nx-progress-orange"><i style="width:16%"></i></div>
-                    </div>
-                </article>
 
-                <article class="nx-panel">
-                    <div class="nx-panel-head">
-                        <div>
-                            <h2>Conversion funnel</h2>
-                            <p>From store visits to completed orders</p>
-                        </div>
-                    </div>
+                
+<article class="nx-panel">
+    <div class="nx-panel-head">
+        <div>
+            <h2>Conversion funnel</h2>
+            <p>Customer journey tracking</p>
+        </div>
+    </div>
 
-                    <div class="nx-funnel" id="nx-funnel">
-                        <div class="nx-funnel-row">
-                            <span>Store visits</span>
-                            <strong>12,840</strong>
-                            <div><i style="width:100%"></i></div>
-                        </div>
+    <div class="nx-funnel" id="nx-funnel">
+        <p class="nx-funnel-empty">
+            Store visit and checkout tracking
+            will appear when customer journey
+            events are connected.
+        </p>
+    </div>
 
-                        <div class="nx-funnel-row">
-                            <span>Product views</span>
-                            <strong>8,210</strong>
-                            <div><i style="width:64%"></i></div>
-                        </div>
+    <div class="nx-conversion-foot">
+        <span>Store conversion rate</span>
+        <strong>Not available</strong>
+    </div>
+</article>
 
-                        <div class="nx-funnel-row">
-                            <span>Add to cart</span>
-                            <strong>3,420</strong>
-                            <div><i style="width:27%"></i></div>
-                        </div>
-
-                        <div class="nx-funnel-row">
-                            <span>Checkout</span>
-                            <strong>1,860</strong>
-                            <div><i style="width:14.5%"></i></div>
-                        </div>
-
-                        <div class="nx-funnel-row">
-                            <span>Completed orders</span>
-                            <strong>1,284</strong>
-                            <div><i style="width:10%"></i></div>
-                        </div>
-                    </div>
-
-                    <div class="nx-conversion-foot">
-                        <span>Store conversion rate</span>
-                        <strong>10.0%</strong>
-                    </div>
-                </article>
 
             </div>
 
@@ -8958,10 +8951,25 @@
                     <div class="nx-activity-list" id="nx-activity-list"></div>
                 </article>
 
-            </div>
+                        </div>
+
+            <!-- NEXODRA — REAL SALES HISTORY -->
+            <article class="nx-panel" style="margin-top:20px;">
+                <div class="nx-panel-head">
+                    <div>
+                        <h2>Sales History</h2>
+                        <p>All completed POS sales, newest first.</p>
+                    </div>
+                </div>
+
+                <div id="salesHistoryList">
+                    <p>Loading sales history...</p>
+                </div>
+            </article>
 
             <footer class="nx-footer">
-                <span>© Nexodra Analytics</span>
+              
+              <span>© Nexodra Analytics</span>
                 <span>One workspace to manage your business.</span>
             </footer>
 
@@ -8969,49 +8977,7 @@
 
         </div>
 
-        <!-- =========================================
-             EXISTING SALES HISTORY PANEL
-             KEEP THIS EXACTLY AS IT IS.
-        ========================================= -->
-
-        <article class="panel sales-history-panel">
-
-            <div class="panel-header">
-
-                <div>
-                    <h2>Sales History</h2>
-
-                    <p class="panel-description">
-                        Your completed sales and transactions.
-                    </p>
-                </div>
-
-                <span class="sales-history-header-icon">
-                    <i class="fa-solid fa-receipt"></i>
-                </span>
-
-            </div>
-
-            <div
-                class="sales-history-list"
-                id="salesHistoryList"
-            >
-
-                <div class="sales-history-empty">
-                    <i class="fa-solid fa-receipt"></i>
-
-                    <strong>No sales yet</strong>
-
-                    <span>
-                        Completed sales will appear here.
-                    </span>
-                </div>
-
-            </div>
-
-        </article>
-
-        <!-- END SALES HISTORY PANEL -->
+        
 
     </div>
 

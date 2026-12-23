@@ -1964,167 +1964,142 @@
      BRICK STORE QR 1
 ========================================= -->
 
-<section
-    id="storeQrScreen"
-    class="screen"
->
+<section id="storeQrScreen" class="screen">
 
     <div class="store-qr-screen">
 
-        <!-- QR HEADER -->
-
         <div class="store-qr-header">
 
-            <button
-                type="button"
-                class="store-qr-back-btn"
-                id="storeQrBackBtn"
-                aria-label="Back to Profile"
-            >
+            <button type="button"
+                    class="store-qr-back-btn"
+                    id="storeQrBackBtn"
+                    aria-label="Back to Profile">
                 <i class="fa-solid fa-arrow-left"></i>
             </button>
 
             <div class="store-qr-title">
-
                 <span>STORE TOOLS</span>
-
                 <h2>Store QR</h2>
-
             </div>
 
         </div>
 
+        <!-- COMPLETE LANDSCAPE BUSINESS CARD -->
 
-        <!-- QR CARD -->
+        <div class="store-qr-card" id="storeQrFullCard">
 
-        <div class="store-qr-card">
+            <div class="store-qr-decoration"></div>
 
-            <!-- LEFT: QR AREA -->
+            <!-- LEFT: BRAND AND BUSINESS DETAILS -->
 
-            <div class="store-qr-card-left">
+            <div class="store-qr-card-info">
+
+                <div class="store-qr-brand">
+
+                    <span class="store-qr-brand-mark">◈</span>
+
+                    <div>
+                        <strong>Nexodra</strong>
+                        <small>INNOVATE <b>•</b> CONNECT <b>•</b> GROW</small>
+                    </div>
+
+                </div>
+
+                <div class="store-qr-brand-divider"></div>
+
+                <div class="store-qr-business">
+
+                    <h3 id="storeQrBusinessName">Your Store</h3>
+
+                    <span>Online Store</span>
+
+                </div>
+
+                <div class="store-qr-contact-list">
+
+                    <div class="store-qr-contact-item">
+                        <i class="fa-solid fa-phone"></i>
+                        <span id="storeQrPhone">—</span>
+                    </div>
+
+                    <div class="store-qr-contact-item">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span id="storeQrLocation">—</span>
+                    </div>
+
+                    <div class="store-qr-contact-item">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>www.nexodra.com</span>
+                    </div>
+
+                    <div class="store-qr-contact-item">
+                        <i class="fa-solid fa-envelope"></i>
+                        <span id="storeQrEmail">—</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT: QR CODE -->
+
+            <div class="store-qr-card-qr">
 
                 <div class="store-qr-scan-label">
+                    <i class="fa-solid fa-qrcode"></i>
                     SCAN ME
                 </div>
 
                 <div class="store-qr-code-box">
 
-                    <div
-                        id="storeQrCode"
-                        class="store-qr-code"
-                    >
+                    <div id="storeQrCode" class="store-qr-code">
                         <i class="fa-solid fa-qrcode"></i>
                     </div>
 
                 </div>
 
-            </div>
-
-
-            <!-- RIGHT: BUSINESS INFORMATION -->
-
-            <div class="store-qr-card-right">
-
-                <!-- NEXODRA BRAND -->
-
-                <div class="store-qr-brand">
-
-                    <strong>Nexodra</strong>
-
-                    <span class="store-qr-brand-mark">
-                        ◈
-                    </span>
-
+                <div class="store-qr-connect">
+                    <span></span>
+                    LET'S STAY CONNECTED
+                    <span></span>
                 </div>
 
-
-                <!-- STORE NAME -->
-
-                <div class="store-qr-business">
-
-                    <h3 id="storeQrBusinessName">
-                        Your Store
-                    </h3>
-
-                    <span>
-                        online store
-                    </span>
-
-                </div>
-
-
-                <!-- STORE INFORMATION -->
-
-                <div class="store-qr-contact-list">
-
-                    <div class="store-qr-contact-item">
-
-                        <i class="fa-solid fa-phone"></i>
-
-                        <span id="storeQrPhone">
-                            —
-                        </span>
-
-                    </div>
-
-
-                    <div class="store-qr-contact-item">
-
-                        <i class="fa-solid fa-location-dot"></i>
-
-                        <span id="storeQrLocation">
-                            —
-                        </span>
-
-                    </div>
-
-
-                    <div class="store-qr-contact-item">
-
-                        <i class="fa-solid fa-globe"></i>
-
-                        <span>
-                            www.nexodra.com
-                        </span>
-
-                    </div>
-
-
-                    <div class="store-qr-contact-item">
-
-                        <i class="fa-solid fa-envelope"></i>
-
-                        <span id="storeQrEmail">
-                            —
-                        </span>
-
-                    </div>
-
+                <div class="store-qr-handshake">
+                    <i class="fa-solid fa-handshake"></i>
                 </div>
 
             </div>
 
         </div>
 
-
-        <!-- ACTIONS -->
+        <!-- DOWNLOAD AND SHARE OPTIONS -->
 
         <div class="store-qr-actions">
 
-            <button
-                type="button"
-                class="store-qr-action-btn"
-                id="downloadStoreQrBtn"
-            >
-                <i class="fa-solid fa-download"></i>
-                Download QR
+            <button type="button"
+                    class="store-qr-action-btn"
+                    id="downloadStoreQrBtn">
+                <i class="fa-solid fa-image"></i>
+                Download Card PNG
             </button>
 
-            <button
-                type="button"
-                class="store-qr-action-btn"
-                id="shareStoreQrBtn"
-            >
+            <button type="button"
+                    class="store-qr-action-btn"
+                    id="downloadStoreQrPdfBtn">
+                <i class="fa-solid fa-file-pdf"></i>
+                Download Card PDF
+            </button>
+
+            <button type="button"
+                    class="store-qr-action-btn"
+                    id="downloadStoreQrOnlyBtn">
+                <i class="fa-solid fa-qrcode"></i>
+                QR Only
+            </button>
+
+            <button type="button"
+                    class="store-qr-action-btn"
+                    id="shareStoreQrBtn">
                 <i class="fa-solid fa-share-nodes"></i>
                 Share Store
             </button>

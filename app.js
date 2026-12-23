@@ -14597,431 +14597,671 @@ async function generateStoreQrCode() {
 }
 
 
-// =========================================
-// STORE QR DOWNLOAD
-// BRICK STORE QR 4
-// =========================================
 
-const downloadStoreQrBtn =
-    document.getElementById(
-        'downloadStoreQrBtn'
-    );
+// =====================================================
+// NEXODRA STORE QR — COMPLETE LANDSCAPE CARD EXPORT
+// BRICK STORE QR 4 — PNG / PDF / QR / SHARE
+// =====================================================
 
+(() => {
 
-if (downloadStoreQrBtn) {
+    const card = document.getElementById('storeQrFullCard');
 
-    downloadStoreQrBtn.addEventListener(
-        'click',
-        async () => {
+    const qrContainer = document.getElementById('storeQrCode');
 
-            const qrContainer =
-                document.getElementById(
-                    'storeQrCode'
-                );
+    const downloadCardBtn =
+        document.getElementById('downloadStoreQrBtn');
 
+    const downloadPdfBtn =
+        document.getElementById('downloadStoreQrPdfBtn');
 
-            if (!qrContainer) {
+    const downloadQrBtn =
+        document.getElementById('downloadStoreQrOnlyBtn');
 
-                console.error(
-                    'BRICK STORE QR 4 — QR container not found.'
-                );
-
-                return;
-
-            }
+    const shareCardBtn =
+        document.getElementById('shareStoreQrBtn');
 
 
-            /*
-             * QRCode.js may create either
-             * a canvas or an image.
-             */
+    // ================================================
+    // LOAD EXPORT LIBRARIES WHEN REQUIRED
+    // ================================================
 
-            const qrCanvas =
-                qrContainer.querySelector(
-                    'canvas'
-                );
+    function loadExternalLibrary(src, globalName) {
 
-            const qrImage =
-                qrContainer.querySelector(
-                    'img'
-                );
+        if (window[globalName]) {
+            return Promise.resolve();
+        }
 
+        return new Promise((resolve, reject) => {
 
-            let downloadUrl = '';
+            const existing = document.querySelector(
+                `script[data-nexodra-export="${globalName}"]`
+            );
 
+            if (existing) {
 
-            // =====================================
-            // CANVAS QR
-            // =====================================
+                existing.addEventListener('load', resolve, {
+                    once: true
+                });
 
-            if (qrCanvas) {
-
-                const exportCanvas =
-                    document.createElement(
-                        'canvas'
-                    );
-
-                const padding = 24;
-
-                exportCanvas.width =
-                    qrCanvas.width +
-                    padding * 2;
-
-                exportCanvas.height =
-                    qrCanvas.height +
-                    padding * 2;
-
-
-                const context =
-                    exportCanvas.getContext(
-                        '2d'
-                    );
-
-
-                context.fillStyle =
-                    '#ffffff';
-
-                context.fillRect(
-                    0,
-                    0,
-                    exportCanvas.width,
-                    exportCanvas.height
-                );
-
-
-                context.drawImage(
-                    qrCanvas,
-                    padding,
-                    padding
-                );
-
-
-                downloadUrl =
-                    exportCanvas.toDataURL(
-                        'image/png'
-                    );
-
-            }
-
-
-            // =====================================
-            // IMAGE QR
-            // =====================================
-
-            else if (qrImage) {
-
-                const exportCanvas =
-                    document.createElement(
-                        'canvas'
-                    );
-
-                const padding = 24;
-
-                exportCanvas.width =
-                    qrImage.naturalWidth +
-                    padding * 2;
-
-                exportCanvas.height =
-                    qrImage.naturalHeight +
-                    padding * 2;
-
-
-                const context =
-                    exportCanvas.getContext(
-                        '2d'
-                    );
-
-
-                context.fillStyle =
-                    '#ffffff';
-
-                context.fillRect(
-                    0,
-                    0,
-                    exportCanvas.width,
-                    exportCanvas.height
-                );
-
-
-                context.drawImage(
-                    qrImage,
-                    padding,
-                    padding
-                );
-
-
-                downloadUrl =
-                    exportCanvas.toDataURL(
-                        'image/png'
-                    );
-
-            }
-
-
-            if (!downloadUrl) {
-
-                console.error(
-                    'BRICK STORE QR 4 — No generated QR found.'
-                );
-
-                alert(
-                    'Please wait for the QR code to finish generating.'
-                );
+                existing.addEventListener('error', reject, {
+                    once: true
+                });
 
                 return;
-
             }
 
+            const script = document.createElement('script');
 
-            // =====================================
-            // FILE NAME
-            // =====================================
+            script.src = src;
+            script.async = true;
 
-            const storeName =
-                (
-                    document.getElementById(
-                        'storeQrBusinessName'
-                    )?.textContent ||
-                    'Nexodra-Store'
-                )
-                .trim()
-                .replace(
-                    /[^a-z0-9]+/gi,
-                    '-'
-                )
-                .replace(
-                    /^-+|-+$/g,
-                    ''
+            script.dataset.nexodraExport = globalName;
+
+            script.onload = resolve;
+
+            script.onerror = () => {
+                reject(
+                    new Error(globalName + ' failed to load.')
                 );
+            };
 
-
-            const fileName =
-                `${storeName || 'Nexodra-Store'}-QR.png`;
-
-        // =====================================
-// NATIVE QR SHARE / SAVE
-// BRICK STORE QR 4 — FINAL EXPORT
-// =====================================
-
-if (!downloadUrl) {
-
-    alert(
-        'Please wait for the QR code to finish generating.'
-    );
-
-    return;
-
-}
-
-
-try {
-
-    // Convert the QR data URL into a Blob.
-    const response =
-        await fetch(downloadUrl);
-
-    const qrBlob =
-        await response.blob();
-
-
-    const qrFile =
-        new File(
-            [qrBlob],
-            fileName,
-            {
-                type: 'image/png'
-            }
-        );
-
-
-    // =====================================
-    // USE NATIVE SHARE WHEN AVAILABLE
-    // =====================================
-
-    if (
-        navigator.share &&
-        navigator.canShare &&
-        navigator.canShare({
-            files: [qrFile]
-        })
-    ) {
-
-        await navigator.share({
-
-            title: 'Nexodra Store QR',
-
-            text:
-                'Scan this QR code to visit my Nexodra store.',
-
-            files: [qrFile]
+            document.head.appendChild(script);
 
         });
-
-
-        console.log(
-            'BRICK STORE QR 4 — QR shared successfully:',
-            fileName
-        );
-
-        return;
 
     }
 
 
-    // =====================================
-    // FALLBACK — OPEN IMAGE IN SAME PAGE
-    // =====================================
+    // ================================================
+    // LOAD HTML2CANVAS
+    // ================================================
 
-    const qrImage =
-        document.createElement('img');
+    async function loadCardCaptureLibrary() {
 
-    qrImage.src =
-        downloadUrl;
+        await loadExternalLibrary(
+            'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+            'html2canvas'
+        );
 
-    qrImage.alt =
-        'Nexodra Store QR Code';
-
-    qrImage.style.maxWidth =
-        '100%';
-
-    qrImage.style.height =
-        'auto';
+    }
 
 
-    const qrPreview =
-        document.createElement('div');
+    // ================================================
+    // LOAD PDF LIBRARY
+    // ================================================
 
-    qrPreview.style.position =
-        'fixed';
+    async function loadPdfLibrary() {
 
-    qrPreview.style.inset =
-        '0';
+        await loadExternalLibrary(
+            'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+            'jspdf'
+        );
 
-    qrPreview.style.zIndex =
-        '99999';
-
-    qrPreview.style.background =
-        '#ffffff';
-
-    qrPreview.style.display =
-        'flex';
-
-    qrPreview.style.flexDirection =
-        'column';
-
-    qrPreview.style.alignItems =
-        'center';
-
-    qrPreview.style.justifyContent =
-        'center';
-
-    qrPreview.style.padding =
-        '24px';
-
-    qrPreview.style.boxSizing =
-        'border-box';
+    }
 
 
-    const title =
-        document.createElement('div');
+    // ================================================
+    // STORE FILE NAME
+    // ================================================
 
-    title.textContent =
-        'Your Store QR';
+    function getStoreCardFileName() {
 
-    title.style.fontSize =
-        '22px';
+        const name =
+            document.getElementById('storeQrBusinessName')
+                ?.textContent || 'Nexodra-Store';
 
-    title.style.fontWeight =
-        '700';
+        return name
+            .trim()
+            .replace(/[^a-z0-9]+/gi, '-')
+            .replace(/^-+|-+$/g, '') || 'Nexodra-Store';
 
-    title.style.marginBottom =
-        '24px';
-
-
-    const closeButton =
-        document.createElement('button');
-
-    closeButton.textContent =
-        'Close';
-
-    closeButton.style.marginTop =
-        '24px';
-
-    closeButton.style.padding =
-        '12px 24px';
-
-    closeButton.style.border =
-        'none';
-
-    closeButton.style.borderRadius =
-        '10px';
-
-    closeButton.style.background =
-        '#111214';
-
-    closeButton.style.color =
-        '#ffffff';
-
-    closeButton.style.fontSize =
-        '15px';
-
-    closeButton.style.fontWeight =
-        '600';
+    }
 
 
-    closeButton.addEventListener(
-        'click',
-        () => {
+    // ================================================
+    // WAIT FOR QR CODE
+    // ================================================
 
-            qrPreview.remove();
+    async function waitForQrCode() {
+
+        if (!qrContainer) {
+            throw new Error('QR container was not found.');
+        }
+
+        for (let attempt = 0; attempt < 40; attempt++) {
+
+            const qrCanvas =
+                qrContainer.querySelector('canvas');
+
+            const qrImage =
+                qrContainer.querySelector('img');
+
+            if (qrCanvas) {
+                return qrCanvas;
+            }
+
+            if (
+                qrImage &&
+                qrImage.complete &&
+                qrImage.naturalWidth > 0
+            ) {
+                return qrImage;
+            }
+
+            await new Promise(resolve =>
+                setTimeout(resolve, 150)
+            );
 
         }
-    );
+
+        throw new Error(
+            'QR code has not finished generating.'
+        );
+
+    }
 
 
-    qrPreview.appendChild(
-        title
-    );
+    // ================================================
+    // CONVERT CANVAS TO PNG BLOB
+    // ================================================
 
-    qrPreview.appendChild(
-        qrImage
-    );
+    function canvasToBlob(canvas) {
 
-    qrPreview.appendChild(
-        closeButton
-    );
+        return new Promise((resolve, reject) => {
+
+            canvas.toBlob(blob => {
+
+                if (!blob) {
+                    reject(
+                        new Error('Could not create PNG image.')
+                    );
+
+                    return;
+                }
+
+                resolve(blob);
+
+            }, 'image/png');
+
+        });
+
+    }
 
 
-    document.body.appendChild(
-        qrPreview
-    );
+    // ================================================
+    // DOWNLOAD FILE
+    // ================================================
+
+    function downloadBlob(blob, fileName) {
+
+        const objectUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+
+        link.href = objectUrl;
+        link.download = fileName;
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(objectUrl);
+        }, 2000);
+
+    }
+
+
+    // ================================================
+    // CAPTURE COMPLETE BUSINESS CARD
+    // ================================================
+
+    async function captureStoreCard() {
+
+        if (!card) {
+            throw new Error(
+                'Complete Store QR card was not found.'
+            );
+        }
+
+        await waitForQrCode();
+
+        await loadCardCaptureLibrary();
+
+        // Wait for browser layout and fonts.
+
+        if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+        }
+
+        await new Promise(resolve =>
+            requestAnimationFrame(() =>
+                requestAnimationFrame(resolve)
+            )
+        );
+
+        const rect = card.getBoundingClientRect();
+
+        if (!rect.width || !rect.height) {
+            throw new Error(
+                'Store card is not visible. Open the Store QR page first.'
+            );
+        }
+
+        const canvas = await window.html2canvas(
+            card,
+            {
+                scale: 3,
+
+                backgroundColor: null,
+
+                useCORS: true,
+
+                allowTaint: false,
+
+                logging: false,
+
+                width: Math.round(rect.width),
+
+                height: Math.round(rect.height),
+
+                windowWidth: Math.max(
+                    document.documentElement.clientWidth,
+                    Math.round(rect.right)
+                ),
+
+                windowHeight: Math.max(
+                    document.documentElement.clientHeight,
+                    Math.round(rect.bottom)
+                )
+            }
+        );
+
+        return canvas;
+
+    }
+
+
+    // ================================================
+    // DOWNLOAD COMPLETE CARD AS PNG
+    // ================================================
+
+    if (downloadCardBtn) {
+
+        downloadCardBtn.addEventListener(
+            'click',
+            async () => {
+
+                const originalText = downloadCardBtn.innerHTML;
+
+                try {
+
+                    downloadCardBtn.disabled = true;
+
+                    downloadCardBtn.innerHTML =
+                        'Preparing Card...';
+
+                    const canvas =
+                        await captureStoreCard();
+
+                    const blob =
+                        await canvasToBlob(canvas);
+
+                    downloadBlob(
+                        blob,
+                        getStoreCardFileName() + '-Business-Card.png'
+                    );
+
+                    console.log(
+                        'NEXODRA STORE QR — Full PNG card exported.'
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        'NEXODRA STORE QR — PNG export failed:',
+                        error
+                    );
+
+                    alert(
+                        'Unable to download the business card. Please try again.'
+                    );
+
+                } finally {
+
+                    downloadCardBtn.disabled = false;
+
+                    downloadCardBtn.innerHTML = originalText;
+
+                }
+
+            }
+        );
+
+    }
+
+
+    // ================================================
+    // DOWNLOAD COMPLETE CARD AS PDF
+    // ================================================
+
+    if (downloadPdfBtn) {
+
+        downloadPdfBtn.addEventListener(
+            'click',
+            async () => {
+
+                const originalText = downloadPdfBtn.innerHTML;
+
+                try {
+
+                    downloadPdfBtn.disabled = true;
+
+                    downloadPdfBtn.innerHTML =
+                        'Preparing PDF...';
+
+                    const canvas =
+                        await captureStoreCard();
+
+                    await loadPdfLibrary();
+
+                    const jsPDF =
+                        window.jspdf?.jsPDF;
+
+                    if (!jsPDF) {
+                        throw new Error(
+                            'PDF generator is unavailable.'
+                        );
+                    }
+
+                    const imageData =
+                        canvas.toDataURL('image/png');
+
+                    // Keep the PDF in the exact card proportions.
+
+                    const pdfWidth = 297;
+
+                    const pdfHeight =
+                        pdfWidth *
+                        canvas.height /
+                        canvas.width;
+
+                    const pdf = new jsPDF({
+
+                        orientation: 'landscape',
+
+                        unit: 'mm',
+
+                        format: [
+                            pdfWidth,
+                            pdfHeight
+                        ],
+
+                        compress: true
+
+                    });
+
+                    pdf.addImage(
+                        imageData,
+                        'PNG',
+                        0,
+                        0,
+                        pdfWidth,
+                        pdfHeight
+                    );
+
+                    pdf.save(
+                        getStoreCardFileName() +
+                        '-Business-Card.pdf'
+                    );
+
+                    console.log(
+                        'NEXODRA STORE QR — Full PDF card exported.'
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        'NEXODRA STORE QR — PDF export failed:',
+                        error
+                    );
+
+                    alert(
+                        'Unable to create the PDF. Please try again.'
+                    );
+
+                } finally {
+
+                    downloadPdfBtn.disabled = false;
+
+                    downloadPdfBtn.innerHTML = originalText;
+
+                }
+
+            }
+        );
+
+    }
+
+
+    // ================================================
+    // DOWNLOAD QR CODE ONLY
+    // ================================================
+
+    if (downloadQrBtn) {
+
+        downloadQrBtn.addEventListener(
+            'click',
+            async () => {
+
+                const originalText = downloadQrBtn.innerHTML;
+
+                try {
+
+                    downloadQrBtn.disabled = true;
+
+                    downloadQrBtn.innerHTML =
+                        'Preparing QR...';
+
+                    const qrElement =
+                        await waitForQrCode();
+
+                    const qrSize = 1000;
+
+                    const canvas =
+                        document.createElement('canvas');
+
+                    canvas.width = qrSize;
+                    canvas.height = qrSize;
+
+                    const context =
+                        canvas.getContext('2d');
+
+                    context.fillStyle = '#ffffff';
+
+                    context.fillRect(
+                        0,
+                        0,
+                        qrSize,
+                        qrSize
+                    );
+
+                    context.drawImage(
+                        qrElement,
+                        30,
+                        30,
+                        qrSize - 60,
+                        qrSize - 60
+                    );
+
+                    const blob =
+                        await canvasToBlob(canvas);
+
+                    downloadBlob(
+                        blob,
+                        getStoreCardFileName() + '-QR.png'
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        'NEXODRA STORE QR — QR download failed:',
+                        error
+                    );
+
+                    alert(
+                        'Unable to download the QR code. Please try again.'
+                    );
+
+                } finally {
+
+                    downloadQrBtn.disabled = false;
+
+                    downloadQrBtn.innerHTML = originalText;
+
+                }
+
+            }
+        );
+
+    }
+
+
+    // ================================================
+    // SHARE COMPLETE BUSINESS CARD
+    // ================================================
+
+    if (shareCardBtn) {
+
+        shareCardBtn.addEventListener(
+            'click',
+            async () => {
+
+                const originalText = shareCardBtn.innerHTML;
+
+                try {
+
+                    shareCardBtn.disabled = true;
+
+                    shareCardBtn.innerHTML =
+                        'Preparing Share...';
+
+                    const canvas =
+                        await captureStoreCard();
+
+                    const blob =
+                        await canvasToBlob(canvas);
+
+                    const file = new File(
+                        [blob],
+
+                        getStoreCardFileName() +
+                        '-Business-Card.png',
+
+                        {
+                            type: 'image/png'
+                        }
+                    );
+
+                    const storeLink =
+                        getGeneratedStoreLink();
+
+                    const shareData = {
+
+                        title: 'Visit my Nexodra Store',
+
+                        text:
+                            'Discover my store on Nexodra: ' +
+                            storeLink,
+
+                        url: storeLink,
+
+                        files: [file]
+
+                    };
+
+                    // Share image and store link where supported.
+
+                    if (
+                        navigator.share &&
+                        navigator.canShare &&
+                        navigator.canShare({
+                            files: [file]
+                        })
+                    ) {
+
+                        await navigator.share(shareData);
+
+                    } else if (navigator.share) {
+
+                        await navigator.share({
+
+                            title: shareData.title,
+
+                            text: shareData.text,
+
+                            url: storeLink
+
+                        });
+
+                    } else {
+
+                        downloadBlob(
+                            blob,
+                            getStoreCardFileName() +
+                            '-Business-Card.png'
+                        );
+
+                        alert(
+                            'Your card has been downloaded. You can now share it with customers.'
+                        );
+
+                    }
+
+                    console.log(
+                        'NEXODRA STORE QR — Share action completed.'
+                    );
+
+                } catch (error) {
+
+                    if (error.name !== 'AbortError') {
+
+                        console.error(
+                            'NEXODRA STORE QR — Share failed:',
+                            error
+                        );
+
+                        alert(
+                            'Unable to share the card. Please try downloading it instead.'
+                        );
+
+                    }
+
+                } finally {
+
+                    shareCardBtn.disabled = false;
+
+                    shareCardBtn.innerHTML = originalText;
+
+                }
+
+            }
+        );
+
+    }
 
 
     console.log(
-        'BRICK STORE QR 4 — QR preview opened:',
-        fileName
+        'NEXODRA STORE QR — Landscape card export functions ready.'
     );
 
-
-} catch (error) {
-
-    console.error(
-        'BRICK STORE QR 4 — Export failed:',
-        error
-    );
+})();
 
 
-    alert(
-        'Unable to share the QR code on this device.'
-    );
 
-}
-
-          
-        }
-    );
-
-}
 
 if (shareStoreBtn) {
 
@@ -37644,17 +37884,21 @@ function closeManager() {
     }
 
     
-    // P1-10 FIX — Place Purchases inside the main
-    // seller screen container with the other screens.
-    const mainScreenContainer = document.querySelector('.app-body');
+    // Place Purchases immediately after Inventory.
+const inventoryScreen = document.getElementById(
+    'inventoryManagementScreen'
+);
 
-    if (mainScreenContainer && screen.parentElement !== mainScreenContainer) {
-        mainScreenContainer.appendChild(screen);
+if (
+    inventoryScreen &&
+    inventoryScreen.nextElementSibling !== screen
+) {
+    inventoryScreen.insertAdjacentElement('afterend', screen);
 
-        console.log(
-            'P1-10 FIX — Purchase screen attached to main app body.'
-        );
-    }
+    console.log(
+        'P1-10 FIX — Purchases positioned after Inventory.'
+    );
+}
 
 
     const $ = id => document.getElementById(id);
@@ -38118,7 +38362,24 @@ stockReceived: false
         }
 
         const userId = api.getUserId();
-        if (!userId) return alert('Please sign in again before receiving stock.');
+
+if (!userId) {
+    return alert('Please sign in again before receiving stock.');
+}
+
+// Use the existing shared inventory foundation.
+const inventory = window.ODROP_INVENTORY_LOCAL;
+
+if (
+    !inventory ||
+    typeof inventory.getMovements !== 'function' ||
+    typeof inventory.saveMovement !== 'function'
+) {
+    return alert(
+        'Inventory activity storage is unavailable. No stock was changed.'
+    );
+}
+
 
         const list = productList();
         const updates = [];
@@ -38142,9 +38403,10 @@ stockReceived: false
                 existingUpdate.newStock += quantity;
             } else {
                 updates.push({
-                    product,
-                    newStock: Number(product.stock || 0) + quantity
-                });
+    product,
+    oldStock: Number(product.stock || 0),
+    newStock: Number(product.stock || 0) + quantity
+});
             }
         
         }
@@ -38198,13 +38460,102 @@ stockReceived: false
             saveProductCache();
 
             api.updateRecord('purchases', record.id, {
-                status: 'received',
-                stockReceived: true,
-                receivedAt: new Date().toISOString()
-            });
+    status: 'received',
+    stockReceived: true,
+    receivedAt: new Date().toISOString()
+});
 
-            refresh();
-            alert('Stock received and existing inventory updated.');
+// Record incoming stock against this purchase.
+const movements = inventory.getMovements();
+
+updates.forEach(update => {
+
+    const reference =
+        `purchase:${record.id}:${update.product.id}`;
+
+    const alreadyRecorded = movements.some(
+        movement => movement.reference === reference
+    );
+
+    if (alreadyRecorded) return;
+
+    try {
+
+        inventory.saveMovement({
+
+            productId: String(update.product.id),
+
+            productName:
+                update.product.name ||
+                update.product.title ||
+                'Unnamed product',
+
+            movementType: 'purchase',
+
+            direction: 'in',
+
+            quantity:
+                update.newStock - update.oldStock,
+
+            previousStock: update.oldStock,
+
+            newStock: update.newStock,
+
+            reason: 'Purchase receiving',
+
+            reference,
+
+            notes:
+                `Supplier purchase: ${record.reference || record.id}`
+
+        });
+
+    } catch (movementError) {
+
+        console.error(
+            'Could not record purchase stock movement:',
+            movementError
+        );
+
+    }
+
+});
+
+updates.forEach(update => {
+    const reference =
+        `purchase:${record.id}:${update.product.id}`;
+
+    const alreadyRecorded = movements.some(
+        movement => movement.reference === reference
+    );
+
+    if (alreadyRecorded) return;
+
+    try {
+        inventory.saveMovement({
+            productId: String(update.product.id),
+            productName: productName(update.product),
+            movementType: 'purchase',
+            direction: 'in',
+            quantity: update.newStock - update.oldStock,
+            previousStock: update.oldStock,
+            newStock: update.newStock,
+            reason: 'Purchase receiving',
+            reference,
+            notes: `Supplier purchase: ${record.reference || record.id}`
+        });
+    } catch (movementError) {
+        console.error(
+            'Could not record purchase stock movement:',
+            movementError
+        );
+    }
+});
+
+refresh();
+           
+          
+          alert('Stock received and existing inventory updated.');
         } catch (error) {
             console.error('P1-10: Stock receiving failed:', error);
             alert('Stock receiving could not be completed. Please check your inventory before retrying.');
@@ -40770,6 +41121,15 @@ alert(
 
     }
 
+  // Customer activity filters
+statusFilter.innerHTML = `
+    <option value="">All customers</option>
+    <option value="purchases">With purchases</option>
+    <option value="debt">With outstanding debt</option>
+    <option value="without_purchases">Without purchases</option>
+    <option value="unclassified">Unclassified</option>
+`;
+
 
     // ================================================
     // CUSTOMER DATA
@@ -40871,11 +41231,81 @@ alert(
         }
 
     }
+// ================================================
+// CUSTOMER ACTIVITY AND DEBT STATUS
+// ================================================
 
+function getCustomerActivity(customer) {
+    let sales = [];
+    let debts = [];
+
+    try {
+        sales = JSON.parse(
+            localStorage.getItem('odropCustomerSales_local') || '[]'
+        );
+
+        if (!Array.isArray(sales)) sales = [];
+    } catch (error) {
+        sales = [];
+    }
+
+    try {
+        debts = JSON.parse(
+            localStorage.getItem('odropCustomerDebts_local') || '[]'
+        );
+
+        if (!Array.isArray(debts)) debts = [];
+    } catch (error) {
+        debts = [];
+    }
+
+    const purchases = sales.filter(sale =>
+        String(sale.customerId) === String(customer.id)
+    );
+
+    const outstanding = debts
+        .filter(debt =>
+            String(debt.customerId) === String(customer.id)
+        )
+        .reduce((sum, debt) => {
+            const balance = debt.outstandingBalance !== undefined
+                ? Number(debt.outstandingBalance)
+                : Number(debt.total || 0) - Number(debt.amountPaid || 0);
+
+            return sum + Math.max(0, balance || 0);
+        }, 0);
+
+    if (outstanding > 0.009) {
+        return {
+            type: 'debt',
+            label: 'Has debt',
+            balance: outstanding,
+            purchases: purchases.length
+        };
+    }
+
+    if (purchases.length > 0) {
+        return {
+            type: 'purchases',
+            label: 'With purchases',
+            balance: 0,
+            purchases: purchases.length
+        };
+    }
+
+    return {
+        type: 'unclassified',
+        label: 'Unclassified',
+        balance: 0,
+        purchases: 0
+    };
+}
 
     // ================================================
     // SEARCH, FILTER AND SORT
     // ================================================
+
+
 
     function getFilteredCustomers() {
 
@@ -40910,9 +41340,18 @@ alert(
                     searchableText.includes(search);
 
 
-                const matchesStatus =
-                    !status ||
-                    customer.status === status;
+                const activity = getCustomerActivity(customer);
+
+const matchesStatus =
+    !status ||
+    (status === 'purchases' &&
+        activity.type === 'purchases') ||
+    (status === 'debt' &&
+        activity.type === 'debt') ||
+    (status === 'unclassified' &&
+        activity.type === 'unclassified') ||
+    (status === 'without_purchases' &&
+        activity.purchases === 0);
 
 
                 return (
@@ -41024,9 +41463,17 @@ alert(
                     : 'Unknown';
 
 
-            return `
+            const activity = getCustomerActivity(customer);
 
-                <tr data-customer-id="${escapeHTML(customer.id)}">
+return `
+
+    <tr
+        data-customer-id="${escapeHTML(customer.id)}"
+        class="p2-customer-clickable-row"
+        tabindex="0"
+        role="button"
+        aria-label="Open ${escapeHTML(customer.name)} profile">
+
 
                     <td>
                         <strong>
@@ -41088,6 +41535,13 @@ alert(
                             <i class="fa-solid fa-trash"></i>
 
                         </button>
+
+                        <span
+    class="p2-customer-activity-marker ${activity.type}"
+    title="${activity.label}"
+    aria-label="${activity.label}">
+    ${activity.label}
+</span>
 
                     </td>
 
@@ -41378,16 +41832,42 @@ if (outstanding) {
             formPanel.hidden = true;
         }
 
-        profilePanel.hidden = false;
+       // Place the existing profile directly beneath its customer row.
+const selectedRow = tableBody.querySelector(
+    `tr[data-customer-id="${CSS.escape(String(customerId))}"]`
+);
 
-        profilePanel.scrollIntoView({
+if (!selectedRow) return;
 
-            behavior: 'smooth',
+// Remove any previously opened inline profile.
+const previousPanel = tableBody.querySelector(
+    '.p2-customer-inline-profile'
+);
 
-            block: 'start'
+if (previousPanel) {
+    previousPanel.remove();
+}
 
-        });
+// Create the expandable row.
+const profileRow = document.createElement('tr');
 
+profileRow.className = 'p2-customer-inline-profile';
+
+const profileCell = document.createElement('td');
+profileCell.colSpan = 6;
+
+profileRow.appendChild(profileCell);
+selectedRow.insertAdjacentElement('afterend', profileRow);
+
+// Move the existing profile into the expandable row.
+profileCell.appendChild(profilePanel);
+
+profilePanel.hidden = false;
+
+profileRow.scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest'
+}); 
 
         console.log(
             'P2-04: Customer profile opened.',
@@ -41411,9 +41891,19 @@ if (outstanding) {
                 );
 
 
-            if (!button) {
-                return;
-            }
+            // Clicking a row opens its customer profile.
+// Clicking an action button keeps its existing behaviour.
+if (!button) {
+    const row = event.target.closest(
+        'tr[data-customer-id]'
+    );
+
+    if (row) {
+        openCustomerProfile(row.dataset.customerId);
+    }
+
+    return;
+}
 
 
             const action =
@@ -43332,6 +43822,106 @@ currentSalePanel.addEventListener('click', event => {
         }
     }
 
+  function renderPurchases() {
+    const body = $('inventoryPurchasesTableBody');
+
+    if (!body) return;
+
+    const financial = window.NEXODRA_FINANCIAL;
+
+    if (!financial) {
+        body.innerHTML =
+            '<tr><td colspan="7">Purchase records are unavailable.</td></tr>';
+        return;
+    }
+
+    const search = (
+        $('inventoryPurchaseSearch')?.value || ''
+    ).trim().toLowerCase();
+
+    const status = $('inventoryPurchaseStatusFilter')?.value || '';
+
+    const purchases = financial.getCollection('purchases') || [];
+    const suppliers = financial.getCollection('suppliers') || [];
+
+    const getSupplier = id =>
+        suppliers.find(supplier =>
+            String(supplier.id) === String(id)
+        )?.name || 'Unknown supplier';
+
+    const records = purchases
+        .filter(record => {
+            const supplier = getSupplier(record.supplierId);
+
+            const searchable = [
+                supplier,
+                record.reference || ''
+            ].join(' ').toLowerCase();
+
+            return (
+                (!search || searchable.includes(search)) &&
+                (!status || record.status === status)
+            );
+        })
+        .sort((a, b) =>
+            String(b.date || '').localeCompare(String(a.date || ''))
+        );
+
+    if (!records.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="7">
+                    No purchase records found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = records.map(record => {
+        const received = record.status === 'received';
+
+        return `
+            <tr>
+                <td>
+                    ${escapeHTML(record.reference || record.id)}
+                </td>
+
+                <td>
+                    ${escapeHTML(getSupplier(record.supplierId))}
+                </td>
+
+                <td>
+                    ${escapeHTML(record.date || '—')}
+                </td>
+
+                <td>
+                    ${(record.items || []).reduce(
+                        (sum, item) => sum + Number(item.quantity || 0),
+                        0
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHTML(formatCurrency(Number(record.total) || 0))}
+                </td>
+
+                <td>
+                    <span class="inventory-purchase-status ${escapeHTML(record.status || 'pending')}">
+                        ${escapeHTML(record.status || 'pending')}
+                    </span>
+                </td>
+
+                <td>
+                    ${received ? 'Received' :
+                        record.status === 'cancelled' ? 'Cancelled' :
+                        'Awaiting receipt'}
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
     function renderDamageRecords() {
         const search = ($('inventoryDamageSearch')?.value || '')
             .trim().toLowerCase();
@@ -43440,12 +44030,64 @@ currentSalePanel.addEventListener('click', event => {
         }
     }
 
-    function renderAll() {
-        renderProducts();
-        renderDamageRecords();
-        renderActivity();
-        renderOverview();
+    let inventoryAuthWaitPending = false;
+
+function renderAll() {
+
+    const authGate = window.NEXODRA_AUTH_GATE;
+
+    // Wait until the authenticated seller is available.
+    if (!authGate?.isAuthenticated?.()) {
+
+        if (!authGate?.wait) {
+            console.warn(
+                'P2-09: Waiting for the authentication gate.'
+            );
+            return;
+        }
+
+        // Prevent multiple simultaneous authentication waits.
+        if (!inventoryAuthWaitPending) {
+
+            inventoryAuthWaitPending = true;
+
+            authGate.wait()
+                .then(user => {
+
+                    inventoryAuthWaitPending = false;
+
+                    if (!user?.id) {
+                        console.warn(
+                            'P2-09: No authenticated seller available.'
+                        );
+                        return;
+                    }
+
+                    renderAll();
+
+                })
+                .catch(error => {
+
+                    inventoryAuthWaitPending = false;
+
+                    console.error(
+                        'P2-09: Authentication wait failed:',
+                        error
+                    );
+
+                });
+        }
+
+        return;
     }
+
+    // Only render seller records after authentication.
+    renderProducts();
+    renderPurchases();
+    renderDamageRecords();
+    renderActivity();
+    renderOverview();
+}
 
     function adjustProduct(productId) {
         const product = getProductById(productId);
@@ -43604,15 +44246,19 @@ currentSalePanel.addEventListener('click', event => {
     });
 
     [
-        'inventoryProductSearch',
-        'inventoryCategoryFilter',
-        'inventoryStockFilter',
-        'inventoryDamageSearch',
-        'inventoryDamageReasonFilter',
-        'inventoryActivitySearch',
-        'inventoryActivityTypeFilter'
-    ].forEach(id => {
-        $(id)?.addEventListener('input', renderAll);
+    'inventoryProductSearch',
+    'inventoryCategoryFilter',
+    'inventoryStockFilter',
+    'inventoryPurchaseSearch',
+    'inventoryPurchaseStatusFilter',
+    'inventoryDamageSearch',
+    'inventoryDamageReasonFilter',
+    'inventoryActivitySearch',
+    'inventoryActivityTypeFilter'
+].forEach(id => {
+       
+      
+      $(id)?.addEventListener('input', renderAll);
         $(id)?.addEventListener('change', renderAll);
     });
 

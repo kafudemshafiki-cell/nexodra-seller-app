@@ -1994,81 +1994,107 @@
 
             <div class="store-qr-card-info">
 
-                <div class="store-qr-brand">
+    <!-- RETAILER BRAND -->
 
-                    <span class="store-qr-brand-mark">◈</span>
+    <div class="store-qr-business-brand">
 
-                    <div>
-                        <strong>Nexodra</strong>
-                        <small>INNOVATE <b>•</b> CONNECT <b>•</b> GROW</small>
-                    </div>
+        <div class="store-qr-retailer-logo"
+             id="storeQrBusinessLogo">
+            <i class="fa-solid fa-store"></i>
+        </div>
 
-                </div>
+        <div class="store-qr-business-identity">
 
-                <div class="store-qr-brand-divider"></div>
+            <span class="store-qr-business-label">
+                VISIT OUR STORE
+            </span>
 
-                <div class="store-qr-business">
+            <h2 id="storeQrBusinessName">
+                Your Business Name
+            </h2>
 
-                    <h3 id="storeQrBusinessName">Your Store</h3>
+            <span id="storeQrBusinessCategory">
+                Retail & Shopping
+            </span>
 
-                    <span>Online Store</span>
+        </div>
 
-                </div>
+    </div>
 
-                <div class="store-qr-contact-list">
+    <div class="store-qr-brand-divider"></div>
 
-                    <div class="store-qr-contact-item">
-                        <i class="fa-solid fa-phone"></i>
-                        <span id="storeQrPhone">—</span>
-                    </div>
+    <!-- BUSINESS CONTACT DETAILS -->
 
-                    <div class="store-qr-contact-item">
-                        <i class="fa-solid fa-location-dot"></i>
-                        <span id="storeQrLocation">—</span>
-                    </div>
+    <div class="store-qr-contact-list">
 
-                    <div class="store-qr-contact-item">
-                        <i class="fa-solid fa-globe"></i>
-                        <span>www.nexodra.com</span>
-                    </div>
+        <div class="store-qr-contact-item">
+            <i class="fa-solid fa-phone"></i>
+            <span id="storeQrPhone">—</span>
+        </div>
 
-                    <div class="store-qr-contact-item">
-                        <i class="fa-solid fa-envelope"></i>
-                        <span id="storeQrEmail">—</span>
-                    </div>
+        <div class="store-qr-contact-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <span id="storeQrLocation">—</span>
+        </div>
 
-                </div>
+        <div class="store-qr-contact-item">
+            <i class="fa-solid fa-globe"></i>
+            <span>www.nexodra.com</span>
+        </div>
 
-            </div>
+        <div class="store-qr-contact-item">
+            <i class="fa-solid fa-envelope"></i>
+            <span id="storeQrEmail">—</span>
+        </div>
+
+    </div>
+
+    <!-- SUBTLE PLATFORM BRANDING -->
+
+    <div class="store-qr-powered-by">
+
+        <span class="store-qr-powered-mark">◈</span>
+
+        <span>
+            Powered by <strong>Nexodra</strong>
+        </span>
+
+    </div>
+
+</div>
 
             <!-- RIGHT: QR CODE -->
 
             <div class="store-qr-card-qr">
 
-                <div class="store-qr-scan-label">
-                    <i class="fa-solid fa-qrcode"></i>
-                    SCAN ME
-                </div>
+    <div class="store-qr-scan-label">
+        <i class="fa-solid fa-qrcode"></i>
+        SCAN TO SHOP
+    </div>
 
-                <div class="store-qr-code-box">
+    <div class="store-qr-code-box">
 
-                    <div id="storeQrCode" class="store-qr-code">
-                        <i class="fa-solid fa-qrcode"></i>
-                    </div>
+        <div id="storeQrCode" class="store-qr-code">
+            <i class="fa-solid fa-qrcode"></i>
+        </div>
 
-                </div>
+    </div>
 
-                <div class="store-qr-connect">
-                    <span></span>
-                    LET'S STAY CONNECTED
-                    <span></span>
-                </div>
+    <div class="store-qr-connect">
 
-                <div class="store-qr-handshake">
-                    <i class="fa-solid fa-handshake"></i>
-                </div>
+        <span></span>
 
-            </div>
+        EXPLORE OUR STORE
+
+        <span></span>
+
+    </div>
+
+    <div class="store-qr-handshake">
+        <i class="fa-solid fa-handshake"></i>
+    </div>
+
+</div>
 
         </div>
 
@@ -9204,78 +9230,181 @@
              RETURNS, REFUNDS & EXCHANGES SECTION
         ============================================== -->
 
-        <section class="inventory-content-panel"
-                 id="inventoryReturnsPanel"
-                 data-inventory-panel="returns"
-                 hidden>
+        <!-- =============================================
+     REX-05 — RETURNS, REFUNDS & EXCHANGES
+============================================== -->
 
-            <div class="inventory-panel-heading">
-                <div>
-                    <h2>Returns, Refunds & Exchanges</h2>
-                    <p>Track returned products and what happens to their stock.</p>
-                </div>
+<section class="inventory-content-panel"
+         id="inventoryReturnsPanel"
+         data-inventory-panel="returns"
+         hidden>
+
+    <div class="inventory-panel-heading">
+        <div>
+            <h2>Returns, Refunds & Exchanges</h2>
+            <p>Review return history and process verified customer returns.</p>
+        </div>
+
+        <button type="button" id="inventoryNewReturnBtn">
+            <i class="fa-solid fa-plus"></i>
+            New Return / Exchange
+        </button>
+    </div>
+
+    <!-- RETURN HISTORY FILTERS -->
+
+    <div class="inventory-filter-row">
+
+        <input type="search"
+               id="inventoryReturnsSearch"
+               placeholder="Search sale, customer or product...">
+
+        <select id="inventoryReturnTypeFilter">
+            <option value="">All return types</option>
+            <option value="return">Return</option>
+            <option value="refund">Refund</option>
+            <option value="exchange">Exchange</option>
+        </select>
+
+        <select id="inventoryReturnStatusFilter">
+            <option value="">All statuses</option>
+            <option value="completed">Completed</option>
+        </select>
+
+        <input type="date" id="inventoryReturnsFromDate">
+        <input type="date" id="inventoryReturnsToDate">
+
+    </div>
+
+    <!-- RETURN HISTORY TABLE -->
+
+    <div class="inventory-table-wrapper">
+
+        <table class="inventory-history-table">
+
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Original Sale</th>
+                    <th>Customer</th>
+                    <th>Products</th>
+                    <th>Quantity</th>
+                    <th>Reason</th>
+                    <th>Type</th>
+                    <th>Stock Outcome</th>
+                    <th>Refund / Balance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="inventoryReturnsTableBody">
+                <tr>
+                    <td colspan="10">Return history will appear here.</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- NEW RETURN / EXCHANGE ENTRY -->
+
+    <div id="inventoryReturnEntryPanel"
+         hidden
+         style="margin-top:24px; padding:20px; border:1px solid #ddd; border-radius:12px;">
+
+        <div class="inventory-panel-heading">
+            <div>
+                <h3>Process Return or Exchange</h3>
+                <p>Verify the original sale before selecting products.</p>
             </div>
+        </div>
+
+        <label for="inventoryReturnSaleId">Original Sale ID</label>
+
+        <div class="inventory-filter-row">
+
+            <input type="text"
+                   id="inventoryReturnSaleId"
+                   placeholder="Enter the original sale ID">
+
+            <button type="button" id="inventoryVerifyReturnSaleBtn">
+                Verify Sale
+            </button>
+
+        </div>
+
+        <div id="inventoryReturnSaleMessage"
+             role="status"
+             style="margin:12px 0;"></div>
+
+        <div id="inventoryReturnVerifiedSale" hidden>
+
+            <h4>Products from Original Sale</h4>
+
+            <p>Select the quantities being returned.</p>
+
+            <div id="inventoryReturnedItemsList"></div>
+
+            <hr>
+
+            <h4>Exchange Products</h4>
+
+            <p>Add the replacement products the customer will receive.</p>
 
             <div class="inventory-filter-row">
 
-                <input type="search"
-                       id="inventoryReturnsSearch"
-                       placeholder="Search sale, receipt or product...">
-
-                <select id="inventoryReturnTypeFilter">
-                    <option value="">All return types</option>
-                    <option value="return">Return</option>
-                    <option value="refund">Refund</option>
-                    <option value="exchange">Exchange</option>
+                <select id="inventoryExchangeProductSelect">
+                    <option value="">Select a product</option>
                 </select>
 
-                <select id="inventoryReturnStatusFilter">
-                    <option value="">All statuses</option>
-                    <option value="pending">Pending</option>
-                    <option value="completed">Completed</option>
-                    <option value="rejected">Rejected</option>
-                </select>
+                <input type="number"
+                       id="inventoryExchangeQuantity"
+                       min="1"
+                       step="1"
+                       value="1"
+                       placeholder="Quantity">
+
+                <button type="button" id="inventoryExchangeAddProductBtn">
+                    Add Product
+                </button>
 
             </div>
 
-            <div class="inventory-table-wrapper">
+            <div id="inventoryExchangeItemsList"></div>
 
-                <table class="inventory-history-table">
+            <hr>
 
-                    <thead>
-                        <tr>
-                            <th>Reference</th>
-                            <th>Original Sale</th>
-                            <th>Customer</th>
-                            <th>Product</th>
-                            <th>Quantity</th>
-                            <th>Reason</th>
-                            <th>Type</th>
-                            <th>Stock Outcome</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
+            <label for="inventoryReturnReason">Reason for Return</label>
 
-                    <tbody id="inventoryReturnsTableBody">
-                        <tr>
-                            <td colspan="9">
-                                Returns and exchanges will appear here.
-                            </td>
-                        </tr>
-                    </tbody>
+            <textarea id="inventoryReturnReason"
+                      rows="3"
+                      placeholder="Describe the reason for the return or exchange..."
+                      style="width:100%;"></textarea>
 
-                </table>
+            <div class="inventory-filter-row" style="margin-top:16px;">
+
+                <button type="button" id="inventoryProcessReturnBtn">
+                    Process Return / Exchange
+                </button>
+
+                <button type="button" id="inventoryCancelReturnBtn">
+                    Cancel
+                </button>
 
             </div>
 
-            <div class="inventory-information-note">
-                <i class="fa-solid fa-circle-info"></i>
-                Returned goods must be assessed before being added back
-                to sellable stock. Refunds and exchanges must not create
-                duplicate stock movements.
-            </div>
+        </div>
 
-        </section>
+    </div>
+
+    <div class="inventory-information-note">
+        <i class="fa-solid fa-circle-info"></i>
+        Returned goods must be assessed before being added back to
+        sellable stock. Stock changes are recorded by the server.
+    </div>
+
+</section>
 
         <!-- =============================================
              DAMAGED & LOST STOCK SECTION

@@ -20782,6 +20782,12 @@ body.store-theme-dark .cat-circle {
         );
 }
 
+
+
+
+
+
+
 /* =====================================================
    LEFT SIDE — BRAND AND BUSINESS DETAILS
 ===================================================== */
@@ -20798,9 +20804,40 @@ body.store-theme-dark .cat-circle {
 
     padding: 5.5% 4% 5.5% 8%;
 }
-
 /* =====================================================
-   DOTTED WORLD MAP
+   STORE QR — SCAN BANNER ONE-LINE FIX
+===================================================== */
+
+.store-qr-scan-label {
+    width: 92% !important;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-wrap: nowrap;
+
+    align-items: center;
+    justify-content: center;
+
+    white-space: nowrap;
+
+    gap: clamp(8px, 1vw, 13px);
+
+    padding: clamp(10px, 1.5vw, 18px);
+
+    font-size: clamp(13px, 2.2vw, 26px);
+    letter-spacing: 0.5px;
+}
+
+.store-qr-scan-label br {
+    display: none;
+}
+
+.store-qr-scan-label i {
+    flex: 0 0 auto;
+}
+/* =====================================================
+   REAL DOTTED WORLD MAP — SUBTLE BACKGROUND
 ===================================================== */
 
 .store-qr-card-info::before {
@@ -20809,92 +20846,225 @@ body.store-theme-dark .cat-circle {
 
     z-index: -1;
 
-    width: 105%;
-    height: 57%;
+    width: 112%;
+    height: 64%;
 
-    top: 29%;
-    left: 30%;
+    top: 24%;
+    left: 25%;
 
-    opacity: 0.76;
+    opacity: 0.34;
 
     pointer-events: none;
 
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400'%3E%3Cdefs%3E%3Cpattern id='p' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='3' cy='3' r='2.1' fill='%237d32ff'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='url(%23p)'%3E%3Cpath d='M55 70 L100 42 145 50 175 35 220 52 250 75 230 100 205 112 190 145 160 155 140 190 115 175 105 145 75 125 55 100Z'/%3E%3Cpath d='M180 190 L215 180 245 205 260 245 245 285 230 330 210 365 190 340 185 300 165 260 165 225Z'/%3E%3Cpath d='M330 65 L370 42 410 50 435 72 420 95 385 100 360 90Z'/%3E%3Cpath d='M355 120 L395 105 435 120 455 155 445 200 420 240 395 285 370 270 350 225 340 180Z'/%3E%3Cpath d='M440 65 L485 45 530 50 570 35 620 55 675 65 710 95 690 125 650 130 630 155 590 150 565 175 530 155 500 135 470 125 445 105Z'/%3E%3Cpath d='M610 200 L655 180 700 195 720 225 700 255 665 260 635 240Z'/%3E%3Cpath d='M280 45 L295 35 305 48 295 60Z M470 220 L490 210 505 230 490 245Z M520 255 L540 245 550 265 535 275Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 500'%3E%3Cdefs%3E%3Cpattern id='dots' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='3' cy='3' r='2.15' fill='%238b45ff'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='url(%23dots)'%3E%3Cpath d='M75 105 L105 75 145 65 180 48 220 58 245 77 280 72 310 92 340 115 330 145 300 158 285 185 255 198 245 225 220 240 205 270 175 260 160 230 135 215 120 185 95 165 78 135Z'/%3E%3Cpath d='M225 255 L255 245 285 260 310 290 315 325 300 360 285 400 265 440 245 465 230 430 220 395 205 360 195 325 200 290Z'/%3E%3Cpath d='M385 100 L410 82 445 78 470 92 455 110 425 120 400 115Z'/%3E%3Cpath d='M420 145 L450 130 485 145 510 175 505 215 485 250 470 290 445 330 420 315 405 275 390 240 390 200 400 170Z'/%3E%3Cpath d='M490 95 L525 75 565 70 600 80 630 72 665 85 700 78 740 92 780 100 820 125 845 155 825 175 795 180 770 200 740 195 715 215 685 205 660 220 630 205 610 180 580 175 555 155 530 145 505 125Z'/%3E%3Cpath d='M760 255 L795 240 835 250 865 275 855 305 830 320 800 310 775 290Z'/%3E%3Cpath d='M340 75 L350 60 365 65 360 85Z'/%3E%3Cpath d='M520 300 L535 290 545 305 535 320Z'/%3E%3Cpath d='M880 190 L895 185 900 200 890 210Z'/%3E%3C/g%3E%3C/svg%3E");
 
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
 }
-
 /* =====================================================
-   NEXODRA BRAND
+   STORE QR — POWERED BY NEXODRA POSITION
 ===================================================== */
 
-.store-qr-brand {
+.store-qr-card-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.store-qr-powered-by {
     display: flex;
     align-items: center;
-    gap: clamp(10px, 2vw, 24px);
+    gap: 9px;
 
+    margin-top: auto;
+    padding-top: 12px;
+
+    color: #b9a8d8;
+    font-size: clamp(11px, 1.4vw, 15px);
+
+    position: relative;
+    z-index: 2;
+}
+
+.store-qr-powered-by strong {
+    color: #ffffff;
+    font-weight: 800;
+}
+
+/* =====================================================
+   STORE QR — FINAL CARD POSITIONING FIXES
+===================================================== */
+
+/* Keep the Nexodra credit visible at the bottom-left */
+
+.store-qr-card-info {
+    position: relative;
+    min-width: 0;
+}
+
+.store-qr-powered-by {
+    position: absolute !important;
+
+    left: 8%;
+    bottom: 3.5%;
+
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+
+    width: max-content;
+    max-width: 90%;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    color: #c4b3e8;
+    font-size: clamp(9px, 1.3vw, 15px);
+
+    white-space: nowrap;
+
+    z-index: 5;
+}
+
+.store-qr-powered-mark {
+    color: #a77aff;
+    font-size: 19px;
+}
+
+.store-qr-powered-by strong {
+    color: #ffffff;
+    font-weight: 800;
+}
+
+
+/* Keep SCAN TO SHOP on one line */
+
+.store-qr-card-qr .store-qr-scan-label {
+    width: 100% !important;
+    max-width: 100% !important;
+
+    box-sizing: border-box;
+
+    display: flex !important;
+    flex-direction: row;
+    flex-wrap: nowrap !important;
+
+    align-items: center;
+    justify-content: center;
+
+    white-space: nowrap !important;
+
+    gap: clamp(7px, 1vw, 12px);
+
+    padding: clamp(10px, 1.4vw, 17px);
+
+    font-size: clamp(12px, 2.1vw, 24px) !important;
+    letter-spacing: 0.4px;
+
+    text-align: center;
+}
+
+.store-qr-card-qr .store-qr-scan-label i {
+    flex: 0 0 auto;
+}
+
+
+/* Small-screen adjustment */
+
+@media (max-width: 600px) {
+
+    .store-qr-powered-by {
+        left: 6%;
+        bottom: 3%;
+        font-size: 9px;
+    }
+
+    .store-qr-card-qr .store-qr-scan-label {
+        gap: 6px;
+        font-size: clamp(11px, 2vw, 17px) !important;
+        padding: 9px 5px;
+    }
+
+}
+
+/* =====================================================
+   RETAILER BUSINESS IDENTITY
+===================================================== */
+
+.store-qr-business-brand {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-width: 0;
     margin-bottom: 3%;
 }
 
-.store-qr-brand-mark {
+/* Retailer logo */
+
+.store-qr-retailer-logo {
     flex: 0 0 auto;
 
-    width: clamp(48px, 10vw, 110px);
-    height: clamp(48px, 10vw, 110px);
+    width: clamp(55px, 9vw, 105px);
+    height: clamp(55px, 9vw, 105px);
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border-radius: 23%;
+    overflow: hidden;
 
-    font-size: clamp(27px, 5vw, 65px);
-    font-weight: 800;
+    border: 2px solid rgba(133, 0, 255, 0.8);
+    border-radius: 18px;
 
-    color: #ffffff;
+    background: #ffffff;
+    color: #6500db;
 
-    background: linear-gradient(
-        135deg,
-        #342aff,
-        #7100ff
-    );
-
-    box-shadow:
-        0 0 28px rgba(110, 0, 255, 0.25);
+    font-size: clamp(25px, 4vw, 48px);
 }
 
-.store-qr-brand > div {
-    min-width: 0;
-    padding-left: clamp(12px, 2.5vw, 35px);
+.store-qr-retailer-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
 
-    border-left: 5px solid #7900ff;
+/* Business identity */
+
+.store-qr-business-identity {
+    min-width: 0;
 
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 7px;
 }
 
-.store-qr-brand strong {
-    font-size: clamp(30px, 7vw, 82px);
-    font-weight: 600;
-    letter-spacing: -3px;
-    line-height: 0.95;
+.store-qr-business-label {
+    color: #a77aff;
+
+    font-size: clamp(8px, 1.2vw, 13px);
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.store-qr-business-identity h2 {
+    margin: 0;
+
     color: #ffffff;
+
+    font-size: clamp(24px, 4.8vw, 55px);
+    font-weight: 900;
+    line-height: 1.05;
+
+    letter-spacing: -1px;
+
+    overflow-wrap: anywhere;
 }
 
-.store-qr-brand small {
-    font-size: clamp(7px, 1.5vw, 16px);
-    letter-spacing: clamp(1px, 0.4vw, 5px);
-    font-weight: 700;
-    white-space: nowrap;
-    color: #ffffff;
-}
+.store-qr-business-identity > span:last-child {
+    color: #c4c5df;
 
-.store-qr-brand small b {
-    color: #8500ff;
-    padding: 0 5px;
+    font-size: clamp(11px, 2vw, 20px);
+    font-weight: 500;
 }
 
 /* =====================================================
@@ -20902,10 +21072,10 @@ body.store-theme-dark .cat-circle {
 ===================================================== */
 
 .store-qr-brand-divider {
-    width: 30%;
-    height: 5px;
+    width: 32%;
+    height: 4px;
 
-    margin: 2% 0 3%;
+    margin: 2% 0 4%;
 
     border-radius: 10px;
 
@@ -20913,32 +21083,64 @@ body.store-theme-dark .cat-circle {
 }
 
 /* =====================================================
-   BUSINESS NAME
+   SUBTLE NEXODRA PLATFORM IDENTITY
 ===================================================== */
 
-.store-qr-business {
+/* =====================================================
+   NEXODRA CREDIT — VISIBLE CARD FOOTER
+===================================================== */
+
+.store-qr-card-info {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-
-    margin-bottom: 4%;
+    justify-content: center;
+    min-height: 0;
 }
 
-.store-qr-business h3 {
-    margin: 0;
+.store-qr-powered-by {
+    position: relative !important;
 
-    font-size: clamp(22px, 4.5vw, 52px);
-    font-weight: 800;
-    line-height: 1.1;
+    left: auto !important;
+    bottom: auto !important;
 
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+
+    width: max-content;
+    max-width: 100%;
+
+    margin-top: auto !important;
+    padding-top: 12px !important;
+
+    color: #c4b3e8;
+    font-size: clamp(10px, 1.3vw, 15px);
+    letter-spacing: 0.4px;
+
+    white-space: nowrap;
+
+    z-index: 5;
+}
+
+.store-qr-powered-mark {
+    color: #a77aff;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.store-qr-powered-by strong {
     color: #ffffff;
-
-    overflow-wrap: anywhere;
+    font-weight: 800;
 }
 
-.store-qr-business span {
-    font-size: clamp(13px, 2.8vw, 29px);
-    color: #c4c5df;
+.store-qr-powered-mark {
+    color: #a77aff;
+    font-size: 19px;
+}
+
+.store-qr-powered-by strong {
+    color: #ffffff;
+    font-weight: 800;
 }
 
 /* =====================================================
@@ -20995,18 +21197,26 @@ body.store-theme-dark .cat-circle {
    RIGHT SIDE — QR CODE
 ===================================================== */
 
+/* =====================================================
+   QR SECTION — CONTROLLED VERTICAL LAYOUT
+===================================================== */
+
 .store-qr-card-qr {
     position: relative;
     z-index: 1;
 
     min-width: 0;
+    min-height: 0;
 
     display: flex;
     flex-direction: column;
+
     align-items: center;
     justify-content: center;
 
-    padding: 5% 7% 4% 2%;
+    padding: 3% 6% 3% 2%;
+
+    box-sizing: border-box;
 }
 
 /* =====================================================
@@ -21038,7 +21248,7 @@ body.store-theme-dark .cat-circle {
 
     color: #ffffff;
 
-    font-size: clamp(14px, 3vw, 38px);
+    font-size: clamp(13px, 2.7vw, 34px);
     font-weight: 900;
     letter-spacing: 1px;
 
@@ -21055,19 +21265,20 @@ body.store-theme-dark .cat-circle {
 ===================================================== */
 
 .store-qr-code-box {
-    width: min(100%, 340px);
+    width: min(88%, 270px);
     aspect-ratio: 1 / 1;
 
-    padding: clamp(9px, 1.7vw, 20px);
+    padding: clamp(7px, 1.2vw, 14px);
 
     display: flex;
     align-items: center;
     justify-content: center;
 
+    flex-shrink: 0;
     box-sizing: border-box;
 
     border: 5px solid #8500ff;
-    border-radius: 27px;
+    border-radius: 22px;
 
     background: #ffffff;
 
@@ -21134,6 +21345,10 @@ body.store-theme-dark .cat-circle {
     background: #8500ff;
 }
 
+/* =====================================================
+   HANDSHAKE — FULLY VISIBLE CARD FOOTER
+===================================================== */
+
 .store-qr-handshake {
     width: 70%;
 
@@ -21141,10 +21356,12 @@ body.store-theme-dark .cat-circle {
     align-items: center;
     justify-content: center;
 
-    margin-top: 3%;
+    margin-top: 1.5%;
+
+    flex-shrink: 0;
 
     color: #8500ff;
-    font-size: clamp(28px, 5vw, 55px);
+    font-size: clamp(24px, 3.5vw, 40px);
 
     border-bottom: 3px solid #8500ff;
 }

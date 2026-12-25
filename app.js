@@ -3887,6 +3887,1026 @@ payment_method,
     }
 }
 
+// =========================================
+// REX-02 — VERIFY ORIGINAL COMPLETED SALE
+// =========================================
+
+async function verifyNexodraReturnSale(saleId) {
+
+    const cleanSaleId = String(saleId || '').trim();
+
+    if (!cleanSaleId) {
+        return {
+            valid: false,
+            reason: 'A sale ID is required.',
+            sale: null
+        };
+    }
+
+    try {
+
+        // Always verify against the authenticated Supabase session.
+        const {
+            data: { user },
+            error: userError
+        } = await supabaseClient.auth.getUser();
+
+        if (userError || !user) {
+            return {
+                valid: false,
+                reason: 'Authentication required.',
+                sale: null
+            };
+        }
+
+        // Do not use IndexedDB or localStorage to authorize returns.
+        const {
+            data: sale,
+            error: saleError
+        } = await supabaseClient
+            .from('sales')
+            .select(`
+                id,
+                owner_id,
+                items,
+                items_count,
+                subtotal,
+                discount,
+                tax,
+                total,
+                customer_id,
+                customer_name,
+                payment_method,
+                created_at
+            `)
+            .eq('id', cleanSaleId)
+            .eq('owner_id', user.id)
+            .maybeSingle();
+
+        if (saleError) {
+            console.error(
+                'REX-02 — Original sale lookup failed:',
+                saleError
+            );
+
+            return {
+                valid: false,
+                reason: 'Could not verify the original sale.',
+                sale: null
+            };
+        }
+
+        if (!sale) {
+            return {
+                valid: false,
+                reason: 'Sale not found for this seller.',
+                sale: null
+            };
+        }
+
+        // Validate the original sale's item records.
+        if (
+            !Array.isArray(sale.items) ||
+            sale.items.length === 0
+        ) {
+            return {
+                valid: false,
+                reason: 'The original sale has no valid item records.',
+                sale: null
+            };
+        }
+
+        const validItems = sale.items.every(item => {
+
+            const quantity = Number(item.quantity);
+
+            return (
+                item &&
+                (item.productId || item.product_id) &&
+                Number.isFinite(quantity) &&
+                quantity > 0
+            );
+        });
+
+        if (!validItems) {
+            return {
+                valid: false,
+                reason: 'The original sale contains invalid item quantities or product IDs.',
+                sale: null
+            };
+        }
+
+        console.log(
+            'REX-02 — Original sale verified:',
+            sale.id
+        );
+
+        return {
+            valid: true,
+            reason: 'Original sale verified.',
+            sale: sale
+        };
+
+    } catch (error) {
+
+        console.error(
+            'REX-02 — Verification error:',
+            error
+        );
+
+        return {
+            valid: false,
+            reason: 'Unexpected sale verification error.',
+            sale: null
+        };
+    }
+}
+
+
+// =========================================
+// REX-03 + REX-04 — RETURN PROCESSING API
+// =========================================
+
+async function processNexodraReturn({
+    saleId,
+    returnedItems,
+    exchangeItems = [],
+    reason = '',
+    requestId = null
+} = {}) {
+
+    const cleanSaleId = String(saleId || '').trim();
+
+    if (!cleanSaleId) {
+        throw new Error('A sale ID is required.');
+    }
+
+    if (!Array.isArray(returnedItems) || returnedItems.length === 0) {
+        throw new Error('Add at least one item to return.');
+    }
+
+    if (!Array.isArray(exchangeItems)) {
+        throw new Error('Exchange items must be an array.');
+    }
+
+    // A retry must reuse the same requestId.
+    const cleanRequestId = requestId || crypto.randomUUID();
+
+    try {
+
+        const {
+            data: { user },
+            error: userError
+        } = await supabaseClient.auth.getUser();
+
+        if (userError || !user) {
+            throw new Error('Authentication required.');
+        }
+
+        const { data, error } = await supabaseClient.rpc(
+            'nexodra_process_return',
+            {
+                p_sale_id: cleanSaleId,
+                p_request_id: cleanRequestId,
+                p_returned_items: returnedItems,
+                p_exchange_items: exchangeItems,
+                p_reason: String(reason || '')
+            }
+        );
+
+        if (error) {
+            console.error(
+                'REX-03/04 — Return processing failed:',
+                error
+            );
+
+            throw new Error(
+                error.message || 'Could not process this return.'
+            );
+        }
+
+        if (!data || data.success !== true) {
+            throw new Error('The return was not confirmed by the server.');
+        }
+
+        console.log(
+            'REX-03/04 — Return processed:',
+            data
+        );
+
+        return {
+            success: true,
+            result: data,
+            requestId: cleanRequestId
+        };
+
+    } catch (error) {
+
+        console.error(
+            'REX-03/04 — Processing error:',
+            error
+        );
+
+        throw error;
+    }
+}
+
+
+// Preserve REX-02 and expose the new processing method.
+window.NEXODRA_RETURNS = Object.freeze({
+    verifySale: verifyNexodraReturnSale,
+    processReturn: processNexodraReturn
+});
+
+console.log(
+    'REX-02, REX-03 and REX-04 — Returns API registered.'
+);
+
+// ================================================
+// REX-05 — RETURN HISTORY + RETURN/EXCHANGE UI
+// ================================================
+
+(() => {
+    'use strict';
+
+    if (window.NEXODRA_REX05_INITIALIZED) return;
+
+    const $ = id => document.getElementById(id);
+
+    const escapeHTML = value =>
+        String(value ?? '').replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]);
+
+    const entryPanel = $('inventoryReturnEntryPanel');
+    const historyBody = $('inventoryReturnsTableBody');
+
+    if (!entryPanel || !historyBody) {
+        console.error('REX-05 — Returns HTML elements are missing.');
+        return;
+    }
+
+    let verifiedSale = null;
+    let exchangeProducts = [];
+    let exchangeItems = [];
+
+    const money = value =>
+        Number(value || 0).toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    // --------------------------------------------
+    // LOAD SELLER'S PRODUCTS FOR EXCHANGE SELECTION
+    // --------------------------------------------
+
+    async function loadExchangeProducts() {
+
+        const select = $('inventoryExchangeProductSelect');
+
+        if (!select) return;
+
+        select.innerHTML =
+            '<option value="">Loading products...</option>';
+
+        const {
+            data: { user },
+            error: userError
+        } = await supabaseClient.auth.getUser();
+
+        if (userError || !user) {
+            select.innerHTML =
+                '<option value="">Authentication required</option>';
+            throw new Error('Authentication required.');
+        }
+
+        const { data, error } = await supabaseClient
+            .from('products')
+            .select('id, title, price, stock, emoji, image, owner_id')
+            .eq('owner_id', user.id)
+            .order('title');
+
+        if (error) {
+            console.error('REX-05 — Product lookup failed:', error);
+            select.innerHTML =
+                '<option value="">Could not load products</option>';
+            throw new Error(error.message);
+        }
+
+        exchangeProducts = Array.isArray(data) ? data : [];
+
+        const available = exchangeProducts.filter(product =>
+            Number(product.stock) > 0
+        );
+
+        select.innerHTML =
+            '<option value="">Select a product</option>' +
+            available.map(product => `
+                <option value="${escapeHTML(product.id)}">
+                    ${escapeHTML(product.title)}
+                    — Stock: ${Number(product.stock)}
+                    — ${money(product.price)}
+                </option>
+            `).join('');
+
+        if (!available.length) {
+            select.innerHTML =
+                '<option value="">No products with available stock</option>';
+        }
+
+    }
+
+    // --------------------------------------------
+    // OPEN / CLOSE RETURN ENTRY
+    // --------------------------------------------
+
+    $('inventoryNewReturnBtn')?.addEventListener('click', async () => {
+
+        entryPanel.hidden = false;
+
+        $('inventoryReturnSaleId').focus();
+
+        $('inventoryReturnSaleMessage').textContent =
+            'Enter the original sale ID and verify it first.';
+
+        try {
+            await loadExchangeProducts();
+        } catch (error) {
+            console.error('REX-05 — Exchange product loading error:', error);
+        }
+
+    });
+
+    $('inventoryCancelReturnBtn')?.addEventListener('click', () => {
+
+        entryPanel.hidden = true;
+        verifiedSale = null;
+        exchangeItems = [];
+
+        $('inventoryReturnSaleId').value = '';
+        $('inventoryReturnSaleMessage').textContent = '';
+        $('inventoryReturnedItemsList').innerHTML = '';
+        $('inventoryExchangeItemsList').innerHTML = '';
+        $('inventoryReturnVerifiedSale').hidden = true;
+
+    });
+
+    // Changing the sale ID invalidates the previous verification.
+    $('inventoryReturnSaleId')?.addEventListener('input', () => {
+
+        verifiedSale = null;
+        exchangeItems = [];
+
+        $('inventoryReturnVerifiedSale').hidden = true;
+        $('inventoryReturnedItemsList').innerHTML = '';
+        $('inventoryExchangeItemsList').innerHTML = '';
+
+        $('inventoryReturnSaleMessage').textContent =
+            'Verify the new sale ID before continuing.';
+
+    });
+
+    // --------------------------------------------
+    // VERIFY ORIGINAL SALE
+    // --------------------------------------------
+
+    $('inventoryVerifyReturnSaleBtn')?.addEventListener(
+        'click',
+        async () => {
+
+            const saleId = $('inventoryReturnSaleId').value.trim();
+            const message = $('inventoryReturnSaleMessage');
+            const button = $('inventoryVerifyReturnSaleBtn');
+
+            if (!saleId) {
+                message.textContent = 'Enter an original sale ID.';
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Verifying...';
+
+            try {
+
+                const result =
+                    await window.NEXODRA_RETURNS.verifySale(saleId);
+
+                if (!result.valid || !result.sale) {
+                    verifiedSale = null;
+                    $('inventoryReturnVerifiedSale').hidden = true;
+
+                    message.textContent =
+                        result.reason || 'The original sale could not be verified.';
+
+                    return;
+                }
+
+                verifiedSale = result.sale;
+                exchangeItems = [];
+
+                renderOriginalSaleItems();
+                renderExchangeItems();
+
+                $('inventoryReturnVerifiedSale').hidden = false;
+
+                message.textContent =
+                    `Verified sale ${verifiedSale.id} — ` +
+                    `${verifiedSale.customer_name || 'Walk-in Customer'}`;
+
+                await loadExchangeProducts();
+
+            } catch (error) {
+
+                console.error('REX-05 — Sale verification failed:', error);
+
+                message.textContent =
+                    error.message || 'Could not verify the original sale.';
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = 'Verify Sale';
+
+            }
+
+        }
+    );
+
+    // --------------------------------------------
+    // RENDER PRODUCTS FROM ORIGINAL SALE
+    // --------------------------------------------
+
+    function renderOriginalSaleItems() {
+
+        const container = $('inventoryReturnedItemsList');
+
+        if (!verifiedSale || !Array.isArray(verifiedSale.items)) {
+            container.innerHTML = '<p>No sale items available.</p>';
+            return;
+        }
+
+        container.innerHTML = verifiedSale.items.map((item, index) => {
+
+            const productId = item.productId || item.product_id;
+            const quantity = Number(item.quantity);
+            const title = item.title || item.name || 'Product';
+
+            return `
+                <div class="inventory-return-item"
+                     style="display:flex; align-items:center; gap:12px; margin:10px 0;">
+
+                    <div style="flex:1;">
+                        <strong>${escapeHTML(title)}</strong>
+                        <small>Sold quantity: ${quantity}</small>
+                    </div>
+
+                    <input
+                        type="number"
+                        min="0"
+                        max="${quantity}"
+                        step="1"
+                        value="0"
+                        data-return-product="${escapeHTML(productId)}"
+                        data-return-line="${index}"
+                        aria-label="Quantity to return for ${escapeHTML(title)}"
+                        style="width:90px;">
+
+                </div>
+            `;
+
+        }).join('');
+
+    }
+
+    // --------------------------------------------
+    // ADD EXCHANGE PRODUCT
+    // --------------------------------------------
+
+    function renderExchangeItems() {
+
+        const container = $('inventoryExchangeItemsList');
+
+        if (!exchangeItems.length) {
+            container.innerHTML =
+                '<p>No exchange products added yet.</p>';
+            return;
+        }
+
+        container.innerHTML = exchangeItems.map((item, index) => {
+
+            const product = exchangeProducts.find(candidate =>
+                String(candidate.id) === String(item.productId)
+            );
+
+            return `
+                <div style="display:flex; align-items:center; gap:12px; margin:10px 0;">
+
+                    <div style="flex:1;">
+                        <strong>${escapeHTML(
+                            product?.title || item.title || 'Product'
+                        )}</strong>
+                        <small>
+                            Quantity: ${Number(item.quantity)}
+                        </small>
+                    </div>
+
+                    <button type="button"
+                            data-remove-exchange="${index}">
+                        Remove
+                    </button>
+
+                </div>
+            `;
+
+        }).join('');
+
+    }
+
+    $('inventoryExchangeAddProductBtn')?.addEventListener(
+        'click',
+        () => {
+
+            const select = $('inventoryExchangeProductSelect');
+            const quantityInput = $('inventoryExchangeQuantity');
+
+            const productId = select.value;
+            const quantity = Number(quantityInput.value);
+
+            if (!productId) {
+                alert('Select an exchange product first.');
+                return;
+            }
+
+            if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+                alert('Enter a valid whole-number quantity.');
+                return;
+            }
+
+            const product = exchangeProducts.find(candidate =>
+                String(candidate.id) === String(productId)
+            );
+
+            if (!product) {
+                alert('The selected product could not be found.');
+                return;
+            }
+
+            const existing = exchangeItems.find(item =>
+                String(item.productId) === String(productId)
+            );
+
+            const alreadyAdded = existing
+                ? Number(existing.quantity)
+                : 0;
+
+            if (alreadyAdded + quantity > Number(product.stock)) {
+                alert(
+                    `Only ${Number(product.stock)} units are available ` +
+                    `for ${product.title}.`
+                );
+                return;
+            }
+
+            if (existing) {
+                existing.quantity += quantity;
+            } else {
+                exchangeItems.push({
+                    productId: String(product.id),
+                    title: product.title,
+                    quantity
+                });
+            }
+
+            renderExchangeItems();
+
+            select.value = '';
+            quantityInput.value = '1';
+
+        }
+    );
+
+    // Remove an exchange product.
+    $('inventoryExchangeItemsList')?.addEventListener(
+        'click',
+        event => {
+
+            const button = event.target.closest('[data-remove-exchange]');
+
+            if (!button) return;
+
+            const index = Number(button.dataset.removeExchange);
+
+            if (!Number.isInteger(index)) return;
+
+            exchangeItems.splice(index, 1);
+
+            renderExchangeItems();
+
+        }
+    );
+
+    // --------------------------------------------
+    // PROCESS RETURN / EXCHANGE
+    // --------------------------------------------
+
+    $('inventoryProcessReturnBtn')?.addEventListener(
+        'click',
+        async () => {
+
+            if (!verifiedSale) {
+                alert('Verify the original sale first.');
+                return;
+            }
+
+            const returnedItems = [
+                ...$('inventoryReturnedItemsList').querySelectorAll(
+                    '[data-return-product]'
+          )
+         
+            
+            ].map(input => {
+
+    const originalItem = verifiedSale.items.find(item =>
+        String(item.productId || item.product_id) ===
+        String(input.dataset.returnProduct)
+    );
+
+    return {
+        productId: input.dataset.returnProduct,
+        title: originalItem?.title || originalItem?.name || 'Product',
+        quantity: Number(input.value)
+    };
+
+}).filter(item => item.quantity > 0);
+
+            if (!returnedItems.length) {
+                alert('Select at least one item and quantity to return.');
+                return;
+            }
+
+            for (const input of $('inventoryReturnedItemsList').querySelectorAll(
+                '[data-return-product]'
+            )) {
+
+                const quantity = Number(input.value);
+                const maximum = Number(input.max);
+
+                if (
+                    !Number.isSafeInteger(quantity) ||
+                    quantity < 0 ||
+                    quantity > maximum
+                ) {
+                    alert('Check the return quantities. They must be whole numbers within the sold quantities.');
+                    return;
+                }
+
+            }
+
+            const button = $('inventoryProcessReturnBtn');
+
+            button.disabled = true;
+            button.textContent = 'Processing...';
+
+            try {
+
+                const result = await window.NEXODRA_RETURNS.processReturn({
+
+                    saleId: verifiedSale.id,
+
+                    returnedItems,
+
+                    exchangeItems: exchangeItems.map(item => ({
+                        productId: item.productId,
+                        quantity: item.quantity,
+                        title: item.title
+                    })),
+
+                    reason: $('inventoryReturnReason').value.trim()
+
+                });
+
+                if (!result.success) {
+                    throw new Error('The server did not confirm this return.');
+                }
+
+                alert(
+                    'Return / exchange recorded successfully.\n\n' +
+                    'The server has updated stock and recorded the movements.'
+                );
+
+                entryPanel.hidden = true;
+
+                verifiedSale = null;
+                exchangeItems = [];
+
+                $('inventoryReturnSaleId').value = '';
+                $('inventoryReturnReason').value = '';
+                $('inventoryReturnSaleMessage').textContent = '';
+                $('inventoryReturnVerifiedSale').hidden = true;
+                $('inventoryReturnedItemsList').innerHTML = '';
+                $('inventoryExchangeItemsList').innerHTML = '';
+
+                await renderReturnHistory();
+
+                window.ODROP_P2_09?.render?.();
+
+            } catch (error) {
+
+                console.error('REX-05 — Return processing failed:', error);
+
+                alert(
+                    'Could not process the return:\n\n' +
+                    (error.message || 'Unknown error')
+                );
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = 'Process Return / Exchange';
+
+            }
+
+        }
+    );
+
+    // --------------------------------------------
+    // LOAD SELLER'S RETURN HISTORY FROM SUPABASE
+    // --------------------------------------------
+
+    async function renderReturnHistory() {
+
+        if (!historyBody) return;
+
+        historyBody.innerHTML =
+            '<tr><td colspan="10">Loading return history...</td></tr>';
+
+        try {
+
+            const {
+                data: { user },
+                error: userError
+            } = await supabaseClient.auth.getUser();
+
+            if (userError || !user) {
+                throw new Error('Authentication required.');
+            }
+
+            const { data: returns, error } = await supabaseClient
+                .from('nexodra_returns')
+                .select('*')
+                .eq('owner_id', user.id)
+                .order('created_at', { ascending: false })
+                .limit(200);
+
+            if (error) throw error;
+
+            const records = Array.isArray(returns) ? returns : [];
+
+            if (!records.length) {
+                historyBody.innerHTML =
+                    '<tr><td colspan="10">No return records found.</td></tr>';
+                return;
+            }
+
+            const saleIds = [...new Set(records.map(record => record.sale_id))];
+
+            const { data: sales, error: salesError } = await supabaseClient
+                .from('sales')
+                .select('id, customer_name')
+                .eq('owner_id', user.id)
+                .in('id', saleIds);
+
+            if (salesError) throw salesError;
+
+            const saleMap = new Map(
+                (sales || []).map(sale => [String(sale.id), sale])
+            );
+
+            const returnIds = records.map(record => record.id);
+
+            const { data: movements, error: movementError } =
+                await supabaseClient
+                    .from('nexodra_inventory_movements')
+                    .select(
+                        'reference_id, movement_type, direction, quantity'
+                    )
+                    .eq('owner_id', user.id)
+                    .in('reference_id', returnIds);
+
+            if (movementError) throw movementError;
+
+            const movementMap = new Map();
+
+            (movements || []).forEach(movement => {
+
+                const key = String(movement.reference_id);
+
+                if (!movementMap.has(key)) {
+                    movementMap.set(key, []);
+                }
+
+                movementMap.get(key).push(movement);
+
+            });
+
+            const search = (
+                $('inventoryReturnsSearch')?.value || ''
+            ).trim().toLowerCase();
+
+            const typeFilter =
+                $('inventoryReturnTypeFilter')?.value || '';
+
+            const statusFilter =
+                $('inventoryReturnStatusFilter')?.value || '';
+
+            const fromDate =
+                $('inventoryReturnsFromDate')?.value || '';
+
+            const toDate =
+                $('inventoryReturnsToDate')?.value || '';
+
+            const filtered = records.filter(record => {
+
+                const sale = saleMap.get(String(record.sale_id));
+
+                const returned = Array.isArray(record.returned_items)
+                    ? record.returned_items
+                    : [];
+
+                const exchanged = Array.isArray(record.exchange_items)
+                    ? record.exchange_items
+                    : [];
+
+                const products = [...returned, ...exchanged];
+
+                const productText = products.map(item =>
+                    item.title || item.name || item.productName || ''
+                ).join(' ');
+
+                const customer = sale?.customer_name || 'Walk-in Customer';
+
+                const searchable = [
+                    record.id,
+                    record.sale_id,
+                    customer,
+                    record.reason,
+                    productText
+                ].join(' ').toLowerCase();
+
+                const type = exchanged.length
+                    ? 'exchange'
+                    : Number(record.refund_amount) > 0
+                        ? 'refund'
+                        : 'return';
+
+                const date = String(record.created_at || '').slice(0, 10);
+
+                return (
+                    (!search || searchable.includes(search)) &&
+                    (!typeFilter || type === typeFilter) &&
+                    (!statusFilter || record.status === statusFilter) &&
+                    (!fromDate || date >= fromDate) &&
+                    (!toDate || date <= toDate)
+                );
+
+            });
+
+            if (!filtered.length) {
+                historyBody.innerHTML =
+                    '<tr><td colspan="10">No matching return records.</td></tr>';
+                return;
+            }
+
+            historyBody.innerHTML = filtered.map(record => {
+
+                const sale = saleMap.get(String(record.sale_id));
+
+                const returned = Array.isArray(record.returned_items)
+                    ? record.returned_items
+                    : [];
+
+                const exchanged = Array.isArray(record.exchange_items)
+                    ? record.exchange_items
+                    : [];
+
+                const products = [...returned, ...exchanged];
+
+                const productNames = products.map(item =>
+                    item.title || item.name || item.productName || 'Product'
+                ).join(', ');
+
+                const quantity = products.reduce(
+                    (sum, item) => sum + Number(item.quantity || 0),
+                    0
+                );
+
+                const type = exchanged.length
+                    ? 'Exchange'
+                    : Number(record.refund_amount) > 0
+                        ? 'Refund'
+                        : 'Return';
+
+                const recordMovements =
+                    movementMap.get(String(record.id)) || [];
+
+                const stockOutcome = recordMovements.map(movement => {
+                    const sign = movement.direction === 'in' ? '+' : '−';
+                    return `${sign}${Number(movement.quantity)} ${movement.movement_type}`;
+                }).join(', ') || 'No movement records';
+
+                return `
+                    <tr>
+                        <td>${escapeHTML(String(record.id).slice(0, 8))}</td>
+
+                        <td>${escapeHTML(String(record.sale_id).slice(0, 8))}</td>
+
+                        <td>${escapeHTML(
+                            sale?.customer_name || 'Walk-in Customer'
+                        )}</td>
+
+                        <td>${escapeHTML(productNames || '—')}</td>
+
+                        <td>${quantity}</td>
+
+                        <td>${escapeHTML(record.reason || '—')}</td>
+
+                        <td>${type}</td>
+
+                        <td>${escapeHTML(stockOutcome)}</td>
+
+                        <td>
+                            Refund: ${money(record.refund_amount)}
+                            <br>
+                            Balance: ${money(record.balance_due)}
+                        </td>
+
+                        <td>
+                            <span class="inventory-purchase-status completed">
+                                ${escapeHTML(record.status || 'completed')}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+
+            }).join('');
+
+        } catch (error) {
+
+            console.error('REX-05 — History loading failed:', error);
+
+            historyBody.innerHTML = `
+                <tr>
+                    <td colspan="10">
+                        Could not load return history:
+                        ${escapeHTML(error.message || 'Unknown error')}
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+    // --------------------------------------------
+    // HISTORY FILTER EVENTS
+    // --------------------------------------------
+
+    [
+        'inventoryReturnsSearch',
+        'inventoryReturnTypeFilter',
+        'inventoryReturnStatusFilter',
+        'inventoryReturnsFromDate',
+        'inventoryReturnsToDate'
+    ].forEach(id => {
+
+        $(id)?.addEventListener('input', renderReturnHistory);
+        $(id)?.addEventListener('change', renderReturnHistory);
+
+    });
+
+    // Refresh when the Returns & Exchanges tab is opened.
+    document.querySelectorAll('[data-inventory-tab="returns"]').forEach(button => {
+
+        button.addEventListener('click', () => {
+            setTimeout(renderReturnHistory, 0);
+        });
+
+    });
+
+    window.NEXODRA_RETURNS = Object.freeze({
+        ...window.NEXODRA_RETURNS,
+        refreshHistory: renderReturnHistory
+    });
+
+    window.NEXODRA_REX05_INITIALIZED = true;
+
+    console.log('REX-05 — Return history and exchange product controls initialized.');
+
+})();
 
 updateStoreSalesCard();
 
@@ -36584,14 +37604,15 @@ if (holdSaleButton) {
     const STORAGE_PREFIX = 'nexodra_financial_v1';
 
     const COLLECTIONS = [
-        'expenses',
-        'suppliers',
-        'purchases',
-        'supplierPayments',
-        'accounts',
-        'cashbook',
-        'reconciliations'
-    ];
+    'expenses',
+    'suppliers',
+    'purchases',
+    'supplierPayments',
+    'accounts',
+    'cashbook',
+    'reconciliations',
+    'returns'
+];
 
     function getUserId() {
 
@@ -43515,9 +44536,12 @@ currentSalePanel.addEventListener('click', event => {
         'P2-06B: Existing product inventory read bridge is ready.'
     );
 })();
+
+
+
 /* =====================================================
    PHASE 2 — BRICK P2-06D
-   RECORD CONFIRMED SALE INVENTORY MOVEMENTS
+   SALE MOVEMENTS ARE RECORDED BY SUPABASE
    ===================================================== */
 
 (() => {
@@ -43526,99 +44550,23 @@ currentSalePanel.addEventListener('click', event => {
     function recordSaleMovements(saleId, saleItems, source) {
         if (!saleId || !Array.isArray(saleItems)) {
             console.warn(
-                'P2-06D: Missing sale ID or sale items.'
+                'P2-06D: Invalid sale movement request.'
             );
             return;
         }
 
-        const inventory = window.ODROP_INVENTORY_LOCAL;
+        // Sale movements are now inserted transactionally
+        // by the complete_sale Supabase function.
+        // Do not create duplicate local movement records.
 
-        if (
-            !inventory ||
-            typeof inventory.getMovements !== 'function' ||
-            typeof inventory.getProduct !== 'function' ||
-            typeof inventory.saveMovement !== 'function'
-        ) {
-            console.error(
-                'P2-06D: Inventory storage is unavailable.'
-            );
-            return;
-        }
-
-        const movements = inventory.getMovements();
-
-        saleItems.forEach(item => {
-            const productId = item.productId;
-
-            const quantity = Number(item.quantity || 0);
-
-            if (
-                productId === undefined ||
-                productId === null ||
-                !Number.isFinite(quantity) ||
-                quantity <= 0
-            ) {
-                console.warn(
-                    'P2-06D: Skipping invalid sale item:',
-                    item
-                );
-                return;
+        console.log(
+            'P2-06D: Sale movements recorded by Supabase.',
+            {
+                saleId: String(saleId),
+                source: source || 'sale',
+                itemCount: saleItems.length
             }
-
-            const reference =
-                `sale:${String(saleId)}:${String(productId)}`;
-
-            const alreadyRecorded = movements.some(
-                movement =>
-                    movement.reference === reference
-            );
-
-            if (alreadyRecorded) {
-                console.log(
-                    'P2-06D: Movement already recorded:',
-                    reference
-                );
-                return;
-            }
-
-            const product = inventory.getProduct(productId);
-
-            try {
-                inventory.saveMovement({
-                    productId: String(productId),
-
-                    productName:
-                        item.title ||
-                        item.name ||
-                        product?.name ||
-                        product?.title ||
-                        'Product',
-
-                    movementType: 'sale',
-
-                    direction: 'out',
-
-                    quantity: quantity,
-
-                    previousStock: 0,
-
-                    newStock: 0,
-
-                    reason: 'Confirmed sale',
-
-                    reference: reference,
-
-                    notes: `Recorded from ${source || 'sale'}`
-                });
-
-            } catch (error) {
-                console.error(
-                    'P2-06D: Could not record sale movement:',
-                    reference,
-                    error
-                );
-            }
-        });
+        );
     }
 
     window.ODROP_INVENTORY_LOCAL = Object.freeze({
@@ -43627,9 +44575,10 @@ currentSalePanel.addEventListener('click', event => {
     });
 
     console.log(
-        'P2-06D: Confirmed sale movement recorder is ready.'
+        'P2-06D: Supabase sale movement recording is active.'
     );
 })();
+
 
 /* =====================================================
    PHASE 2 — BRICK P2-09
@@ -43964,43 +44913,159 @@ currentSalePanel.addEventListener('click', event => {
         `).join('');
     }
 
-    function renderActivity() {
-        const search = ($('inventoryActivitySearch')?.value || '')
-            .trim().toLowerCase();
+    let activityRenderRequest = 0;
 
-        const typeFilter = $('inventoryActivityTypeFilter')?.value || '';
+async function renderActivity() {
+    const requestNumber = ++activityRenderRequest;
 
-        const records = inventory.getMovements().filter(record => {
-            const text = [
-                record.productName,
-                record.reason,
-                record.reference,
-                record.movementType
-            ].join(' ').toLowerCase();
+    const search = ($('inventoryActivitySearch')?.value || '')
+        .trim().toLowerCase();
 
-            return (!search || text.includes(search)) &&
-                (!typeFilter || record.movementType === typeFilter);
-        });
+    const typeFilter =
+        $('inventoryActivityTypeFilter')?.value || '';
 
-        if (!records.length) {
-            activityBody.innerHTML =
-                '<tr><td colspan="8">No stock movements recorded yet.</td></tr>';
-            return;
+    // Keep local adjustments and damage/loss records.
+    // Old local sale records are deliberately excluded.
+    const localRecords = inventory.getMovements()
+        .filter(record =>
+            String(record.movementType || '').toLowerCase() !== 'sale'
+        );
+
+    let saleRecords = [];
+
+    try {
+        const {
+            data: { user },
+            error: authError
+        } = await supabaseClient.auth.getUser();
+
+        if (authError || !user) {
+            throw new Error('Authentication required to load sale movements.');
         }
 
-        activityBody.innerHTML = records.map(record => `
+        const { data, error } = await supabaseClient
+            .from('nexodra_sales_inventory_movements')
+            .select(`
+                id,
+                owner_id,
+                sale_id,
+                product_id,
+                movement_type,
+                direction,
+                quantity,
+                previous_stock,
+                new_stock,
+                notes,
+                created_at
+            `)
+            .eq('owner_id', user.id)
+            .order('created_at', { ascending: false })
+            .limit(500);
+
+        if (error) throw error;
+
+        saleRecords = (data || []).map(record => {
+            const product = inventory.getProduct(record.product_id);
+
+            return {
+                id: record.id,
+                productId: record.product_id,
+
+                productName:
+                    product?.name ||
+                    product?.title ||
+                    'Product',
+
+                movementType: record.movement_type,
+                direction: record.direction,
+                quantity: record.quantity,
+                previousStock: record.previous_stock,
+                newStock: record.new_stock,
+
+                reference: record.sale_id,
+                reason: 'Confirmed sale',
+                notes: record.notes || '',
+
+                createdAt: record.created_at
+            };
+        });
+
+    } catch (error) {
+        console.error(
+            'P2-09: Could not load Supabase sale movements:',
+            error
+        );
+
+        if (requestNumber !== activityRenderRequest) return;
+
+        activityBody.innerHTML = `
             <tr>
-                <td>${escapeHTML(new Date(record.createdAt).toLocaleString())}</td>
-                <td>${escapeHTML(record.productName)}</td>
-                <td>${escapeHTML(record.movementType)}</td>
-                <td>${escapeHTML(record.direction)}</td>
-                <td>${Number(record.quantity)}</td>
-                <td>${Number(record.previousStock)}</td>
-                <td>${Number(record.newStock)}</td>
-                <td>${escapeHTML(record.reason)}</td>
+                <td colspan="8">
+                    Could not load sale movements.
+                    ${escapeHTML(error.message || 'Please try again.')}
+                </td>
             </tr>
-        `).join('');
+        `;
+
+        return;
     }
+
+    if (requestNumber !== activityRenderRequest) return;
+
+    const records = [
+        ...localRecords,
+        ...saleRecords
+    ].sort((a, b) =>
+        new Date(b.createdAt || 0) -
+        new Date(a.createdAt || 0)
+    );
+
+    const filteredRecords = records.filter(record => {
+        const searchableText = [
+            record.productName,
+            record.reason,
+            record.reference,
+            record.movementType,
+            record.notes
+        ].join(' ').toLowerCase();
+
+        return (
+            (!search || searchableText.includes(search)) &&
+            (!typeFilter || record.movementType === typeFilter)
+        );
+    });
+
+    if (!filteredRecords.length) {
+        activityBody.innerHTML = `
+            <tr>
+                <td colspan="8">
+                    No stock movements recorded yet.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    activityBody.innerHTML = filteredRecords.map(record => `
+        <tr>
+            <td>
+                ${escapeHTML(
+                    record.createdAt
+                        ? new Date(record.createdAt).toLocaleString()
+                        : '—'
+                )}
+            </td>
+
+            <td>${escapeHTML(record.productName || 'Product')}</td>
+            <td>${escapeHTML(record.movementType || '—')}</td>
+            <td>${escapeHTML(record.direction || '—')}</td>
+            <td>${Number(record.quantity) || 0}</td>
+            <td>${Number(record.previousStock) || 0}</td>
+            <td>${Number(record.newStock) || 0}</td>
+            <td>${escapeHTML(record.reason || record.notes || '—')}</td>
+        </tr>
+    `).join('');
+}
 
     function renderOverview() {
         const summary = inventory.getInventorySummary();
@@ -51926,8 +52991,9 @@ if (document.readyState === "loading") {
           Number(item.revenue || 0)
         ),
 
-        // Daily order-count series will be added separately.
-        orders: revenue.map(() => 0),
+        orders: revenue.map(item =>
+          Number(item.orders || 0)
+        ),
 
         channels: mappedChannels,
 

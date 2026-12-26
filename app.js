@@ -47875,27 +47875,22 @@ function showReportsHome() {
     };
 
     function getOfflineSales() {
-        const queue = readJSON(OFFLINE_SALES_KEY, []);
-        return Array.isArray(queue) ? queue : [];
-    }
+    const queue = readJSON(OFFLINE_SALES_KEY, []);
 
-    function getCachedSales() {
-        try {
-            const userId = api?.getUserId?.();
+    const currentUserId =
+        window.NEXODRA_AUTH_GATE?.getUserId?.() ||
+        api?.getUserId?.();
 
-            if (
-                userId &&
-                typeof loadNexodraSalesCache === 'function'
-            ) {
-                const cached = loadNexodraSalesCache(userId);
-                return Array.isArray(cached) ? cached : [];
-            }
-        } catch (error) {
-            console.warn('RPT-03: Sales cache unavailable:', error);
-        }
-
+    // Fail closed if the authenticated seller is unavailable.
+    if (!currentUserId || !Array.isArray(queue)) {
         return [];
     }
+
+    return queue.filter(sale =>
+        sale &&
+        String(sale.userId || '') === String(currentUserId)
+    );
+}
 
     function normaliseSale(sale) {
         const items = Array.isArray(sale.items) ? sale.items : [];
@@ -47949,24 +47944,27 @@ function showReportsHome() {
         });
     }
 
-    async function loadSalesRecords() {
+        async function loadSalesRecords() {
         let records = [
-            ...getCachedSales(),
+            ...(await getCachedSales()),
             ...getOfflineSales()
         ];
 
-        // Try the existing full-history loader when online.
-        // It uses the app's established seller-scoped sales query.
+        // Refresh the seller's complete sales history online.
         if (
             navigator.onLine &&
             typeof cacheAllSellerSales === 'function'
         ) {
             try {
                 await cacheAllSellerSales();
+
+                // Reload both localStorage and IndexedDB
+                // after the online refresh.
                 records = [
-                    ...getCachedSales(),
+                    ...(await getCachedSales()),
                     ...getOfflineSales()
                 ];
+
             } catch (error) {
                 console.warn(
                     'RPT-03: Could not refresh sales history. Showing cached records.',
@@ -52974,7 +52972,7 @@ if (document.readyState === "loading") {
           ? new Date(sale.date).toLocaleString()
           : "—",
         amount: Number(sale.amount || 0),
-        status: "Fulfilled"
+        status: String(sale.status || "Pending")
       }));
 
       const kpis = result.kpis || {};

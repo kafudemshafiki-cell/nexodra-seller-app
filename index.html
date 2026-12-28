@@ -1869,93 +1869,108 @@
 </section>
   
     <div class="app-container">
-        
-        <!-- App Top Bar -->
-<header class="app-header">
 
-<!-- =========================================
-     NEXODRA — RESPONSIVE MENU BUTTON
-     ========================================= -->
+<!-- NEXODRA — PREMIUM RESPONSIVE APP TOP BAR -->
+<header class="app-header nexodra-premium-header">
 
-<button
-    type="button"
-    id="nexodraMenuToggle"
-    class="nexodra-menu-toggle"
-    aria-label="Open navigation menu"
-    aria-controls="nexodraSideNav"
-    aria-expanded="false"
->
-    <i class="fa-solid fa-bars"></i>
-</button>
-  
-    <h1 id="screenTitle">Store</h1>
+    <!-- Brand -->
+    <a href="#" class="nexodra-topbar-brand" aria-label="Nexodra Home">
+        <img src="assets/nexodra-logo.png" alt="Nexodra">
+        <span>NEXODRA</span>
+    </a>
 
-  
-<!-- NEXODRA GLOBAL SEARCH -->
-<div class="nexodra-global-search" id="nexodraGlobalSearch">
-
-    <!-- Search icon: used on small screens -->
+    <!-- Navigation -->
     <button
         type="button"
-        id="nexodraGlobalSearchToggle"
-        class="nexodra-global-search-toggle"
-        aria-label="Open global search"
+        id="nexodraMenuToggle"
+        class="nexodra-menu-toggle"
+        aria-label="Open navigation menu"
+        aria-controls="nexodraSideNav"
         aria-expanded="false"
-        aria-controls="nexodraGlobalSearchInput"
     >
-        <i class="fa-solid fa-magnifying-glass"></i>
+        <i class="fa-solid fa-bars"></i>
     </button>
 
-    <!-- Search field -->
-    <div class="nexodra-global-search-field">
-        <i class="fa-solid fa-magnifying-glass"></i>
+    <h1 id="screenTitle">Store</h1>
 
-        <input
-            type="search"
-            id="nexodraGlobalSearchInput"
-            placeholder="Search products, orders, customers, suppliers..."
-            autocomplete="off"
-            aria-label="Search Nexodra records"
-        />
+    <!-- Global Search -->
+    <div class="nexodra-global-search" id="nexodraGlobalSearch">
 
         <button
             type="button"
-            id="nexodraGlobalSearchClear"
-            aria-label="Clear search"
-            hidden
+            id="nexodraGlobalSearchToggle"
+            class="nexodra-global-search-toggle"
+            aria-label="Open global search"
+            aria-expanded="false"
+            aria-controls="nexodraGlobalSearchInput"
         >
-            <i class="fa-solid fa-xmark"></i>
+            <i class="fa-solid fa-magnifying-glass"></i>
         </button>
+
+        <div class="nexodra-global-search-field">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="search"
+                id="nexodraGlobalSearchInput"
+                placeholder="Search products, orders, customers, suppliers..."
+                autocomplete="off"
+                aria-label="Search Nexodra records"
+            >
+
+            <button
+                type="button"
+                id="nexodraGlobalSearchClear"
+                aria-label="Clear search"
+                hidden
+            >
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
     </div>
 
-</div>
-<!-- END NEXODRA GLOBAL SEARCH -->
-
-  
-    <div class="header-right">
+    <!-- Header Actions -->
+    <div class="header-right nexodra-header-actions">
 
         <button
-    id="calculatorBtn"
-    class="icon-btn calc-btn"
-    aria-label="Open Calculator"
->
-    <i class="fa-solid fa-calculator"></i>
-</button>
-
+            type="button"
+            id="calculatorBtn"
+            class="icon-btn calc-btn"
+            aria-label="Open Calculator"
+        >
+            <i class="fa-solid fa-calculator"></i>
+        </button>
 
         <button
-    type="button"
-    class="icon-btn"
-    id="openNotificationsBtn"
-    aria-label="Notifications"
->
-    <i class="fa-regular fa-bell"></i>
-</button>
+            type="button"
+            class="icon-btn nexodra-header-notifications"
+            id="openNotificationsBtn"
+            aria-label="Notifications"
+        >
+            <i class="fa-regular fa-bell"></i>
+        </button>
+
+        <!-- Active Seller Profile -->
+        <button
+            type="button"
+            class="nexodra-header-profile"
+            aria-label="Active seller profile"
+        >
+            <span class="nexodra-header-profile-avatar">
+                <i class="fa-solid fa-store"></i>
+            </span>
+
+            <i class="fa-solid fa-chevron-down nexodra-header-profile-arrow"></i>
+        </button>
 
     </div>
 
 </header>
+<!-- END NEXODRA PREMIUM APP TOP BAR -->
 
+
+      
         <!-- Main Dynamic Screen Container -->
         <main class="app-body">
 
@@ -2053,7 +2068,13 @@
 
     <div class="store-qr-powered-by">
 
-        <span class="store-qr-powered-mark">◈</span>
+        <span class="store-qr-powered-mark">
+    <img
+        src="assets/nexodra-logo.png"
+        alt="Nexodra"
+        draggable="false"
+    >
+</span>
 
         <span>
             Powered by <strong>Nexodra</strong>
@@ -16288,8 +16309,12 @@
     <div class="nexodra-sidebar-header">
         <a href="#" class="nexodra-sidebar-brand" data-page="home">
             <span class="nexodra-brand-mark">
-                <i class="fa-solid fa-code"></i>
-            </span>
+    <img
+        src="assets/nexodra-logo.png"
+        alt="Nexodra logo"
+        draggable="false"
+    >
+</span>
 
             <span class="nexodra-brand-name">NEXODRA</span>
         </a>
@@ -16313,8 +16338,12 @@
         aria-label="Current workspace: Nexodra Studio"
     >
         <span class="nexodra-workspace-icon">
-            <i class="fa-solid fa-code"></i>
-        </span>
+    <img
+        src="assets/nexodra-logo.png"
+        alt="Nexodra logo"
+        draggable="false"
+    >
+</span>
 
         <span class="nexodra-workspace-details">
             <span class="nexodra-workspace-label">WORKSPACE</span>
@@ -16493,35 +16522,36 @@
     </section>
 
 
-    <!-- 6. USER PROFILE FOOTER -->
-    <div class="nexodra-sidebar-footer">
+    
+<!-- 6. ACTIVE SELLER PROFILE FOOTER -->
+<div class="nexodra-sidebar-footer" id="nexodraSidebarFooter">
 
-        <div class="nexodra-user-avatar">
-            JD
-        </div>
-
-        <div class="nexodra-user-details">
-            <span class="nexodra-user-name">
-                Jordan Davis
-            </span>
-
-            <span class="nexodra-user-role">
-                Workspace owner
-            </span>
-        </div>
-
-        <button
-            type="button"
-            class="nexodra-user-options"
-            id="nexodraUserOptions"
-            aria-label="User options"
-        >
-            <i class="fa-solid fa-ellipsis"></i>
-        </button>
-
+    <div class="nexodra-user-avatar" id="nexodraSellerAvatar">
+        <span id="nexodraSellerInitials">S</span>
     </div>
 
+    <div class="nexodra-user-details">
+        <span class="nexodra-user-name" id="nexodraSellerName">
+            Loading seller...
+        </span>
+
+        <span class="nexodra-user-role" id="nexodraSellerRole">
+            Active seller
+        </span>
+    </div>
+
+    <button
+        type="button"
+        class="nexodra-user-options"
+        id="nexodraUserOptions"
+        aria-label="User options"
+    >
+        <i class="fa-solid fa-ellipsis"></i>
+    </button>
+
+</div>
 </aside>
+
 
 <!-- End NEXODRA Sidebar -->
 

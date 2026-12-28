@@ -209,6 +209,15 @@ function canRestoreSeller(user) {
         return false;
     }
 
+    // Never restore a session after deliberate sign-out.
+    if (hasExplicitSignOut()) {
+        console.warn(
+            'SR-01 — Offline restoration blocked by explicit sign-out.'
+        );
+
+        return false;
+    }
+
     try {
 
         const savedRecord = JSON.parse(
@@ -217,16 +226,36 @@ function canRestoreSeller(user) {
             ) || 'null'
         );
 
+        const now = Date.now();
+
         const maximumAge =
             30 * 24 * 60 * 60 * 1000;
 
-        return !!(
-            savedRecord &&
-            savedRecord.role === 'seller' &&
-            savedRecord.userId === user.id &&
-            Number.isFinite(savedRecord.verifiedAt) &&
-            Date.now() - savedRecord.verifiedAt <= maximumAge
-        );
+        if (
+            !savedRecord ||
+            savedRecord.role !== 'seller' ||
+            savedRecord.userId !== user.id ||
+            !Number.isFinite(savedRecord.verifiedAt)
+        ) {
+            return false;
+        }
+
+        const verificationAge =
+            now - savedRecord.verifiedAt;
+
+        // Reject future timestamps and expired records.
+        if (
+            verificationAge < 0 ||
+            verificationAge > maximumAge
+        ) {
+            console.warn(
+                'SR-01 — Remembered Seller verification expired or invalid.'
+            );
+
+            return false;
+        }
+
+        return true;
 
     } catch (error) {
 
@@ -256,14 +285,72 @@ function clearRememberedSeller() {
     }
 }
 
+function markExplicitSignOut() {
+    try {
+        localStorage.setItem(
+            'NEXODRA_EXPLICIT_SIGN_OUT',
+            'true'
+        );
+
+        clearRememberedSeller();
+        return true;
+
+    } catch (error) {
+        console.error(
+            'SR-01 — Could not save explicit sign-out marker.',
+            error
+        );
+
+        return false;
+    }
+}
+
+function hasExplicitSignOut() {
+    try {
+        return localStorage.getItem(
+            'NEXODRA_EXPLICIT_SIGN_OUT'
+        ) === 'true';
+
+    } catch (error) {
+        console.error(
+            'SR-01 — Could not read explicit sign-out marker.',
+            error
+        );
+
+        // Fail closed if the sign-out state cannot be checked.
+        return true;
+    }
+}
+
+function clearExplicitSignOut() {
+    try {
+        localStorage.removeItem(
+            'NEXODRA_EXPLICIT_SIGN_OUT'
+        );
+
+        return true;
+
+    } catch (error) {
+        console.error(
+            'SR-01 — Could not clear explicit sign-out marker.',
+            error
+        );
+
+        return false;
+    }
+}
+  
 return {
     lock,
     setOffline,
     setVerified,
 
     rememberSeller,
-    canRestoreSeller,
-    clearRememberedSeller,
+canRestoreSeller,
+clearRememberedSeller,
+markExplicitSignOut,
+hasExplicitSignOut,
+clearExplicitSignOut,
 
     getMode: () => mode,
     getUserId: () => userId,
@@ -22732,15 +22819,13 @@ function applyMainStoreProfileImage(url) {
 
     const targets = [
 
-        document.querySelector(
-            '.store-avatar'
-        ),
+    document.querySelector('.store-avatar'),
 
-        document.querySelector(
-            '.profile-avatar'
-        )
+    document.querySelector('.profile-avatar'),
 
-    ];
+    document.querySelector('.nexodra-header-profile-avatar')
+
+];
 
 
     targets.forEach(
@@ -25752,7 +25837,20 @@ if (!data.session) {
     return;
 }
 
+// A successful new login cancels the previous sign-out state.
+if (
+    !window.NEXODRA_SESSION_MODE?.clearExplicitSignOut()
+) {
+    loginMessage.textContent =
+        'Your login succeeded, but this device could not update its saved session state. Please try again.';
 
+    await supabaseClient.auth.signOut();
+    window.NEXODRA_AUTH_GATE.pause();
+    window.NEXODRA_SESSION_MODE?.lock();
+
+    return;
+}
+          
 // =========================================
 // AUTHENTICATION — IDENTIFY ACCOUNT TYPE
 // =========================================
@@ -25808,8 +25906,22 @@ console.log(
     data.session.user.id
 );
 
+}
 
+// Clear the previous sign-out marker only after
+// the account's role and access have been verified.
+if (
+    !window.NEXODRA_SESSION_MODE?.clearExplicitSignOut()
+) {
+    loginMessage.textContent =
+        'Your account could not complete session setup. Please try signing in again.';
 
+    window.NEXODRA_AUTH_GATE.pause();
+    window.NEXODRA_SESSION_MODE?.lock();
+
+    await supabaseClient.auth.signOut();
+
+    return;
 }
 
 /* =========================================
@@ -26084,15 +26196,20 @@ console.info(
                 break;
             }
 
-            // Do not delay normal online error handling.
-            if (navigator.onLine) {
-                break;
-            }
+            // Retry temporary session-read failures
+// regardless of the device's connection status.
+if (attempt === 3) {
+    break;
+}
 
-            // Final attempt: let the existing offline fallback handle it.
-            if (attempt === 3) {
-                break;
-            }
+console.warn(
+    `SR-01 — Session read attempt ${attempt} failed. Retrying.`,
+    error
+);
+
+await new Promise(resolve =>
+    setTimeout(resolve, 400)
+);
 
             console.warn(
                 `SR-01 — Offline session read attempt ${attempt} failed. Retrying locally.`,
@@ -26185,8 +26302,11 @@ if (!session || !session.user) {
 
 }
 
-        // No active Supabase session
-if (!session) {
+     // No active session, or a deliberate previous sign-out.
+if (
+    !session ||
+    window.NEXODRA_SESSION_MODE?.hasExplicitSignOut()
+) {   
 
     const rememberedLogin =
         localStorage.getItem(
@@ -26582,54 +26702,95 @@ completeNexodraStartup();
 
        catch(error) {
 
-        console.error(
-            "Unexpected session error:",
-            error
+    console.error(
+        "Unexpected session error:",
+        error
+    );
+
+    // SR-03 — A deliberate logout is not a
+    // failed session restoration.
+    if (
+        window.NEXODRA_SESSION_MODE?.hasExplicitSignOut()
+    ) {
+
+        console.warn(
+            'SR-03 — Explicit logout detected. Opening login without session restoration.'
         );
 
+        // Keep all authenticated access locked.
+        window.NEXODRA_AUTH_GATE.pause();
+        window.NEXODRA_SESSION_MODE?.lock();
+
+        // Remove any stale session-retry button.
+        document
+            .getElementById('nexodraSessionRetryButton')
+            ?.remove();
+
+        // Clear the misleading session error.
         const authMessage =
             document.getElementById('loginMessage');
 
         if (authMessage) {
-            authMessage.textContent =
-                'Your saved session could not be verified. Please check your connection and retry.';
+            authMessage.textContent = '';
         }
 
+        // Display the normal login screen.
         const authScreen =
             document.getElementById('authScreen');
 
         if (authScreen) {
-
-            let retryButton =
-                document.getElementById('nexodraSessionRetryButton');
-
-            if (!retryButton) {
-
-                retryButton = document.createElement('button');
-
-                retryButton.id =
-                    'nexodraSessionRetryButton';
-
-                retryButton.type = 'button';
-                retryButton.textContent = 'Retry Session';
-
-                retryButton.style.marginTop = '12px';
-                retryButton.style.padding = '12px 20px';
-                retryButton.style.borderRadius = '8px';
-                retryButton.style.cursor = 'pointer';
-
-                retryButton.addEventListener(
-                    'click',
-                    () => window.location.reload()
-                );
-
-                authScreen.appendChild(retryButton);
-            }
+            authScreen.classList.add('active');
         }
 
         completeNexodraStartup();
+        return;
+    }
 
-    } 
+    // Normal error handling for genuine
+    // session restoration failures.
+    const authMessage =
+        document.getElementById('loginMessage');
+
+    if (authMessage) {
+        authMessage.textContent =
+            'Your saved session could not be verified. Please check your connection and retry.';
+    }
+
+    const authScreen =
+        document.getElementById('authScreen');
+
+    if (authScreen) {
+
+        let retryButton =
+            document.getElementById('nexodraSessionRetryButton');
+
+        if (!retryButton) {
+
+            retryButton = document.createElement('button');
+
+            retryButton.id =
+                'nexodraSessionRetryButton';
+
+            retryButton.type = 'button';
+            retryButton.textContent = 'Retry Session';
+
+            retryButton.style.marginTop = '12px';
+            retryButton.style.padding = '12px 20px';
+            retryButton.style.borderRadius = '8px';
+            retryButton.style.cursor = 'pointer';
+
+            retryButton.addEventListener(
+                'click',
+                () => window.location.reload()
+            );
+
+            authScreen.appendChild(retryButton);
+        }
+    }
+
+    completeNexodraStartup();
+
+}
 
 
 });
@@ -26740,7 +26901,19 @@ document.addEventListener('DOMContentLoaded', () => {
         'ODROP AUTH R1 — Local remember login cleared.'
     );
 
+  // Record deliberate logout before the network request.
+if (
+    !window.NEXODRA_SESSION_MODE?.markExplicitSignOut()
+) {
+    console.error(
+        'SR-01 — Logout marker could not be saved.'
+    );
 
+    return;
+}
+
+window.NEXODRA_AUTH_GATE.pause();
+window.NEXODRA_SESSION_MODE?.lock();
     /* =========================================
        SIGN OUT FROM SUPABASE
     ========================================= */
@@ -37539,6 +37712,14 @@ if (holdSaleButton) {
                     if (typeof ODROP_REMEMBER_EMAIL_KEY !== 'undefined') {
                         localStorage.removeItem(ODROP_REMEMBER_EMAIL_KEY);
                     }
+
+                  if (
+    !window.NEXODRA_SESSION_MODE?.markExplicitSignOut()
+) {
+    throw new Error(
+        'Could not save the explicit sign-out state.'
+    );
+}
 
                     const { error } =
                         await supabaseClient.auth.signOut();
@@ -53003,8 +53184,16 @@ if (document.readyState === "loading") {
 
         products: mappedProducts,
         recentOrders: mappedRecentSales,
-        activities: []
+       
+                activities: []
       });
+
+      // Hide the sample-data notice only after live data loads successfully.
+      const demoNote = $(".nx-demo-note");
+
+      if (demoNote) {
+        demoNote.style.display = "none";
+      }
 
       const profitElement = $("#nx-profit");
 
@@ -56498,3 +56687,105 @@ root.addEventListener('click', async event => {
 
 })();
 
+
+/* =========================================
+   NEXODRA — ACTIVE SELLER SIDEBAR IDENTITY
+========================================= */
+
+(async function loadNexodraSidebarSellerIdentity() {
+
+    try {
+
+        const authGate = window.NEXODRA_AUTH_GATE;
+
+        if (!authGate) {
+            console.warn('Sidebar identity: Auth gate unavailable.');
+            return;
+        }
+
+        const user = await authGate.wait();
+
+        if (!user || !user.id) return;
+
+        const { data: store, error } = await supabaseClient
+            .from('stores')
+            .select('name, profile_image_url')
+            .eq('owner_id', user.id)
+            .maybeSingle();
+
+        if (error) {
+            console.error('Sidebar seller identity:', error);
+            return;
+        }
+
+        const nameElement =
+            document.getElementById('nexodraSellerName');
+
+        const avatarElement =
+            document.getElementById('nexodraSellerAvatar');
+
+        const roleElement =
+            document.getElementById('nexodraSellerRole');
+
+        if (!nameElement || !avatarElement) return;
+
+        const sellerName =
+            store?.name ||
+            user.user_metadata?.full_name ||
+            user.email?.split('@')[0] ||
+            'My Business';
+
+        nameElement.textContent = sellerName;
+
+        if (roleElement) {
+            roleElement.textContent = 'Active seller';
+        }
+
+        const initials = sellerName
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word.charAt(0).toUpperCase())
+            .join('');
+
+        avatarElement.innerHTML = '';
+
+        if (store?.profile_image_url) {
+
+            const image = document.createElement('img');
+
+            image.src = store.profile_image_url;
+            image.alt = sellerName + ' logo';
+
+            image.onerror = function () {
+                avatarElement.innerHTML = '';
+                const fallback = document.createElement('span');
+                fallback.textContent = initials || 'S';
+                avatarElement.appendChild(fallback);
+            };
+
+            avatarElement.appendChild(image);
+
+        } else {
+
+            const fallback = document.createElement('span');
+            fallback.textContent = initials || 'S';
+            avatarElement.appendChild(fallback);
+
+        }
+
+        console.log(
+            'NEXODRA SIDEBAR: Active seller identity loaded.',
+            sellerName
+        );
+
+    } catch (error) {
+
+        console.error(
+            'NEXODRA SIDEBAR IDENTITY ERROR:',
+            error
+        );
+
+    }
+
+})();

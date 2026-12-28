@@ -33,44 +33,72 @@
 </head>
 <body>
 
-  <!-- =========================================
-     C8-A — NEXODRA STARTUP SPLASH
+<!-- =========================================
+     C8-A — NEXODRA PREMIUM STARTUP EXPERIENCE
      ========================================= -->
 
 <div
     id="nexodraStartupSplash"
     class="nexodra-startup-splash"
-    aria-label="Nexodra"
+    aria-label="Nexodra starting"
+    role="status"
 >
 
+    <!-- Ambient background lights -->
+    <div
+        class="nexodra-splash-ambient"
+        aria-hidden="true"
+    >
+        <span class="nexodra-ambient-orb orb-blue"></span>
+        <span class="nexodra-ambient-orb orb-green"></span>
+    </div>
+
+    <!-- Central brand experience -->
     <div class="nexodra-startup-content">
 
+        <!-- Animated Nexodra logo -->
         <div class="nexodra-startup-logo">
-            <i class="fa-solid fa-store"></i>
+
+            <div class="nexodra-logo-aura"></div>
+
+            <img
+                src="assets/nexodra-logo.png"
+                alt=""
+                draggable="false"
+            >
+
+            <div class="nexodra-logo-shine"></div>
+
         </div>
 
+        <!-- Brand name -->
         <div class="nexodra-startup-brand">
             NEXODRA
         </div>
 
+        <!-- Brand tagline -->
         <div class="nexodra-startup-tagline">
             Manage. Sell. Grow.
         </div>
 
+        <!-- Premium loading beam -->
         <div
             class="nexodra-startup-loader"
             aria-hidden="true"
         >
             <span></span>
-            <span></span>
-            <span></span>
         </div>
 
     </div>
 
+    <!-- Bottom brand signature -->
+    <div class="nexodra-splash-footer">
+        YOUR BUSINESS. YOUR GROWTH.
+    </div>
+
 </div>
 
-<!-- END C8-A STARTUP SPLASH -->
+<!-- END C8-A PREMIUM STARTUP EXPERIENCE -->
 
 <!-- =========================================
      CUSTOMER PUBLIC STORE

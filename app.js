@@ -4998,6 +4998,116 @@ console.log(
 updateStoreSalesCard();
 
 // =========================================
+// STORE OVERVIEW — SHARED BACKEND SALES DATA
+// =========================================
+
+window.__nexodraStoreSummaryRequests =
+    window.__nexodraStoreSummaryRequests || {};
+
+async function loadStoreSalesSummary(period = 'month') {
+
+    const cached =
+        window.__nexodraStoreSummaryRequests[period];
+
+    // Allow the sales card and graph to share one request.
+    if (
+        cached &&
+        Date.now() - cached.createdAt < 2500
+    ) {
+        return cached.promise;
+    }
+
+    const requestPromise = (async () => {
+
+        if (typeof NEXODRA_API_URL === 'undefined') {
+            throw new Error('Nexodra API URL is unavailable.');
+        }
+
+        const {
+            data: { session },
+            error: sessionError
+        } = await supabaseClient.auth.getSession();
+
+        if (sessionError) {
+            throw sessionError;
+        }
+
+        if (!session?.access_token) {
+            throw new Error('Authenticated session unavailable.');
+        }
+
+        const range = getSalesPeriodRange(period);
+
+        if (!range) {
+            throw new Error('Invalid Store Overview period.');
+        }
+
+        const params = new URLSearchParams();
+
+        if (range.startDate) {
+            params.set(
+                'start',
+                range.startDate.toISOString()
+            );
+        }
+
+        if (range.endDate) {
+            params.set(
+                'end',
+                range.endDate.toISOString()
+            );
+        }
+
+        const queryString = params.toString();
+
+        const endpoint =
+            `${NEXODRA_API_URL}/store/sales-summary` +
+            (queryString ? `?${queryString}` : '');
+
+        const response = await fetch(endpoint, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${session.access_token}`
+            }
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.detail || 'Store sales request failed.'
+            );
+        }
+
+        if (
+            !result.summary ||
+            !Array.isArray(result.revenue)
+        ) {
+            throw new Error('Invalid Store Overview sales response.');
+        }
+
+        return result;
+
+    })();
+
+    window.__nexodraStoreSummaryRequests[period] = {
+        createdAt: Date.now(),
+        promise: requestPromise
+    };
+
+    try {
+        return await requestPromise;
+
+    } catch (error) {
+
+        delete window.__nexodraStoreSummaryRequests[period];
+
+        throw error;
+    }
+}
+
+
+// =========================================
 // BRICK STORE SALES 1 — STORE SALES CARD
 // =========================================
 
@@ -5007,325 +5117,80 @@ async function updateStoreSalesCard() {
         'BRICK STORE SALES 1 — Updating store sales card...'
     );
 
-
     const salesElement =
-        document.getElementById(
-            'overviewSales'
-        );
+        document.getElementById('overviewSales');
 
     const statusElement =
-        document.getElementById(
-            'salesStatus'
-        );
-
+        document.getElementById('salesStatus');
 
     if (!salesElement) {
-
         console.error(
             'BRICK STORE SALES 1 — overviewSales not found.'
         );
-
         return;
     }
 
-// =====================================
-// LOAD SELECTED PERIOD SALES
-// =====================================
+    const period =
+        window.nexodraSelectedSalesPeriod || 'month';
 
-const period =
-    window.nexodraSelectedSalesPeriod || 'month';
+    try {
 
-const sales =
-    await loadSellerSales(period);
+        const result =
+            await loadStoreSalesSummary(period);
 
-    // =====================================
-    // CALCULATE MONTHLY REVENUE
-    // =====================================
+        // Ignore an outdated response if the user changed periods.
+        if (
+            period !==
+            (window.nexodraSelectedSalesPeriod || 'month')
+        ) {
+            return;
+        }
 
-    const revenue =
-        (sales || []).reduce(
-            (total, sale) => {
+        const revenue =
+            Number(result.summary.revenue) || 0;
 
-                return total +
-                    Number(
-                        sale.total || 0
-                    );
+        const salesCount =
+            Number(result.summary.sales_count) || 0;
 
-            },
-            0
-        );
+        salesElement.textContent =
+            formatCurrency(revenue);
 
+        if (statusElement) {
 
-    // =====================================
-    // UPDATE SALES CARD
-    // =====================================
-
-    salesElement.textContent =
-    formatCurrency(revenue);
-
-
-    if (statusElement) {
-
-        if (sales && sales.length > 0) {
-
-const periodLabels = {
-    today: 'today',
-    week: 'this week',
-    month: 'this month',
-    last3: 'in the last 3 months',
-    last6: 'in the last 6 months',
-    year: 'this year',
-    last12: 'in the last 12 months',
-    all: 'in total'
-};
-
-statusElement.textContent =
-    `${sales.length} sale${sales.length === 1 ? '' : 's'} ${periodLabels[period] || 'in this period'}`;
-
-
-        } else {
+            const periodLabels = {
+                today: 'today',
+                week: 'this week',
+                month: 'this month',
+                last3: 'in the last 3 months',
+                last6: 'in the last 6 months',
+                year: 'this year',
+                last12: 'in the last 12 months',
+                all: 'in total'
+            };
 
             statusElement.textContent =
-                'No sales yet';
-
+                salesCount > 0
+                    ? `${salesCount} sale${salesCount === 1 ? '' : 's'} ${periodLabels[period] || 'in this period'}`
+                    : 'No sales yet';
         }
 
-    }
-
-
-    console.log(
-        'BRICK STORE SALES 1 — Store sales card updated:',
-        {
-            revenue: revenue,
-            transactions: sales
-                ? sales.length
-                : 0
-        }
-    );
-
-}
-
-// =========================================
-// BRICK SALES OVERVIEW 2 — SUMMARY CARDS
-// =========================================
-
-async function loadSalesOverview() {
-
-    console.log(
-        'SALES OVERVIEW FUNCTION STARTED'
-    );
-
-
-    // =====================================
-    // LOAD MONTHLY SALES
-    // =====================================
-
-    const sales =
-        await loadSellerSales('month');
-
-
-    console.log(
-        'SALES OVERVIEW — Sales loaded:',
-        sales
-    );
-
-
-    // =====================================
-    // CALCULATE SUMMARY
-    // =====================================
-
-    const transactions =
-        sales.length;
-
-
-    const itemsSold =
-        sales.reduce(
-            (total, sale) => {
-
-                return total +
-                    Number(
-                        sale.items_count || 0
-                    );
-
-            },
-            0
+        console.log(
+            'BRICK STORE SALES 1 — Backend summary loaded:',
+            {
+                revenue,
+                salesCount,
+                period
+            }
         );
 
+    } catch (error) {
 
-    const revenue =
-        sales.reduce(
-            (total, sale) => {
-
-                return total +
-                    Number(
-                        sale.total || 0
-                    );
-
-            },
-            0
+        console.error(
+            'BRICK STORE SALES 1 — Backend loading failed:',
+            error
         );
-
-
-    // =====================================
-    // FIND SALES OVERVIEW ELEMENTS
-    // =====================================
-
-    const revenueElement =
-        document.getElementById(
-            'analyticsRevenue'
-        );
-
-
-    const transactionsElement =
-        document.getElementById(
-            'analyticsTransactions'
-        );
-
-
-    const itemsElement =
-        document.getElementById(
-            'analyticsItemsSold'
-        );
-
-
-    const graphTotalElement =
-        document.getElementById(
-            'analyticsGraphTotal'
-        );
-
-
-    // =====================================
-    // UPDATE REVENUE
-    // =====================================
-
-    if (revenueElement) {
-
-        revenueElement.textContent =
-    formatCurrency(revenue);
 
     }
-
-
-    // =====================================
-    // UPDATE TRANSACTIONS
-    // =====================================
-
-    if (transactionsElement) {
-
-        transactionsElement.textContent =
-            transactions;
-
-    }
-
-
-    // =====================================
-    // UPDATE ITEMS SOLD
-    // =====================================
-
-    if (itemsElement) {
-
-        itemsElement.textContent =
-            itemsSold;
-
-    }
-
-
-    // =====================================
-    // UPDATE GRAPH TOTAL
-    // =====================================
-
-    if (graphTotalElement) {
-
-        graphTotalElement.textContent =
-    formatCurrency(revenue);
-
-    }
-
-
-    // =====================================
-    // DEBUG
-    // =====================================
-
-    console.log(
-        'SALES OVERVIEW — Summary calculated:',
-        {
-            revenue: revenue,
-            transactions: transactions,
-            itemsSold: itemsSold
-        }
-    );
-
-    // Load the complete history from the all-history IndexedDB cache.
-  const historyUserId =
-      window.NEXODRA_AUTH_GATE.getUserId();
-
-  const allHistorySales =
-      await loadNexodraSalesBatchFromIndexedDB(historyUserId);
-
-  renderSalesHistory(allHistorySales);
-
-/* =========================================================
-   BRICK 2 — CONNECT REAL SALES TO REVENUE CHART
-   ========================================================= */
-
-console.log(
-  'BRICK 2 — Updating Revenue chart with Supabase sales:',
-  sales.length
-);
-
-try {
-
-  const revenueCanvas =
-    document.getElementById('revenueChart');
-
-  if (revenueCanvas) {
-
-    const chartData =
-      prepareRevenueChartData(sales, '30d');
-
-    console.log(
-      'BRICK 2 — Prepared Revenue chart data:',
-      chartData
-    );
-
-    updateRevenueChart(
-      revenueCanvas,
-      chartData
-    );
-
-    // Update the Total Revenue display using real sales.
-const totalRevenueDisplay = document.querySelector(
-  "#totalRevenueDisplay"
-);
-
-if (totalRevenueDisplay) {
-  const totalRevenue = (sales || []).reduce((total, sale) => {
-    return total + (Number(sale.total) || 0);
-  }, 0);
-
-  totalRevenueDisplay.textContent = formatCurrency(totalRevenue);
-
-  console.log("BRICK 6 — Total Revenue updated:", totalRevenue);
-}
-
-  } else {
-
-    console.warn(
-      'BRICK 2 — Revenue chart canvas not found.'
-    );
-
-  }
-
-} catch (error) {
-
-  console.error(
-    'BRICK 2 — Revenue chart update failed:',
-    error
-  );
-
-}
-
-
 }
 
 
@@ -26249,6 +26114,65 @@ await new Promise(resolve =>
         error
     );
 
+    // SR-05 — SAFE LOCAL SESSION DIAGNOSTICS
+// Diagnostic only: never grants access or changes authentication.
+
+try {
+    const supabaseStorageKey =
+        'sb-iysidtzvxqnjfxzhbkxw-auth-token';
+
+    const rawSavedSession =
+        localStorage.getItem(supabaseStorageKey);
+
+    let savedSession = null;
+
+    if (rawSavedSession) {
+        savedSession = JSON.parse(rawSavedSession);
+    }
+
+    const savedSellerRecord = JSON.parse(
+        localStorage.getItem(
+            'NEXODRA_LAST_VERIFIED_SELLER'
+        ) || 'null'
+    );
+
+    const savedUserId =
+        savedSession?.user?.id || null;
+
+    const savedExpiry =
+        Number(savedSession?.expires_at || 0);
+
+    const accessTokenExpired =
+        savedExpiry > 0
+            ? savedExpiry * 1000 <= Date.now()
+            : null;
+
+    console.warn(
+        'SR-05 — Local session diagnostic:',
+        {
+            deviceOnline: navigator.onLine,
+            supabaseStorageFound: !!rawSavedSession,
+            savedSessionParsed: !!savedSession,
+            savedUserFound: !!savedUserId,
+            accessTokenPresent: !!savedSession?.access_token,
+            refreshTokenPresent: !!savedSession?.refresh_token,
+            accessTokenExpired,
+            rememberedSellerFound: !!savedSellerRecord,
+            rememberedSellerMatchesSavedUser:
+                !!savedUserId &&
+                savedSellerRecord?.userId === savedUserId,
+            sessionReturnedAlongsideError:
+                !!data?.session?.user?.id
+        }
+    );
+
+} catch (diagnosticError) {
+    console.error(
+        'SR-05 — Local session diagnostic failed:',
+        diagnosticError
+    );
+}
+
     // BRICK 1 — OFFLINE SESSION RECOVERY
     if (!navigator.onLine) {
 
@@ -26991,813 +26915,257 @@ async function updateStoreCardSalesGraph() {
 
     if (!svg) return;
 
-
-    /* -----------------------------------------
-       Get the SAME sales data used by the app
-       ----------------------------------------- */
-
     const period =
-    window.nexodraSelectedSalesPeriod || 'month';
+        window.nexodraSelectedSalesPeriod || 'month';
 
-const sales =
-    await loadSellerSales(period);
+    try {
 
+        const result =
+            await loadStoreSalesSummary(period);
 
-    /* -----------------------------------------
-       Make sure we have usable data
-       ----------------------------------------- */
+        // Ignore old results after a period change.
+        if (
+            period !==
+            (window.nexodraSelectedSalesPeriod || 'month')
+        ) {
+            return;
+        }
 
-    if (
-        !Array.isArray(sales) ||
-        sales.length === 0
-    ) {
+        const dailySales = result.revenue;
 
-        svg.innerHTML = '';
+        const values = dailySales.map(day =>
+    Math.max(0, Number(day.revenue) || 0)
+);
 
-        return;
+// Remove trailing days with no sales.
+// Preserve zero-sales days between actual sales.
+while (
+    values.length > 1 &&
+    values[values.length - 1] === 0
+) {
+    values.pop();
+}
+      
 
-    }
+        // =====================================
+        // FULL SVG DIMENSIONS
+        // =====================================
 
+        const width = 1000;
+        const height = 320;
 
-    /* -----------------------------------------
-       Use the REAL "total" field
-       from the sales table
-       ----------------------------------------- */
+        const left = 12;
+        const right = 12;
+        const top = 24;
+        const bottom = 292;
 
-    const values =
-        sales
-            .map(sale =>
-                Number(sale.total)
-            )
-            .filter(value =>
-                Number.isFinite(value)
-            );
+        const graphHeight = bottom - top;
+        const graphWidth = width - left - right;
 
+        // =====================================
+        // RESPONSIVE REVENUE SCALE
+        // =====================================
 
-    if (values.length === 0) {
+        const highestRevenue =
+            Math.max(0, ...values);
 
-        svg.innerHTML = '';
+        const scaleMaximum =
+            highestRevenue > 0
+                ? highestRevenue * 1.12
+                : 1;
 
-        return;
+        // =====================================
+        // BUILD DAILY DATA POINTS
+        // =====================================
 
-    }
+        let points = [];
 
+        if (values.length === 1) {
 
-    /* -----------------------------------------
-       Graph dimensions
-       ----------------------------------------- */
+            const y =
+                bottom -
+                (values[0] / scaleMaximum) * graphHeight;
 
-    const width = 1000;
-    const height = 82;
+            points = [
+                { x: left, y },
+                { x: width - right, y }
+            ];
 
-    const topPadding = 8;
-    const bottomPadding = 8;
+        } else if (values.length > 1) {
 
-    const graphHeight =
-        height -
-        topPadding -
-        bottomPadding;
-
-
-    /* -----------------------------------------
-       Find min / max
-       ----------------------------------------- */
-
-    const max =
-        Math.max(...values);
-
-    const min =
-        Math.min(...values);
-
-    const range =
-        max - min || 1;
-
-
-    /* -----------------------------------------
-       Create points
-       ----------------------------------------- */
-
-    const points =
-        values.map(
-            (value, index) => {
+            points = values.map((value, index) => {
 
                 const x =
-                    values.length === 1
-                        ? width / 2
-                        : (
-                            index /
-                            (values.length - 1)
-                        ) * width;
-
-
-                const normalized =
-                    (value - min) /
-                    range;
-
+                    left +
+                    (index / (values.length - 1)) *
+                    graphWidth;
 
                 const y =
-                    height -
-                    bottomPadding -
-                    (
-                        normalized *
-                        graphHeight
-                    );
+                    bottom -
+                    (value / scaleMaximum) *
+                    graphHeight;
 
+                return { x, y };
 
-                return {
-                    x,
-                    y
-                };
+            });
 
-            }
-        );
+        }
 
+        // =====================================
+        // BUILD SMOOTH LINE
+        // =====================================
 
-    /* -----------------------------------------
-       Create smooth line
-       ----------------------------------------- */
+        let linePath = '';
 
-    let linePath = '';
+        if (points.length > 0) {
 
+            linePath =
+                `M ${points[0].x} ${points[0].y}`;
 
-    points.forEach(
-        (point, index) => {
+            for (let index = 1; index < points.length; index++) {
 
-            if (index === 0) {
+                const previous = points[index - 1];
+                const current = points[index];
+
+                const controlX =
+                    (previous.x + current.x) / 2;
 
                 linePath +=
-                    `M ${point.x} ${point.y}`;
-
-                return;
-
+                    ` C ${controlX} ${previous.y},` +
+                    ` ${controlX} ${current.y},` +
+                    ` ${current.x} ${current.y}`;
             }
 
-
-            const previous =
-                points[index - 1];
-
-
-            const controlX =
-                (
-                    previous.x +
-                    point.x
-                ) / 2;
-
-
-            linePath +=
-                ` C ${controlX} ${previous.y},
-                  ${controlX} ${point.y},
-                  ${point.x} ${point.y}`;
-
-        }
-    );
-
-
-    /* -----------------------------------------
-       Create filled area
-       ----------------------------------------- */
-
-    const areaPath =
-        linePath +
-        ` L ${width} ${height}` +
-        ` L 0 ${height} Z`;
-
-
-    /* -----------------------------------------
-       Clear old graph
-       ----------------------------------------- */
-
-    svg.innerHTML = '';
-
-
-    /* =========================================
-       SVG DEFINITIONS
-       ========================================= */
-
-    const defs =
-        document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'defs'
-        );
-
-
-    const gradient =
-        document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'linearGradient'
-        );
-
-
-    gradient.setAttribute(
-        'id',
-        'storeSalesAreaGradient'
-    );
-
-    gradient.setAttribute(
-        'x1',
-        '0'
-    );
-
-    gradient.setAttribute(
-        'y1',
-        '0'
-    );
-
-    gradient.setAttribute(
-        'x2',
-        '0'
-    );
-
-    gradient.setAttribute(
-        'y2',
-        '1'
-    );
-
-
-    const topStop =
-        document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'stop'
-        );
-
-
-    topStop.setAttribute(
-        'offset',
-        '0%'
-    );
-
-    topStop.setAttribute(
-        'stop-color',
-        '#4ade80'
-    );
-
-    topStop.setAttribute(
-        'stop-opacity',
-        '0.28'
-    );
-
-
-    const bottomStop =
-        document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'stop'
-        );
-
-
-    bottomStop.setAttribute(
-        'offset',
-        '100%'
-    );
-
-    bottomStop.setAttribute(
-        'stop-color',
-        '#4ade80'
-    );
-
-    bottomStop.setAttribute(
-        'stop-opacity',
-        '0'
-    );
-
-
-    gradient.appendChild(
-        topStop
-    );
-
-    gradient.appendChild(
-        bottomStop
-    );
-
-    defs.appendChild(
-        gradient
-    );
-
-  /* =========================================
-   SOFT GRAPH GLOW FILTER
-   ========================================= */
-
-const glowFilter =
-    document.createElementNS(
-        'http://www.w3.org/2000/svg',
-        'filter'
-    );
-
-glowFilter.setAttribute(
-    'id',
-    'storeSalesGraphGlow'
-);
-
-glowFilter.setAttribute(
-    'x',
-    '-50%'
-);
-
-glowFilter.setAttribute(
-    'y',
-    '-100%'
-);
-
-glowFilter.setAttribute(
-    'width',
-    '200%'
-);
-
-glowFilter.setAttribute(
-    'height',
-    '300%'
-);
-
-
-const blur =
-    document.createElementNS(
-        'http://www.w3.org/2000/svg',
-        'feGaussianBlur'
-    );
-
-blur.setAttribute(
-    'stdDeviation',
-    '3.5'
-);
-
-
-glowFilter.appendChild(
-    blur
-);
-
-defs.appendChild(
-    glowFilter
-);
-
-    svg.appendChild(
-        defs
-    );
-
-
-    /* =========================================
-       GREEN FILLED AREA
-       ========================================= */
-
-    const area =
-        document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'path'
-        );
-
-
-    area.setAttribute(
-        'd',
-        areaPath
-    );
-
-    area.setAttribute(
-        'fill',
-        'url(#storeSalesAreaGradient)'
-    );
-
-    svg.appendChild(
-        area
-    );
-
-
-    /* =========================================
-       MAIN GREEN SALES LINE
-       ========================================= */
-
-    const line =
-        document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'path'
-        );
-
-
-    line.setAttribute(
-        'd',
-        linePath
-    );
-
-    line.setAttribute(
-        'fill',
-        'none'
-    );
-
-    line.setAttribute(
-        'stroke',
-        '#4ade80'
-    );
-
-    line.setAttribute(
-        'stroke-width',
-        '5'
-    );
-
-    line.setAttribute(
-        'stroke-linecap',
-        'round'
-    );
-
-    line.setAttribute(
-        'stroke-linejoin',
-        'round'
-    );
-
-    svg.appendChild(
-        line
-    );
-
-  /* =========================================
-   SOFT ALWAYS-ON LINE GLOW
-   ========================================= */
-
-const glowLine = line.cloneNode(true);
-
-glowLine.setAttribute(
-    'class',
-    'store-sales-line-glow'
-);
-
-glowLine.setAttribute(
-    'filter',
-    'url(#storeSalesGraphGlow)'
-);
-
-glowLine.setAttribute(
-    'stroke-width',
-    '7'
-);
-
-glowLine.setAttribute(
-    'opacity',
-    '0.22'
-);
-
-svg.insertBefore(glowLine, line);
-
-
-/* =========================================
-   GRAPH POINTS
-   ========================================= */
-
-points.forEach(point => {
-    const circle =
-        document.createElementNS(
-            'http://www.w3.org/2000/svg',
-            'circle'
-        );
-
-    circle.setAttribute('cx', point.x);
-    circle.setAttribute('cy', point.y);
-    circle.setAttribute('r', '3');
-    circle.setAttribute('fill', '#4ade80');
-
-    circle.setAttribute(
-        'class',
-        'store-sales-point'
-    );
-
-    svg.appendChild(circle);
-});
-
-
-/* =========================================
-   MOVING SALES PULSE
-   Follows the EXACT EXISTING LINE PATH
-   ========================================= */
-
-const pulseGroup =
-    document.createElementNS(
-        'http://www.w3.org/2000/svg',
-        'g'
-    );
-
-pulseGroup.setAttribute(
-    'class',
-    'store-sales-pulse'
-);
-
-const pulseHalo =
-    document.createElementNS(
-        'http://www.w3.org/2000/svg',
-        'circle'
-    );
-
-pulseHalo.setAttribute('r', '10');
-pulseHalo.setAttribute('fill', '#4ade80');
-pulseHalo.setAttribute('opacity', '0.18');
-
-pulseHalo.setAttribute(
-    'filter',
-    'url(#storeSalesGraphGlow)'
-);
-
-const pulseCore =
-    document.createElementNS(
-        'http://www.w3.org/2000/svg',
-        'circle'
-    );
-
-pulseCore.setAttribute(
-    'r',
-    '3.2'
-);
-
-pulseCore.setAttribute(
-    'fill',
-    '#ffffff'
-);
-
-pulseGroup.appendChild(pulseHalo);
-pulseGroup.appendChild(pulseCore);
-
-svg.appendChild(pulseGroup);
-
-
-/* =========================================
-   ANIMATION ENGINE
-   ========================================= */
-
-if (
-    window.__nexodraSalesGraphAnimationFrame
-) {
-    cancelAnimationFrame(
-        window.__nexodraSalesGraphAnimationFrame
-    );
-}
-
-const pathLength =
-    line.getTotalLength();
-
-const pointLengths =
-    points.map(point => {
-
-        let bestLength = 0;
-        let bestDistance = Infinity;
-
-        const samples = 240;
-
-        for (
-            let i = 0;
-            i <= samples;
-            i++
-        ) {
-
-            const length =
-                pathLength *
-                (i / samples);
-
-            const pathPoint =
-                line.getPointAtLength(
-                    length
-                );
-
-            const dx =
-                pathPoint.x -
-                point.x;
-
-            const dy =
-                pathPoint.y -
-                point.y;
-
-            const distance =
-                (dx * dx) +
-                (dy * dy);
-
-            if (
-                distance <
-                bestDistance
-            ) {
-
-                bestDistance =
-                    distance;
-
-                bestLength =
-                    length;
-            }
+        } else {
+
+            // No sales: keep the graph at its bottom baseline.
+            linePath =
+                `M ${left} ${bottom} L ${width - right} ${bottom}`;
         }
 
-        return bestLength;
-    });
+        // =====================================
+        // AREA UNDER THE SALES LINE
+        // =====================================
 
+        const areaPath =
+            linePath +
+            ` L ${width - right} ${bottom}` +
+            ` L ${left} ${bottom} Z`;
 
-const cycleDuration = 6200;
+        // =====================================
+        // DRAW GRAPH
+        // =====================================
 
-const startTime =
-    performance.now();
-
-
-function animateSalesPulse(now) {
-
-    const elapsed =
-        (now - startTime) %
-        cycleDuration;
-
-    const progress =
-        elapsed /
-        cycleDuration;
-
-
-    const currentLength =
-        progress *
-        pathLength;
-
-
-    const position =
-        line.getPointAtLength(
-            currentLength
+        svg.setAttribute(
+            'viewBox',
+            `0 0 ${width} ${height}`
         );
 
+        svg.setAttribute(
+            'preserveAspectRatio',
+            'none'
+        );
 
-    pulseGroup.setAttribute(
-        'transform',
-        `translate(${position.x} ${position.y})`
-    );
+        svg.innerHTML = `
+    <defs>
+        <linearGradient
+            id="storeSalesAreaGradient"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+        >
+            <stop
+                offset="0%"
+                stop-color="#4ade80"
+                stop-opacity="0.38"
+            />
 
+            <stop
+                offset="55%"
+                stop-color="#4ade80"
+                stop-opacity="0.18"
+            />
 
-    let nearestDistance =
-        Infinity;
+            <stop
+                offset="100%"
+                stop-color="#4ade80"
+                stop-opacity="0.01"
+            />
+        </linearGradient>
+    </defs>
 
+    <!-- Fading area below the revenue line -->
+    <path
+        d="${areaPath}"
+        fill="url(#storeSalesAreaGradient)"
+    />
 
-    pointLengths.forEach(length => {
+    <!-- Revenue line -->
+    <path
+        d="${linePath}"
+        class="store-sales-line"
+        fill="none"
+        stroke="#4ade80"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    />
 
-        const distance =
-            Math.abs(
-                currentLength -
-                length
-            );
+    <!-- Pulsing marker at the final data point -->
+    ${
+        points.length > 0 && highestRevenue > 0
+            ? `
+                <g
+                    class="store-sales-pulse"
+                    transform="translate(
+                        ${points[points.length - 1].x},
+                        ${points[points.length - 1].y}
+                    )"
+                >
+                    <circle
+                        r="10"
+                        fill="#4ade80"
+                        opacity="0.20"
+                    />
 
-        if (
-            distance <
-            nearestDistance
-        ) {
-
-            nearestDistance =
-                distance;
-        }
-
-    });
-
-
-    const pointZone =
-        pathLength *
-        0.025;
-
-
-    const atPoint =
-        nearestDistance <
-        pointZone;
-
-
-    let pulseStrength =
-        0.45;
-
-
-    if (atPoint) {
-
-        const pulseProgress =
-            1 -
-            (
-                nearestDistance /
-                pointZone
-            );
-
-        pulseStrength =
-            0.45 +
-            (
-                pulseProgress *
-                0.55
-            );
+                    <circle
+                        r="5"
+                        fill="#4ade80"
+                        stroke="#ffffff"
+                        stroke-width="2"
+                    />
+                </g>
+            `
+            : ''
     }
+`;
 
-
-    const pulseWave =
-    (Math.sin(
-        progress *
-        Math.PI *
-        4
-    ) + 1) / 2;
-
-
-/*
-    Never goes to zero.
-
-    Normal:
-    0.50
-
-    Strongest:
-    0.70
-*/
-const glowLevel =
-    0.50 +
-    (
-        pulseWave *
-        0.20
-    );
-
-
-    pulseHalo.setAttribute(
-        'opacity',
-        String(
-            0.14 +
-            (
-                pulseStrength *
-                0.18
-            )
-        )
-    );
-
-
-    pulseHalo.setAttribute(
-        'r',
-        String(
-            8 +
-            (
-                pulseStrength *
-                5
-            )
-        )
-    );
-
-
-    pulseCore.setAttribute(
-        'r',
-        String(
-            2.8 +
-            (
-                pulseStrength *
-                1.1
-            )
-        )
-    );
-
-
-    glowLine.setAttribute(
-    'opacity',
-    String(
-        0.40 +
-        (
-            glowLevel -
-            0.80
-        ) *
-        pulseStrength
-    )
-);
-
-
-    window.__nexodraSalesGraphAnimationFrame =
-        requestAnimationFrame(
-            animateSalesPulse
+        console.log(
+            'STORE SALES GRAPH — Daily backend data rendered:',
+            {
+                days: dailySales.length,
+                highestDailyRevenue: highestRevenue,
+                period
+            }
         );
+
+    } catch (error) {
+
+        console.error(
+            'STORE SALES GRAPH — Rendering failed:',
+            error
+        );
+
+    }
 }
 
-
-window.__nexodraSalesGraphAnimationFrame =
-    requestAnimationFrame(
-        animateSalesPulse
-    );
+    
 
 
-    /* =========================================
-       GRAPH POINTS
-       ========================================= */
-
-    points.forEach(
-        point => {
-
-            const circle =
-                document.createElementNS(
-                    'http://www.w3.org/2000/svg',
-                    'circle'
-                );
 
 
-            circle.setAttribute(
-                'cx',
-                point.x
-            );
 
-            circle.setAttribute(
-                'cy',
-                point.y
-            );
-
-            circle.setAttribute(
-                'r',
-                '3'
-            );
-
-            circle.setAttribute(
-                'fill',
-                '#4ade80'
-            );
-
-
-            svg.appendChild(
-                circle
-            );
-
-        }
-    );
-
-}
 
 
 /* =========================================
@@ -52846,64 +52214,242 @@ if (document.readyState === "loading") {
     const svg = $("#nx-revenue-chart");
     if (!svg) return;
 
-    const revenue = DATA.revenue.map(v => v * (currentPeriod === 7 ? .24 : currentPeriod === 90 ? 2.6 : currentPeriod === 365 ? 10 : 1));
-    const orders = DATA.orders.map(v => v * (currentPeriod === 7 ? .24 : currentPeriod === 90 ? 2.6 : currentPeriod === 365 ? 10 : 1));
-    const width = 720, height = 205;
-    const left = 42, right = 12, top = 12, bottom = 27;
+    const factor =
+        currentPeriod === 7 ? .24 :
+        currentPeriod === 90 ? 2.6 :
+        currentPeriod === 365 ? 10 : 1;
+
+    const revenue = DATA.revenue.map(
+        value => Math.max(0, Number(value) || 0) * factor
+    );
+
+    const orders = DATA.orders.map(
+        value => Math.max(0, Number(value) || 0) * factor
+    );
+
+    const width = 720;
+    const height = 205;
+
+    const left = 42;
+    const right = 12;
+    const top = 12;
+    const bottom = 27;
+
     const chartW = width - left - right;
     const chartH = height - top - bottom;
-    const maxValue = Math.max(...revenue) * 1.18;
 
-    const x = i => left + (i / (revenue.length - 1)) * chartW;
-    const y = v => top + chartH - (v / maxValue) * chartH;
+    // =========================================
+    // DYNAMIC REVENUE SCALE
+    // =========================================
 
-    const points = revenue.map((v, i) => `${x(i)},${y(v)}`).join(" ");
-    const area = `M ${x(0)} ${top + chartH} L ${points.replaceAll(",", " ")} L ${x(revenue.length - 1)} ${top + chartH} Z`;
+    const highestRevenue = Math.max(0, ...revenue);
 
-    const grid = [0, .25, .5, .75, 1].map(t => {
-      const gy = top + chartH - t * chartH;
-      return `<line x1="${left}" y1="${gy}" x2="${width-right}" y2="${gy}" stroke="var(--nx-border)" stroke-dasharray="3 5"/>
-        <text x="${left-8}" y="${gy+3}" text-anchor="end" fill="var(--nx-muted)" font-size="9">${Math.round(maxValue*t/1000)}k</text>`;
+    const targetMaximum =
+        highestRevenue > 0 ? highestRevenue * 1.12 : 1;
+
+    const roughStep = targetMaximum / 4;
+
+    const magnitude =
+        Math.pow(10, Math.floor(Math.log10(roughStep)));
+
+    const normalizedStep = roughStep / magnitude;
+
+    const niceFactor =
+        normalizedStep <= 1 ? 1 :
+        normalizedStep <= 2 ? 2 :
+        normalizedStep <= 5 ? 5 : 10;
+
+    const tickStep = niceFactor * magnitude;
+    const maxValue = tickStep * 4;
+
+    // Readable labels for different sales amounts.
+    const formatAxisTick = value => {
+        if (value >= 1000000000) {
+            return `${(value / 1000000000).toFixed(1)}B`;
+        }
+
+        if (value >= 1000000) {
+            return `${(value / 1000000).toFixed(1)}M`;
+        }
+
+        if (value >= 1000) {
+            return `${(value / 1000).toFixed(1)}k`;
+        }
+
+        return Number(value.toFixed(2)).toString();
+    };
+
+    const denominator = Math.max(1, revenue.length - 1);
+
+    const x = index =>
+        left + (index / denominator) * chartW;
+
+    const y = value =>
+        top + chartH - (value / maxValue) * chartH;
+
+    const points = revenue
+        .map((value, index) => `${x(index)},${y(value)}`)
+        .join(" ");
+
+    const area = revenue.length
+        ? `M ${x(0)} ${top + chartH}
+           L ${points.replaceAll(",", " ")}
+           L ${x(revenue.length - 1)} ${top + chartH} Z`
+        : "";
+
+    // =========================================
+    // DYNAMIC Y-AXIS GRID
+    // =========================================
+
+    const grid = Array.from({ length: 5 }, (_, index) => {
+        const value = tickStep * index;
+        const gy = top + chartH - (index / 4) * chartH;
+
+        return `
+            <line
+                x1="${left}"
+                y1="${gy}"
+                x2="${width - right}"
+                y2="${gy}"
+                stroke="var(--nx-border)"
+                stroke-dasharray="3 5"
+            />
+
+            <text
+                x="${left - 8}"
+                y="${gy + 3}"
+                text-anchor="end"
+                fill="var(--nx-muted)"
+                font-size="9"
+            >${formatAxisTick(value)}</text>
+        `;
     }).join("");
 
-    const orderPoints = orders.map((v, i) => {
-      const normalized = v / Math.max(...orders);
-      return `${x(i)},${top + chartH - normalized * chartH * .68}`;
-    }).join(" ");
+    // =========================================
+    // ORDERS — INDEPENDENT SCALE
+    // =========================================
 
-    const labels = ["01", "04", "07", "10", "13", "16", "19", "22", "25", "28"];
-    const xLabels = labels.map((label, i) => {
-      const lx = left + (i / (labels.length - 1)) * chartW;
-      return `<text x="${lx}" y="${height-5}" text-anchor="middle" fill="var(--nx-muted)" font-size="9">${label}</text>`;
+    const highestOrders = Math.max(0, ...orders, 1);
+
+    const orderPoints = orders
+        .map((value, index) => {
+            const normalized = value / highestOrders;
+
+            return `${x(index)},${
+                top + chartH - normalized * chartH * .68
+            }`;
+        })
+        .join(" ");
+
+    // =========================================
+    // X-AXIS LABELS
+    // =========================================
+
+    const labels = [
+        "01", "04", "07", "10", "13",
+        "16", "19", "22", "25", "28"
+    ];
+
+    const xLabels = labels.map((label, index) => {
+        const lx =
+            left + (index / (labels.length - 1)) * chartW;
+
+        return `
+            <text
+                x="${lx}"
+                y="${height - 5}"
+                text-anchor="middle"
+                fill="var(--nx-muted)"
+                font-size="9"
+            >${label}</text>
+        `;
     }).join("");
+
+    // =========================================
+    // DRAW SVG
+    // =========================================
 
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+    // Fill the available chart width AND height.
+    svg.setAttribute("preserveAspectRatio", "none");
+
     svg.innerHTML = `
-      <defs>
-        <linearGradient id="nx-revenue-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#7168df" stop-opacity=".22"/>
-          <stop offset="100%" stop-color="#7168df" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      ${grid}
-      <path d="${area}" fill="url(#nx-revenue-fill)"/>
-      <polyline points="${points}" fill="none" stroke="#7168df" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-      <polyline points="${orderPoints}" fill="none" stroke="#42b99a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
-      ${revenue.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="#7168df" stroke="var(--nx-surface)" stroke-width="2"><title>${money(v)}</title></circle>`).join("")}
-      ${xLabels}
+        <defs>
+            <linearGradient
+                id="nx-revenue-fill"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+            >
+                <stop
+                    offset="0%"
+                    stop-color="#7168df"
+                    stop-opacity=".22"
+                />
+
+                <stop
+                    offset="100%"
+                    stop-color="#7168df"
+                    stop-opacity="0"
+                />
+            </linearGradient>
+        </defs>
+
+        ${grid}
+
+        <path
+            d="${area}"
+            fill="url(#nx-revenue-fill)"
+        />
+
+        <polyline
+            points="${points}"
+            fill="none"
+            stroke="#7168df"
+            stroke-width="2.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        />
+
+        <polyline
+            points="${orderPoints}"
+            fill="none"
+            stroke="#42b99a"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-dasharray="5 4"
+        />
+
+        
+
+        ${xLabels}
     `;
+
+    // =========================================
+    // PERIOD LABELS
+    // =========================================
 
     const end = $("#nx-chart-end");
     const start = $("#nx-chart-start");
+
     const labelsByPeriod = {
-      7: ["7 days ago", "Today"],
-      30: ["30 days ago", "Today"],
-      90: ["90 days ago", "Today"],
-      365: ["Jan 1", "Today"]
+        7: ["7 days ago", "Today"],
+        30: ["30 days ago", "Today"],
+        90: ["90 days ago", "Today"],
+        365: ["Jan 1", "Today"]
     };
-    if (start) start.textContent = labelsByPeriod[currentPeriod][0];
-    if (end) end.textContent = labelsByPeriod[currentPeriod][1];
-  }
+
+    if (start) {
+        start.textContent = labelsByPeriod[currentPeriod][0];
+    }
+
+    if (end) {
+        end.textContent = labelsByPeriod[currentPeriod][1];
+    }
+}
 
   /* ---------------------------------------------------------
      CHANNEL DONUT

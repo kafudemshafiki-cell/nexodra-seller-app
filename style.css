@@ -22029,292 +22029,875 @@ body.store-theme-dark .cat-circle {
 
 }
 
+
+
+
+
+
+
+
+
 /* =========================================
    C8-A — NEXODRA STARTUP SPLASH
    ========================================= */
 
+ /* =====================================================
+   NEXODRA — PREMIUM STARTUP EXPERIENCE
+   Original Nexodra identity
+   ===================================================== */
+
 .nexodra-startup-splash {
 
     position: fixed;
-
     inset: 0;
 
     z-index: 999999;
 
     display: flex;
-
     align-items: center;
-
     justify-content: center;
+
+    overflow: hidden;
+
+    isolation: isolate;
 
     background:
         radial-gradient(
-            circle at 50% 38%,
-            #24324d 0%,
-            #111827 42%,
-            #0b1220 100%
+            ellipse at 50% 43%,
+            #182b49 0%,
+            #101b32 38%,
+            #090f1d 75%,
+            #070b15 100%
         );
 
     color: #ffffff;
 
     opacity: 1;
-
     visibility: visible;
 
     transition:
-        opacity 0.35s ease,
-        visibility 0.35s ease;
+        opacity 0.55s ease,
+        visibility 0.55s ease;
 
 }
+
+/* Smooth splash exit */
 
 .nexodra-startup-splash.is-hidden {
 
     opacity: 0;
-
     visibility: hidden;
 
     pointer-events: none;
 
 }
 
-.nexodra-startup-content {
 
-    display: flex;
+/* =====================================================
+   NEXODRA — LIVING UNIVERSE BACKGROUND
+   ===================================================== */
 
-    flex-direction: column;
+.nexodra-splash-ambient {
 
-    align-items: center;
+    position: absolute;
+    inset: 0;
 
-    justify-content: center;
+    z-index: 0;
 
-    text-align: center;
+    overflow: hidden;
 
-    transform: translateY(0);
+    pointer-events: none;
 
-    animation:
-        nexodraStartupContentIn
-        0.65s
-        ease-out
-        both;
+    background: #020713;
+
+    isolation: isolate;
 
 }
 
-.nexodra-startup-logo {
+/* Earth and deep-space background */
 
-    width: 76px;
+/* NEXODRA UNIVERSE VISUAL CONTROLS */
 
-    height: 76px;
+.nexodra-splash-ambient::before {
 
-    display: flex;
+    content: "";
 
-    align-items: center;
+    position: absolute;
+    inset: -5%;
 
-    justify-content: center;
+    background-image:
 
-    margin-bottom: 20px;
+        /* Navy colour integration */
+        linear-gradient(
+            180deg,
+            rgba(5, 12, 30, .48) 0%,
+            rgba(7, 18, 40, .18) 45%,
+            rgba(4, 12, 28, .55) 100%
+        ),
 
-    border-radius: 22px;
+        /* Original universe image */
+        url("assets/nexodra-universe-bg.png");
 
-    background: rgba(
-        255,
-        255,
-        255,
-        0.10
-    );
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
 
-    border: 1px solid rgba(
-        255,
-        255,
-        255,
-        0.16
-    );
+    background-blend-mode: multiply, normal;
 
-    box-shadow:
-        0 12px 40px rgba(
-            0,
-            0,
-            0,
-            0.28
+    filter:
+        brightness(.25)
+        saturate(.85)
+        contrast(1.08);
+
+    transform-origin: center;
+
+    animation:
+        nexodraUniverseDrift
+        35s
+        ease-in-out
+        infinite alternate;
+
+    will-change: transform;
+
+}
+
+
+/* Stars and cosmic atmosphere */
+
+.nexodra-splash-ambient::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: -30%;
+
+    background-image:
+
+        radial-gradient(
+            1px 1px at 25px 35px,
+            rgba(255,255,255,.9) 99%,
+            transparent
+        ),
+
+        radial-gradient(
+            1.5px 1.5px at 110px 85px,
+            rgba(160,210,255,.8) 99%,
+            transparent
+        ),
+
+        radial-gradient(
+            1px 1px at 175px 145px,
+            rgba(255,255,255,.75) 99%,
+            transparent
+        ),
+
+        radial-gradient(
+            2px 2px at 220px 40px,
+            rgba(120,190,255,.7) 99%,
+            transparent
+        ),
+
+        radial-gradient(
+            ellipse at 35% 40%,
+            rgba(20,100,190,.13),
+            transparent 48%
+        ),
+
+        radial-gradient(
+            ellipse at 75% 65%,
+            rgba(0,190,160,.09),
+            transparent 42%
         );
 
-    animation:
-        nexodraStartupLogo
-        0.75s
-        ease-out
-        both;
+    background-size:
+        240px 210px,
+        310px 270px,
+        190px 230px,
+        370px 310px,
+        100% 100%,
+        100% 100%;
 
-}
-
-.nexodra-startup-logo i {
-
-    font-size: 34px;
-
-    color: #ffffff;
-
-}
-
-.nexodra-startup-brand {
-
-    font-size: 28px;
-
-    line-height: 1;
-
-    font-weight: 800;
-
-    letter-spacing: 0.12em;
-
-    margin-left: 0.12em;
-
-}
-
-.nexodra-startup-tagline {
-
-    margin-top: 10px;
-
-    font-size: 14px;
-
-    font-weight: 500;
-
-    letter-spacing: 0.04em;
-
-    color: rgba(
-        255,
-        255,
-        255,
-        0.68
-    );
-
-}
-
-.nexodra-startup-loader {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 6px;
-
-    margin-top: 34px;
-
-}
-
-.nexodra-startup-loader span {
-
-    width: 6px;
-
-    height: 6px;
-
-    border-radius: 50%;
-
-    background: rgba(
-        255,
-        255,
-        255,
-        0.65
-    );
+    opacity: .65;
 
     animation:
-        nexodraStartupDot
-        1.15s
-        ease-in-out
+        nexodraCosmicStars
+        65s
+        linear
         infinite;
 
-}
-
-.nexodra-startup-loader span:nth-child(2) {
-
-    animation-delay: 0.12s;
+    will-change: transform, opacity;
 
 }
 
-.nexodra-startup-loader span:nth-child(3) {
 
-    animation-delay: 0.24s;
+/* Disable old ambient orbs */
+
+.nexodra-ambient-orb {
+
+    display: none;
 
 }
 
-@keyframes nexodraStartupContentIn {
 
-    from {
+/* =====================================================
+   UNIVERSE MOVEMENT
+   ===================================================== */
 
-        opacity: 0;
+@keyframes nexodraUniverseDrift {
+
+    0% {
 
         transform:
-            translateY(12px)
-            scale(0.98);
-
-    }
-
-    to {
-
-        opacity: 1;
-
-        transform:
-            translateY(0)
-            scale(1);
-
-    }
-
-}
-
-@keyframes nexodraStartupLogo {
-
-    from {
-
-        opacity: 0;
-
-        transform:
-            scale(0.72)
-            rotate(-6deg);
-
-    }
-
-    to {
-
-        opacity: 1;
-
-        transform:
-            scale(1)
-            rotate(0);
-
-    }
-
-}
-
-@keyframes nexodraStartupDot {
-
-    0%,
-    100% {
-
-        opacity: 0.25;
-
-        transform: translateY(0);
+            scale(1.04)
+            translate3d(0, 0, 0);
 
     }
 
     50% {
 
-        opacity: 1;
+        transform:
+            scale(1.10)
+            translate3d(-0.5%, -0.5%, 0);
 
-        transform: translateY(-4px);
+    }
+
+    100% {
+
+        transform:
+            scale(1.15)
+            translate3d(0.5%, -1%, 0);
 
     }
 
 }
 
+
+/* Slow starfield movement */
+
+@keyframes nexodraCosmicStars {
+
+    0% {
+
+        transform:
+            translate3d(0, 0, 0)
+            rotate(0deg);
+
+        opacity: .45;
+
+    }
+
+    50% {
+
+        opacity: .8;
+
+    }
+
+    100% {
+
+        transform:
+            translate3d(-2%, 1.5%, 0)
+            rotate(2deg);
+
+        opacity: .55;
+
+    }
+
+}
+
+
+/* Keep Nexodra branding above the universe */
+
+.nexodra-startup-content {
+
+    position: relative;
+
+    z-index: 2;
+
+}
+
+.nexodra-splash-footer {
+
+    z-index: 2;
+
+}
+
+
+/* Reduced-motion accessibility */
+
 @media (prefers-reduced-motion: reduce) {
 
-    .nexodra-startup-content,
-    .nexodra-startup-logo,
-    .nexodra-startup-loader span {
+    .nexodra-splash-ambient::before,
+    .nexodra-splash-ambient::after {
 
         animation: none !important;
 
     }
 
 }
+
+
+/* =====================================================
+   CENTRAL BRAND CONTENT
+   ===================================================== */
+
+.nexodra-startup-content {
+
+    position: relative;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    animation:
+        nexodraContentReveal
+        1s
+        cubic-bezier(.2,.8,.2,1)
+        both;
+
+}
+
+
+/* =====================================================
+   NEXODRA LOGO
+   ===================================================== */
+
+.nexodra-startup-logo {
+
+    position: relative;
+
+    width: 112px;
+    height: 112px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 27px;
+
+    border-radius: 32px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.09),
+            rgba(255,255,255,.025)
+        );
+
+    border: 1px solid rgba(
+        255,
+        255,
+        255,
+        .12
+    );
+
+    box-shadow:
+        0 20px 65px rgba(0,0,0,.32),
+        inset 0 1px 0 rgba(255,255,255,.12);
+
+    animation:
+        nexodraLogoReveal
+        1.15s
+        cubic-bezier(.16,1,.3,1)
+        both;
+
+}
+
+
+/* Logo image */
+
+.nexodra-startup-logo img {
+
+    position: relative;
+
+    z-index: 2;
+
+    width: 76px;
+    height: 76px;
+
+    object-fit: contain;
+
+    user-select: none;
+
+    -webkit-user-drag: none;
+
+    filter:
+        drop-shadow(
+            0 5px 18px rgba(0,0,0,.25)
+        );
+
+}
+
+
+/* Soft light surrounding the logo */
+
+.nexodra-logo-aura {
+
+    position: absolute;
+
+    inset: -18px;
+
+    border-radius: 42px;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(30,130,255,.24),
+            rgba(0,210,160,.08) 48%,
+            transparent 72%
+        );
+
+    filter: blur(17px);
+
+    animation:
+        nexodraAuraPulse
+        3.5s
+        ease-in-out
+        infinite;
+
+}
+
+
+/* Light reflection crossing the logo */
+
+.nexodra-logo-shine {
+
+    position: absolute;
+
+    z-index: 3;
+
+    inset: 0;
+
+    border-radius: inherit;
+
+    overflow: hidden;
+
+    pointer-events: none;
+
+}
+
+.nexodra-logo-shine::after {
+
+    content: "";
+
+    position: absolute;
+
+    top: -40%;
+    left: -100%;
+
+    width: 45%;
+    height: 180%;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(255,255,255,.25),
+            transparent
+        );
+
+    transform: rotate(25deg);
+
+    animation:
+        nexodraLogoShine
+        3.8s
+        ease-in-out
+        infinite;
+
+}
+
+
+/* =====================================================
+   NEXODRA WORDMARK
+   ===================================================== */
+
+.nexodra-startup-brand {
+
+    font-size: 31px;
+
+    line-height: 1;
+
+    font-weight: 850;
+
+    letter-spacing: .19em;
+
+    margin-left: .19em;
+
+    color: #ffffff;
+
+    text-shadow:
+        0 4px 25px rgba(255,255,255,.12);
+
+    animation:
+        nexodraBrandReveal
+        1.2s
+        ease-out
+        both;
+
+}
+
+
+/* Tagline */
+
+.nexodra-startup-tagline {
+
+    margin-top: 13px;
+
+    font-size: 13px;
+
+    font-weight: 500;
+
+    letter-spacing: .17em;
+
+    color: rgba(
+        226,
+        235,
+        255,
+        .68
+    );
+
+    animation:
+        nexodraTaglineReveal
+        1.5s
+        ease-out
+        both;
+
+}
+
+
+/* =====================================================
+   PREMIUM LOADING BEAM
+   ===================================================== */
+
+.nexodra-startup-loader {
+
+    position: relative;
+
+    width: 116px;
+    height: 3px;
+
+    margin-top: 43px;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    background: rgba(
+        255,
+        255,
+        255,
+        .10
+    );
+
+}
+
+.nexodra-startup-loader span {
+
+    position: absolute;
+
+    top: 0;
+    left: -45%;
+
+    width: 45%;
+    height: 100%;
+
+    border-radius: inherit;
+
+    background:
+        linear-gradient(
+            90deg,
+            #1677ff,
+            #38a5ff,
+            #00d99b
+        );
+
+    box-shadow:
+        0 0 12px rgba(0,160,255,.45);
+
+    animation:
+        nexodraLoadingBeam
+        1.55s
+        cubic-bezier(.45,0,.55,1)
+        infinite;
+
+}
+
+
+/* =====================================================
+   BOTTOM BRAND SIGNATURE
+   ===================================================== */
+
+.nexodra-splash-footer {
+
+    position: absolute;
+
+    bottom: 35px;
+
+    left: 0;
+    right: 0;
+
+    text-align: center;
+
+    font-size: 9px;
+
+    font-weight: 600;
+
+    letter-spacing: .24em;
+
+    color: rgba(
+        255,
+        255,
+        255,
+        .30
+    );
+
+    animation:
+        nexodraFooterReveal
+        1.8s
+        ease-out
+        both;
+
+}
+
+
+/* =====================================================
+   ANIMATION KEYFRAMES
+   ===================================================== */
+
+@keyframes nexodraContentReveal {
+
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+@keyframes nexodraLogoReveal {
+
+    0% {
+        opacity: 0;
+        transform:
+            scale(.65)
+            rotate(-12deg);
+    }
+
+    65% {
+        opacity: 1;
+        transform:
+            scale(1.08)
+            rotate(2deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform:
+            scale(1)
+            rotate(0);
+    }
+
+}
+
+
+@keyframes nexodraAuraPulse {
+
+    0%, 100% {
+        opacity: .55;
+        transform: scale(.88);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.13);
+    }
+
+}
+
+
+@keyframes nexodraLogoShine {
+
+    0%, 35% {
+        left: -100%;
+    }
+
+    65%, 100% {
+        left: 150%;
+    }
+
+}
+
+
+@keyframes nexodraBrandReveal {
+
+    from {
+        opacity: 0;
+        letter-spacing: .38em;
+        filter: blur(5px);
+    }
+
+    to {
+        opacity: 1;
+        letter-spacing: .19em;
+        filter: blur(0);
+    }
+
+}
+
+
+@keyframes nexodraTaglineReveal {
+
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+
+    to {
+        opacity: .68;
+        transform: translateY(0);
+    }
+
+}
+
+
+@keyframes nexodraLoadingBeam {
+
+    0% {
+        left: -45%;
+    }
+
+    100% {
+        left: 110%;
+    }
+
+}
+
+
+@keyframes nexodraAmbientBlue {
+
+    from {
+        transform:
+            translate(-30px, -20px)
+            scale(.9);
+    }
+
+    to {
+        transform:
+            translate(100px, 70px)
+            scale(1.25);
+    }
+
+}
+
+
+@keyframes nexodraAmbientGreen {
+
+    from {
+        transform:
+            translate(40px, 30px)
+            scale(.85);
+    }
+
+    to {
+        transform:
+            translate(-100px, -70px)
+            scale(1.2);
+    }
+
+}
+
+
+@keyframes nexodraFooterReveal {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+
+/* =====================================================
+   MOBILE ADJUSTMENTS
+   ===================================================== */
+
+@media (max-width: 480px) {
+
+    .nexodra-startup-logo {
+
+        width: 102px;
+        height: 102px;
+
+        border-radius: 29px;
+
+    }
+
+    .nexodra-startup-logo img {
+
+        width: 70px;
+        height: 70px;
+
+    }
+
+    .nexodra-startup-brand {
+
+        font-size: 27px;
+
+    }
+
+    .nexodra-startup-tagline {
+
+        font-size: 11px;
+
+    }
+
+    .nexodra-splash-footer {
+
+        bottom: 27px;
+
+        font-size: 8px;
+
+    }
+
+}
+
+
+/* =====================================================
+   ACCESSIBILITY — REDUCED MOTION
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .nexodra-startup-content,
+    .nexodra-startup-logo,
+    .nexodra-logo-aura,
+    .nexodra-logo-shine::after,
+    .nexodra-startup-brand,
+    .nexodra-startup-tagline,
+    .nexodra-startup-loader span,
+    .nexodra-ambient-orb,
+    .nexodra-splash-footer {
+
+        animation: none !important;
+
+    }
+
+} 
+
 
 /* =========================================
    C8-D — NEXODRA ONBOARDING
@@ -27173,8 +27756,27 @@ button.overview-period {
 .nx-soft-tag { padding:5px 8px; border-radius:6px; background:var(--nx-surface-2); color:var(--nx-muted); font-size:9px; white-space:nowrap; }
 .nx-chart-summary { display:flex; align-items:center; gap:9px; margin-top:17px; }
 .nx-chart-summary strong { font-size:22px; letter-spacing:-.6px; }
-.nx-chart-wrap { width:100%; height:205px; margin-top:4px; }
-.nx-chart-wrap svg { width:100%; height:100%; overflow:visible; }
+/* Sales performance chart — fill available panel height */
+.nx-main-grid > .nx-panel:first-child {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.nx-main-grid > .nx-panel:first-child .nx-chart-wrap {
+    width: 100%;
+    flex: 1 1 240px;
+    min-height: 240px;
+    height: auto;
+    margin-top: 4px;
+}
+
+.nx-chart-wrap svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
 .nx-chart-foot { display:flex; justify-content:space-between; color:var(--nx-muted); font-size:9px; padding:0 2px; }
 
 /* Donut chart */
@@ -27293,7 +27895,9 @@ button.overview-period {
   .nx-main-grid, .nx-bottom-grid { grid-template-columns:1fr; }
   .nx-insight-grid { grid-template-columns:1fr; }
   .nx-insight-grid > :last-child { grid-column:auto; }
-  .nx-chart-wrap { height:185px; }
+  .nx-main-grid > .nx-panel:first-child .nx-chart-wrap {
+    min-height: 220px;
+}
 }
 @media (max-width:480px) {
   .nx-heading h1 { font-size:24px; }
@@ -27311,7 +27915,32 @@ button.overview-period {
   .nx-analytics *, .nx-analytics *::before, .nx-analytics *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
 
+/* =========================================
+   STORE SALES — ENDPOINT PULSE ONLY
+   ========================================= */
 
+.sales-overview-card .store-sales-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: storeSalesEndpointPulse 1.8s ease-out infinite;
+}
+
+@keyframes storeSalesEndpointPulse {
+    0% {
+        transform: scale(0.85);
+        opacity: 0.95;
+    }
+
+    55% {
+        transform: scale(1.35);
+        opacity: 0.65;
+    }
+
+    100% {
+        transform: scale(0.85);
+        opacity: 0.95;
+    }
+}
 
 
 /* ==========================================================

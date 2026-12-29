@@ -15451,7 +15451,198 @@ function loadStoreQrLibrary() {
 
 }
 
+// =========================================================
+// BRICK 1A — SHARED SELLER FEATURE LOCK UI
+// =========================================================
 
+function showSellerFeatureLocked(
+    container,
+    featureName,
+    message = 'This feature is not included in your current plan.'
+) {
+    if (!container) {
+        console.error(
+            'BRICK 1A — Lock container was not found.'
+        );
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="seller-feature-lock"
+             style="
+                display:flex;
+                flex-direction:column;
+                align-items:center;
+                justify-content:center;
+                gap:12px;
+                width:100%;
+                min-height:180px;
+                padding:24px;
+                box-sizing:border-box;
+                text-align:center;
+                border:1px solid #e5e7eb;
+                border-radius:16px;
+                background:#f9fafb;
+                color:#374151;
+             ">
+
+            <div style="
+                width:56px;
+                height:56px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                border-radius:50%;
+                background:#e5e7eb;
+                color:#6b7280;
+                font-size:24px;
+             ">
+                <i class="fa-solid fa-lock"
+                   aria-hidden="true"></i>
+            </div>
+
+            <h3 style="
+                margin:0;
+                font-size:17px;
+                font-weight:700;
+             ">
+                ${escapeSellerFeatureLockText(featureName)}
+            </h3>
+
+            <p style="
+                margin:0;
+                max-width:320px;
+                font-size:14px;
+                line-height:1.5;
+                color:#6b7280;
+             ">
+                ${escapeSellerFeatureLockText(message)}
+            </p>
+
+            <p style="
+                margin:0;
+                font-size:12px;
+                color:#9ca3af;
+             ">
+                Contact your platform administrator
+                to ask about plan access.
+            </p>
+
+        </div>
+    `;
+}
+
+function escapeSellerFeatureLockText(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// =========================================================
+// BRICK 1A — END
+// =========================================================
+
+// =========================================================
+// BRICK 1F-G — SELLER STORE QR FEATURE ACCESS CHECK
+// =========================================================
+
+async function checkSellerStoreQrFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/store-qr/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization':
+                    `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Your subscription does not include Store QR.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 1F-G — END
+// =========================================================
+// =========================================================
+// BRICK STORE VIDEO COVER 2 — FEATURE ACCESS CHECK
+// =========================================================
+
+async function checkSellerStoreVideoCoverAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/store-video-cover/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization':
+                    `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Your plan does not include Store Video Cover.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK STORE VIDEO COVER 2 — END
+// =========================================================
 // =========================================
 // GENERATE STORE QR
 // =========================================
@@ -15473,8 +15664,36 @@ async function generateStoreQrCode() {
         return;
 
     }
+    
+     // =========================================================
+    // BRICK 1B — STORE QR USES SHARED FEATURE LOCK
+    // =========================================================
 
+    try {
 
+        await checkSellerStoreQrFeatureAccess();
+
+    } catch (error) {
+
+        console.error(
+            'BRICK 1B — Store QR feature access denied:',
+            error
+        );
+
+        showSellerFeatureLocked(
+            qrContainer,
+            'Store QR',
+            'Store QR is not included in your current plan.'
+        );
+
+        return;
+
+    }
+
+    // =========================================================
+    // BRICK 1B — END
+    // =========================================================
+  
     const storeLink =
         getGeneratedStoreLink();
 
@@ -21845,18 +22064,33 @@ if (appearanceUploadCoverBtn) {
 }
 
 // =========================================
-// C5-C — CHOOSE VIDEO COVER
+// BRICK STORE VIDEO COVER 2 — LOCK CHOOSER
 // =========================================
 
 if (appearanceUploadVideoCoverBtn) {
 
     appearanceUploadVideoCoverBtn.addEventListener(
         'click',
-        () => {
+        async () => {
 
-            if (appearanceVideoCoverInput) {
+            try {
 
-                appearanceVideoCoverInput.click();
+                await checkSellerStoreVideoCoverAccess();
+
+                if (appearanceVideoCoverInput) {
+                    appearanceVideoCoverInput.click();
+                }
+
+            } catch (error) {
+
+                console.warn(
+                    'BRICK STORE VIDEO COVER 2 — Access denied:',
+                    error
+                );
+
+                alert(
+                    'Store Video Cover is not included in your current plan.'
+                );
 
             }
 
@@ -21959,7 +22193,7 @@ if (appearanceVideoCoverInput) {
 
     appearanceVideoCoverInput.addEventListener(
         'change',
-        event => {
+        async event => {
 
             const file =
                 event.target.files?.[0];
@@ -21968,18 +22202,36 @@ if (appearanceVideoCoverInput) {
                 return;
             }
 
-            console.log(
-                'BRICK C5-C — Video cover selected:',
-                {
-                    name: file.name,
-                    type: file.type,
-                    size: file.size
-                }
-            );
+            try {
 
-          applyStoreVideoCoverPreview(
-    file
-);
+    await checkSellerStoreVideoCoverAccess();
+
+    console.log(
+        'BRICK STORE VIDEO COVER 2 — Video cover selected:',
+        {
+            name: file.name,
+            type: file.type,
+            size: file.size
+        }
+    );
+
+    applyStoreVideoCoverPreview(file);
+
+} catch (error) {
+
+    console.warn(
+        'BRICK STORE VIDEO COVER 2 — File selection blocked:',
+        error
+    );
+
+    alert(
+        'Store Video Cover is not included in your current plan.'
+    );
+
+    appearanceVideoCoverInput.value = '';
+    return;
+
+}
 
             // Allow selecting the same video again.
             appearanceVideoCoverInput.value =
@@ -22462,20 +22714,52 @@ if (saveAppearanceBtn) {
 
                 }
 
-              // =====================================
-             // C5-E — UPLOAD VIDEO COVER
-            // =====================================
+              
+ // =========================================================
+ // BRICK STORE VIDEO COVER 3 — CHECK ACCESS BEFORE UPLOAD
+ // =========================================================
 
                 if (
                     selectedStoreVideoCover
-              ) {
+                ) {
 
-                  currentStoreVideoCoverUrl =
-                  await uploadStoreVideoCover(
-                       selectedStoreVideoCover
-                 );
+                    try {
 
-              }
+                        await checkSellerStoreVideoCoverAccess();
+
+                        currentStoreVideoCoverUrl =
+                            await uploadStoreVideoCover(
+                                selectedStoreVideoCover
+                            );
+
+                        console.log(
+                            'BRICK STORE VIDEO COVER 3 — Access granted and video uploaded.'
+                        );
+
+                    } catch (videoFeatureError) {
+
+                        console.warn(
+                            'BRICK STORE VIDEO COVER 3 — Video cover access denied or upload failed:',
+                            videoFeatureError
+                        );
+
+                        alert(
+                            videoFeatureError?.message ||
+                            'Your plan does not include Store Video Cover.'
+                        );
+
+                        // Keep the previously saved video URL.
+                        // Continue saving other appearance settings.
+                        selectedStoreVideoCover = null;
+
+                    }
+
+                }
+
+// =========================================================
+// BRICK STORE VIDEO COVER 3 — END
+// =========================================================
+
 
 
                 // =================================
@@ -36987,14 +37271,14 @@ if (holdSaleButton) {
         }
 
                 const founderPages = {
-            overview: 'founderOverviewPage',
-            businesses: 'founderBusinessesPage',
-            users: 'founderUsersPage',
-            reports: 'founderReportsPage',
-            analytics: 'founderAnalyticsPage',
-            settings: 'founderSettingsPage'
-        };
-
+    overview: 'founderOverviewPage',
+    businesses: 'founderBusinessesPage',
+    users: 'founderUsersPage',
+    reports: 'founderReportsPage',
+    analytics: 'founderAnalyticsPage',
+    settings: 'founderSettingsPage',
+    subscriptions: 'founderSubscriptionsPage'
+};
         // Founder sidebar navigation
         founderEnvironment
             .querySelectorAll('[data-founder-page]')
@@ -56332,6 +56616,830 @@ root.addEventListener('click', async event => {
             error
         );
 
+    }
+
+})();
+
+
+/* =========================================================
+   NEXODRA FOUNDER — FEATURE REGISTRY SETTINGS
+   BRICK 1C — CONNECT FOUNDER UI TO BACKEND
+========================================================= */
+
+(function initialiseFounderFeatureRegistry() {
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const enabledInput = document.getElementById(
+            'founderSubscriptionEnabled'
+        );
+
+        const catalogueInput = document.getElementById(
+            'founderFeatureCatalog'
+        );
+
+        const loadButton = document.getElementById(
+            'founderFeatureLoadBtn'
+        );
+
+        const saveButton = document.getElementById(
+            'founderFeatureSaveBtn'
+        );
+
+        const statusElement = document.getElementById(
+            'founderFeatureStatus'
+        );
+
+        if (
+            !enabledInput ||
+            !catalogueInput ||
+            !loadButton ||
+            !saveButton ||
+            !statusElement
+        ) {
+            return;
+        }
+
+        function setStatus(message, isError = false) {
+
+            statusElement.textContent = message;
+
+            statusElement.style.color = isError
+                ? '#b42318'
+                : '';
+        }
+
+        async function getFounderSession() {
+
+            if (
+                typeof supabaseClient === 'undefined' ||
+                typeof NEXODRA_API_URL === 'undefined'
+            ) {
+                throw new Error(
+                    'Supabase or Nexodra API configuration is unavailable.'
+                );
+            }
+
+            const {
+                data: { session },
+                error
+            } = await supabaseClient.auth.getSession();
+
+            if (error) {
+                throw error;
+            }
+
+            if (!session?.access_token) {
+                throw new Error(
+                    'Your Founder session has expired. Please sign in again.'
+                );
+            }
+
+            return session;
+        }
+
+        async function loadFeatureRegistry() {
+
+            loadButton.disabled = true;
+            saveButton.disabled = true;
+
+            setStatus('Loading saved feature configuration...');
+
+            try {
+
+                const session = await getFounderSession();
+
+                const response = await fetch(
+                    `${NEXODRA_API_URL}/founder/features`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            Authorization:
+                                `Bearer ${session.access_token}`
+                        }
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.detail ||
+                        'Unable to load feature configuration.'
+                    );
+                }
+
+                enabledInput.checked =
+                    result.subscription_system_enabled === true;
+
+                catalogueInput.value = JSON.stringify(
+                    result.feature_catalog || [],
+                    null,
+                    2
+                );
+
+                setStatus(
+                    `Configuration loaded. Features: ${
+                        result.feature_catalog?.length || 0
+                    }.`
+                );
+
+            } catch (error) {
+
+                console.error(
+                    'Founder feature registry load failed:',
+                    error
+                );
+
+                setStatus(
+                    error.message ||
+                    'Unable to load feature configuration.',
+                    true
+                );
+
+            } finally {
+
+                loadButton.disabled = false;
+                saveButton.disabled = false;
+
+            }
+        }
+
+        async function saveFeatureRegistry() {
+
+            let featureCatalog;
+
+            try {
+
+                featureCatalog = JSON.parse(
+                    catalogueInput.value
+                );
+
+                if (!Array.isArray(featureCatalog)) {
+                    throw new Error(
+                        'Feature catalogue must be a JSON array.'
+                    );
+                }
+
+                if (featureCatalog.length > 500) {
+                    throw new Error(
+                        'Feature catalogue cannot exceed 500 entries.'
+                    );
+                }
+
+            } catch (error) {
+
+                setStatus(
+                    `Invalid JSON: ${error.message}`,
+                    true
+                );
+
+                return;
+            }
+
+            saveButton.disabled = true;
+            loadButton.disabled = true;
+
+            setStatus('Saving feature configuration...');
+
+            try {
+
+                const session = await getFounderSession();
+
+                const response = await fetch(
+                    `${NEXODRA_API_URL}/founder/features`,
+                    {
+                        method: 'PUT',
+
+                        headers: {
+                            Authorization:
+                                `Bearer ${session.access_token}`,
+
+                            'Content-Type':
+                                'application/json'
+                        },
+
+                        body: JSON.stringify({
+                            subscription_system_enabled:
+                                enabledInput.checked,
+
+                            feature_catalog:
+                                featureCatalog
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.detail ||
+                        'Unable to save feature configuration.'
+                    );
+                }
+
+                setStatus(
+                    `Configuration saved successfully. Features: ${
+                        result.feature_count
+                    }.`
+                );
+
+            } catch (error) {
+
+                console.error(
+                    'Founder feature registry save failed:',
+                    error
+                );
+
+                setStatus(
+                    error.message ||
+                    'Unable to save feature configuration.',
+                    true
+                );
+
+            } finally {
+
+                saveButton.disabled = false;
+                loadButton.disabled = false;
+
+            }
+        }
+
+        loadButton.addEventListener(
+            'click',
+            loadFeatureRegistry
+        );
+
+        saveButton.addEventListener(
+            'click',
+            saveFeatureRegistry
+        );
+
+    });
+
+})();
+
+/* =========================================================
+   NEXODRA FOUNDER — SUBSCRIPTIONS PAGE
+   BRICK SUB-01
+   Feature Registry + Plan Catalog
+========================================================= */
+
+(() => {
+    'use strict';
+
+    function initializeFounderSubscriptions() {
+
+        const page = document.getElementById(
+            'founderSubscriptionsPage'
+        );
+
+        if (!page || page.dataset.subscriptionsReady === 'true') {
+            return;
+        }
+
+        page.dataset.subscriptionsReady = 'true';
+
+        const systemEnabled = document.getElementById(
+            'founderSubscriptionEnabled'
+        );
+
+        const featureEditor = document.getElementById(
+            'founderFeatureCatalog'
+        );
+
+        const featureLoadButton = document.getElementById(
+            'founderFeatureLoadBtn'
+        );
+
+        const featureSaveButton = document.getElementById(
+            'founderFeatureSaveBtn'
+        );
+
+        const featureStatus = document.getElementById(
+            'founderFeatureStatus'
+        );
+
+        const planEditor = document.getElementById(
+            'founderPlanCatalog'
+        );
+
+        const planLoadButton = document.getElementById(
+            'founderPlansLoadBtn'
+        );
+
+        const planSaveButton = document.getElementById(
+            'founderPlansSaveBtn'
+        );
+
+        const planStatus = document.getElementById(
+            'founderPlansStatus'
+        );
+
+        if (
+            !systemEnabled ||
+            !featureEditor ||
+            !featureLoadButton ||
+            !featureSaveButton ||
+            !featureStatus ||
+            !planEditor ||
+            !planLoadButton ||
+            !planSaveButton ||
+            !planStatus
+        ) {
+            console.warn(
+                'SUB-01: Subscription page controls are incomplete.'
+            );
+
+            return;
+        }
+
+        async function getFounderSession() {
+
+            if (!window.nexodraFounderAuthorized) {
+                throw new Error(
+                    'Founder authorization is required.'
+                );
+            }
+
+            const {
+                data: { session },
+                error
+            } = await supabaseClient.auth.getSession();
+
+            if (error) throw error;
+
+            if (!session || !session.access_token) {
+                throw new Error(
+                    'Your session has expired. Please sign in again.'
+                );
+            }
+
+            return session;
+        }
+
+        async function founderApiRequest(
+            endpoint,
+            method = 'GET',
+            payload = null
+        ) {
+
+            const session = await getFounderSession();
+
+            const options = {
+                method,
+                headers: {
+                    'Authorization':
+                        `Bearer ${session.access_token}`,
+                    'Accept': 'application/json'
+                }
+            };
+
+            if (payload !== null) {
+                options.headers['Content-Type'] =
+                    'application/json';
+
+                options.body = JSON.stringify(payload);
+            }
+
+            const response = await fetch(
+                `${NEXODRA_API_URL}${endpoint}`,
+                options
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.detail ||
+                    result.message ||
+                    `Request failed: HTTP ${response.status}`
+                );
+            }
+
+            return result;
+        }
+
+        /* -----------------------------------------
+           LOAD FEATURE REGISTRY
+        ----------------------------------------- */
+
+        async function loadFeatureRegistry() {
+
+            featureStatus.textContent = 'Loading features…';
+
+            try {
+
+                const result = await founderApiRequest(
+                    '/founder/features'
+                );
+
+                systemEnabled.checked =
+                    Boolean(result.subscription_system_enabled);
+
+                featureEditor.value = JSON.stringify(
+                    result.feature_catalog || [],
+                    null,
+                    2
+                );
+
+                featureStatus.textContent =
+                    'Feature registry loaded successfully.';
+
+            } catch (error) {
+
+                featureStatus.textContent =
+                    `Load failed: ${error.message}`;
+
+                console.error(
+                    'SUB-01 feature load error:',
+                    error
+                );
+            }
+        }
+
+        /* -----------------------------------------
+           SAVE FEATURE REGISTRY
+        ----------------------------------------- */
+
+        async function saveFeatureRegistry() {
+
+            featureStatus.textContent = 'Saving features…';
+
+            try {
+
+                const featureCatalog = JSON.parse(
+                    featureEditor.value
+                );
+
+                if (!Array.isArray(featureCatalog)) {
+                    throw new Error(
+                        'Feature catalogue must be a JSON array.'
+                    );
+                }
+
+                const result = await founderApiRequest(
+                    '/founder/features',
+                    'PUT',
+                    {
+                        subscription_system_enabled:
+                            systemEnabled.checked,
+
+                        feature_catalog:
+                            featureCatalog
+                    }
+                );
+
+                systemEnabled.checked =
+                    Boolean(result.subscription_system_enabled);
+
+                featureEditor.value = JSON.stringify(
+                    result.feature_catalog || featureCatalog,
+                    null,
+                    2
+                );
+
+                featureStatus.textContent =
+                    'Feature configuration saved successfully.';
+
+            } catch (error) {
+
+                featureStatus.textContent =
+                    `Save failed: ${error.message}`;
+
+                console.error(
+                    'SUB-01 feature save error:',
+                    error
+                );
+            }
+        }
+
+        /* -----------------------------------------
+           LOAD PLAN CATALOG
+        ----------------------------------------- */
+
+        async function loadPlanCatalog() {
+
+            planStatus.textContent = 'Loading plans…';
+
+            try {
+
+                const result = await founderApiRequest(
+                    '/founder/plans'
+                );
+
+                planEditor.value = JSON.stringify(
+                    result.plan_catalog || [],
+                    null,
+                    2
+                );
+
+                planStatus.textContent =
+                    'Plan catalogue loaded successfully.';
+
+            } catch (error) {
+
+                planStatus.textContent =
+                    `Load failed: ${error.message}`;
+
+                console.error(
+                    'SUB-01 plan load error:',
+                    error
+                );
+            }
+        }
+
+        /* -----------------------------------------
+           SAVE PLAN CATALOG
+        ----------------------------------------- */
+
+        async function savePlanCatalog() {
+
+            planStatus.textContent = 'Saving plans…';
+
+            try {
+
+                const planCatalog = JSON.parse(
+                    planEditor.value
+                );
+
+                if (!Array.isArray(planCatalog)) {
+                    throw new Error(
+                        'Plan catalogue must be a JSON array.'
+                    );
+                }
+
+                const result = await founderApiRequest(
+                    '/founder/plans',
+                    'PUT',
+                    {
+                        plan_catalog: planCatalog
+                    }
+                );
+
+                planEditor.value = JSON.stringify(
+                    result.plan_catalog || planCatalog,
+                    null,
+                    2
+                );
+
+                planStatus.textContent =
+                    'Plan catalogue saved successfully.';
+
+            } catch (error) {
+
+                planStatus.textContent =
+                    `Save failed: ${error.message}`;
+
+                console.error(
+                    'SUB-01 plan save error:',
+                    error
+                );
+            }
+        }
+
+/* -----------------------------------------
+   BRICK 1F-C — SELLER SUBSCRIPTION ACCESS
+----------------------------------------- */
+
+const subscriptionStoreSelect = document.getElementById(
+    'founderSubscriptionStore'
+);
+
+const subscriptionPlanSelect = document.getElementById(
+    'founderSubscriptionPlan'
+);
+
+const subscriptionStatusSelect = document.getElementById(
+    'founderSubscriptionStatus'
+);
+
+const subscriptionNoteInput = document.getElementById(
+    'founderSubscriptionNote'
+);
+
+const subscriptionOptionsButton = document.getElementById(
+    'founderSubscriptionOptionsBtn'
+);
+
+const subscriptionAssignButton = document.getElementById(
+    'founderSubscriptionAssignBtn'
+);
+
+const subscriptionAccessStatus = document.getElementById(
+    'founderSubscriptionAccessStatus'
+);
+
+async function loadFounderSubscriptionOptions() {
+    subscriptionAccessStatus.textContent =
+        'Loading seller businesses and active plans…';
+
+    subscriptionOptionsButton.disabled = true;
+
+    try {
+        const result = await founderApiRequest(
+            '/founder/subscription-options'
+        );
+
+        const businesses = result.businesses || [];
+        const plans = result.plans || [];
+
+        subscriptionStoreSelect.innerHTML =
+            '<option value="">Select seller business</option>';
+
+        businesses.forEach(business => {
+    const option = document.createElement('option');
+
+    const storeId =
+        business.store_id ||
+        business.id ||
+        business.store?.id;
+
+    const sellerUserId =
+        business.owner_id ||
+        business.seller_user_id ||
+        business.user_id ||
+        business.store?.owner_id;
+
+    const businessName =
+        business.name ||
+        business.store_name ||
+        business.business_name ||
+        business.store?.name ||
+        'Unnamed Business';
+
+    if (!storeId || !sellerUserId) {
+        console.warn(
+            'Subscription business record missing IDs:',
+            business
+        );
+
+        return;
+    }
+
+    option.value = JSON.stringify({
+        store_id: storeId,
+        seller_user_id: sellerUserId
+    });
+
+    option.textContent =
+        `${businessName} — Seller ${sellerUserId}`;
+
+    subscriptionStoreSelect.appendChild(option);
+});
+
+        subscriptionPlanSelect.innerHTML =
+            '<option value="">Select subscription plan</option>';
+
+        plans.forEach(plan => {
+            const option = document.createElement('option');
+
+            option.value = plan.id;
+
+            option.textContent =
+                `${plan.name} (${plan.id})`;
+
+            subscriptionPlanSelect.appendChild(option);
+        });
+
+        subscriptionAccessStatus.textContent =
+            `Loaded ${businesses.length} businesses and ${plans.length} active plans.`;
+
+    } catch (error) {
+        subscriptionAccessStatus.textContent =
+            `Load failed: ${error.message}`;
+
+        console.error(
+            'Founder subscription options load failed:',
+            error
+        );
+
+    } finally {
+        subscriptionOptionsButton.disabled = false;
+    }
+}
+
+async function assignFounderSubscription() {
+    const selectedBusiness =
+        subscriptionStoreSelect.value;
+
+    const selectedPlan =
+        subscriptionPlanSelect.value;
+
+    if (!selectedBusiness) {
+        subscriptionAccessStatus.textContent =
+            'Please select a seller business first.';
+        return;
+    }
+
+    if (!selectedPlan) {
+        subscriptionAccessStatus.textContent =
+            'Please select a subscription plan first.';
+        return;
+    }
+
+    let business;
+
+    try {
+        business = JSON.parse(selectedBusiness);
+    } catch {
+        subscriptionAccessStatus.textContent =
+            'Invalid seller business selection.';
+        return;
+    }
+
+    const payload = {
+        seller_user_id: business.seller_user_id,
+        store_id: business.store_id,
+        plan_id: selectedPlan,
+        status: subscriptionStatusSelect.value,
+        founder_note: subscriptionNoteInput.value.trim()
+    };
+
+    subscriptionAssignButton.disabled = true;
+
+    subscriptionAccessStatus.textContent =
+        'Assigning seller subscription…';
+
+    try {
+        const result = await founderApiRequest(
+            '/founder/subscriptions/assign',
+            'PUT',
+            payload
+        );
+
+        subscriptionAccessStatus.textContent =
+            `Subscription assigned successfully. Seller: ${payload.seller_user_id}, Plan: ${payload.plan_id}, Status: ${payload.status}.`;
+
+        console.log(
+            'Founder subscription assignment response:',
+            result
+        );
+
+    } catch (error) {
+        subscriptionAccessStatus.textContent =
+            `Assignment failed: ${error.message}`;
+
+        console.error(
+            'Founder subscription assignment failed:',
+            error
+        );
+
+    } finally {
+        subscriptionAssignButton.disabled = false;
+    }
+}
+
+subscriptionOptionsButton?.addEventListener(
+    'click',
+    loadFounderSubscriptionOptions
+);
+
+subscriptionAssignButton?.addEventListener(
+    'click',
+    assignFounderSubscription
+);
+
+        /* -----------------------------------------
+           BUTTON CONNECTIONS
+        ----------------------------------------- */
+
+        featureLoadButton.addEventListener(
+            'click',
+            loadFeatureRegistry
+        );
+
+        featureSaveButton.addEventListener(
+            'click',
+            saveFeatureRegistry
+        );
+
+        planLoadButton.addEventListener(
+            'click',
+            loadPlanCatalog
+        );
+
+        planSaveButton.addEventListener(
+            'click',
+            savePlanCatalog
+        );
+
+        console.log(
+            'SUB-01: Founder Subscriptions page initialized.'
+        );
+    }
+
+    if (document.readyState === 'loading') {
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            initializeFounderSubscriptions,
+            { once: true }
+        );
+
+    } else {
+
+        initializeFounderSubscriptions();
     }
 
 })();

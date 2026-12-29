@@ -5427,48 +5427,86 @@
 
 
 <!-- =========================================
-     NEXODRA — NOTIFICATIONS CENTER
+     NEXODRA —HOME NOTIFICATIONS CENTER
      BRICK F2 — SCREEN UI
 ========================================= -->
 
+    
 <section
     id="notificationsScreen"
     class="screen"
+    aria-labelledby="notificationsTitle"
+    aria-hidden="true"
+    hidden
 >
+    <header class="notifications-header">
 
-    <div class="notifications-page">
-
-        <!-- Header -->
-        <div class="notifications-header">
-
-            <div>
-
-                <span class="notifications-eyebrow">
-                    STORE ACTIVITY
-                </span>
-
-                <h2>
-                    Notifications
-                </h2>
-
-                <p id="notificationsUnreadText">
-                    No unread notifications
-                </p>
-
-            </div>
-
-            <button
-                type="button"
-                class="mark-notifications-read-btn"
-                id="markCenterNotificationsReadBtn"
+        <button
+            type="button"
+            id="notificationsBackBtn"
+            class="notifications-back-btn"
+            aria-label="Back to dashboard"
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
             >
-                Mark all read
-            </button>
+                <path d="m15 18-6-6 6-6"></path>
+            </svg>
+        </button>
 
+        <div class="notifications-heading">
+            <h1 id="notificationsTitle">Notifications</h1>
+            <p>Stay updated with your store.</p>
         </div>
 
+        <button
+            type="button"
+            id="markAllNotificationsReadBtn"
+            class="notifications-mark-read"
+        >
+            Mark all read
+        </button>
 
-        <!-- Categories -->
+    </header>
+
+    <div class="notifications-summary">
+        <div>
+            <span class="notifications-summary-label">
+                Your updates
+            </span>
+            <strong id="notificationsCount">0 unread</strong>
+        </div>
+
+        <span class="notifications-summary-icon" aria-hidden="true">
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M10 21h4"></path>
+            </svg>
+        </span>
+    </div>
+
+    <nav class="notifications-filters" aria-label="Filter notifications">
+
+       <!-- Categories -->
         <div class="notifications-categories">
 
             <button
@@ -5517,38 +5555,39 @@
                 data-notification-category="system"
             >
                 System
-            </button>
+            </button> 
 
-        </div>
-
-
-        <!-- Notification Feed -->
-        <div
-            class="notifications-center-list"
-            id="notificationsCenterList"
-        >
-
-            <div class="notifications-center-empty">
-
-                <div class="notifications-center-empty-icon">
-                    <i class="fa-regular fa-bell"></i>
-                </div>
-
-                <h3>
-                    No notifications yet
-                </h3>
-
-                <p>
-                    Important store activity,
-                    account alerts, orders,
-                    messages and system updates
-                    will appear here.
-                </p>
-
+    </nav>
+          <!-- Notification Feed -->
+    <div
+        id="notificationscenterList"
+        class="notifications-center-list"
+        aria-live="polite"
+    >
+        <div class="notifications-empty">
+            <div class="notifications-empty-icon" aria-hidden="true">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="32"
+                    height="32"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M10 21h4"></path>
+                </svg>
             </div>
 
-        </div>
+            <h2>You're all caught up</h2>
 
+            <p>
+                New store updates will appear here.
+            </p>
+        </div>
     </div>
 
 </section>
@@ -11715,6 +11754,15 @@
                 <i class="fa-solid fa-gear"></i>
                 Settings
             </button>
+            <!-- NEXODRA FOUNDER — SUBSCRIPTIONS NAV -->
+            <button
+            type="button"
+            class="founder-nav-link"
+            data-founder-page="subscriptions"
+            >
+    <i class="fa-solid fa-credit-card"></i>
+    <span>Subscriptions</span>
+</button>
         </aside>
 
         <main class="founder-main-content">
@@ -11780,6 +11828,199 @@
                 <h2>Users</h2>
                 <p>User administration will be connected in a later brick.</p>
             </section>
+
+          <!-- =========================================
+     NEXODRA FOUNDER — SUBSCRIPTIONS PAGE
+========================================= -->
+
+<section
+    id="founderSubscriptionsPage"
+    class="founder-page"
+    hidden
+>
+
+    <div class="founder-page-content">
+
+        <div class="founder-section-header">
+            <h2>Subscriptions</h2>
+            <p>
+                Manage seller plans, pricing and feature availability.
+            </p>
+        </div>
+
+        <!-- SUBSCRIPTION SYSTEM STATUS -->
+        <div class="founder-card">
+
+            <h3>Subscription System</h3>
+
+            <p>
+                Enable or disable the subscription system platform-wide.
+            </p>
+
+            <label class="founder-toggle-row">
+                <input
+                    type="checkbox"
+                    id="founderSubscriptionEnabled"
+                >
+
+                <span>Enable subscription system</span>
+            </label>
+
+            <p class="founder-help-text">
+                Keep this disabled until backend feature enforcement
+                and seller access checks are ready.
+            </p>
+
+        </div>
+
+        <!-- FEATURE REGISTRY -->
+        <div class="founder-card">
+
+            <h3>Feature Registry</h3>
+
+            <p>
+                Configure the features available for seller plans.
+            </p>
+
+            <button
+                type="button"
+                id="founderFeatureLoadBtn"
+            >
+                Load Features
+            </button>
+
+            <textarea
+                id="founderFeatureCatalog"
+                rows="14"
+                spellcheck="false"
+                placeholder="Feature catalogue JSON"
+            ></textarea>
+
+            <button
+                type="button"
+                id="founderFeatureSaveBtn"
+            >
+                Save Features
+            </button>
+
+            <p id="founderFeatureStatus" role="status"></p>
+
+        </div>
+
+        <!-- PLAN MANAGEMENT -->
+        <div class="founder-card">
+
+            <h3>Plan Management</h3>
+
+            <p>
+                Create monthly plans and choose which registered
+                features each plan includes.
+            </p>
+
+            <button
+                type="button"
+                id="founderPlansLoadBtn"
+            >
+                Load Plans
+            </button>
+
+            <textarea
+                id="founderPlanCatalog"
+                rows="14"
+                spellcheck="false"
+                placeholder="Subscription plan JSON"
+            ></textarea>
+
+            <button
+                type="button"
+                id="founderPlansSaveBtn"
+            >
+                Save Plans
+            </button>
+
+            <p id="founderPlansStatus" role="status"></p>
+
+        </div>
+
+        <!-- FUTURE SELLER ASSIGNMENTS -->
+        <div class="founder-card">
+
+            <h3>Seller Subscription Access</h3>
+<p>Assign subscription plans to registered seller businesses and manage access status.</p>
+
+<div class="form-group">
+    <label for="founderSubscriptionStore">Seller Business</label>
+    <select id="founderSubscriptionStore">
+        <option value="">Load businesses first</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="founderSubscriptionPlan">Subscription Plan</label>
+    <select id="founderSubscriptionPlan">
+        <option value="">Load plans first</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="founderSubscriptionStatus">Subscription Status</label>
+    <select id="founderSubscriptionStatus">
+        <option value="active">Active</option>
+        <option value="suspended">Suspended</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="expired">Expired</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="founderSubscriptionNote">Founder Note</label>
+    <input
+        type="text"
+        id="founderSubscriptionNote"
+        maxlength="500"
+        placeholder="Optional assignment note"
+    >
+</div>
+
+<div class="button-group">
+    <button type="button" id="founderSubscriptionOptionsBtn">
+        Load Sellers and Plans
+    </button>
+
+    <button type="button" id="founderSubscriptionAssignBtn">
+        Assign Subscription
+    </button>
+</div>
+
+<p id="founderSubscriptionAccessStatus" role="status">
+    Ready to load seller businesses and plans.
+</p>
+
+            <span class="founder-status-badge">
+                Not connected yet
+            </span>
+
+        </div>
+
+        <!-- FUTURE BILLING -->
+        <div class="founder-card">
+
+            <h3>Billing & Payments</h3>
+
+            <p>
+                Payment processing, renewals and billing history
+                will be connected after plan access enforcement.
+            </p>
+
+            <span class="founder-status-badge">
+                Not connected yet
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
 
             <section
     id="founderAnalyticsPage"
@@ -16075,15 +16316,99 @@
      END NEXODRA FOUNDER — USER REPORTS ENVIRONMENT
 ====================================================== -->
 
-          
-            <section
-                id="founderSettingsPage"
-                class="founder-page"
-                hidden
+       
+<section
+    id="founderSettingsPage"
+    class="founder-page"
+    hidden
+>
+    <h2>Founder Settings</h2>
+
+    <p>
+        Manage platform feature configuration and subscription availability.
+    </p>
+
+    <div class="founder-settings-card">
+
+        <h3>Subscription System</h3>
+
+        <p>
+            This global switch controls whether the subscription system
+            is considered active by the platform.
+        </p>
+
+        <label for="founderSubscriptionEnabled">
+            <input
+                type="checkbox"
+                id="founderSubscriptionEnabled"
             >
-                <h2>Founder Settings</h2>
-                <p>Founder settings will be added in a later brick.</p>
-            </section>
+            Enable Subscription System
+        </label>
+
+        <p class="founder-settings-warning">
+            This setting does not yet restrict Seller features.
+            Backend feature enforcement will be added in a later brick.
+        </p>
+
+    </div>
+
+    <div class="founder-settings-card">
+
+        <h3>Feature Catalogue</h3>
+
+        <p>
+            Configure the structured feature definitions used by Nexodra.
+            Each feature must have a unique ID.
+        </p>
+
+        <label for="founderFeatureCatalog">
+            Feature Catalogue JSON
+        </label>
+
+        <textarea
+            id="founderFeatureCatalog"
+            rows="18"
+            spellcheck="false"
+            placeholder='[
+  {
+    "id": "seller.example_feature",
+    "name": "Example Feature",
+    "description": "Feature description"
+  }
+]'
+        ></textarea>
+
+        <div class="founder-settings-actions">
+
+            <button
+                type="button"
+                id="founderFeatureLoadBtn"
+            >
+                Load Saved Configuration
+            </button>
+
+            <button
+                type="button"
+                id="founderFeatureSaveBtn"
+            >
+                Save Configuration
+            </button>
+
+        </div>
+
+        <p
+            id="founderFeatureStatus"
+            role="status"
+            aria-live="polite"
+        >
+            Configuration has not been loaded.
+        </p>
+
+    </div>
+
+</section>
+   
+            
 
         </main>
 

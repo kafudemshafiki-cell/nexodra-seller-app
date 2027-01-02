@@ -1837,6 +1837,27 @@ if (
             pendingSales.length
         );
 
+      // =========================================================
+// BRICK POS 4A — CHECK POS ACCESS BEFORE OFFLINE SYNC
+// =========================================================
+
+try {
+
+    await checkSellerPosFeatureAccess();
+
+} catch (posFeatureError) {
+
+    console.warn(
+        'BRICK POS 4A — Offline sales sync blocked by POS access:',
+        posFeatureError
+    );
+
+    return;
+}
+
+// =========================================================
+// BRICK POS 4A — END
+// =========================================================
 
         // Process sales one at a time.
         for (
@@ -3260,7 +3281,32 @@ if (
     return;
 }
 
+// =========================================================
+// BRICK POS 4A — CHECK SELLER POS SUBSCRIPTION
+// =========================================================
 
+try {
+
+    await checkSellerPosFeatureAccess();
+
+} catch (posFeatureError) {
+
+    console.warn(
+        'BRICK POS 4A — POS access denied:',
+        posFeatureError
+    );
+
+    alert(
+        posFeatureError?.message ||
+        'POS is not included in your current subscription plan.'
+    );
+
+    return;
+}
+
+// =========================================================
+// BRICK POS 4A — END
+// =========================================================
             console.log(
                 'BRICK SELL 8 — Completing sale:',
                 {
@@ -3991,6 +4037,7 @@ async function verifyNexodraReturnSale(saleId) {
     }
 
     try {
+      await checkSellerReturnsFeatureAccess();
 
         // Always verify against the authenticated Supabase session.
         const {
@@ -4140,7 +4187,8 @@ async function processNexodraReturn({
     const cleanRequestId = requestId || crypto.randomUUID();
 
     try {
-
+        await checkSellerReturnsFeatureAccess();
+      
         const {
             data: { user },
             error: userError
@@ -4313,7 +4361,19 @@ console.log(
 
     $('inventoryNewReturnBtn')?.addEventListener('click', async () => {
 
-        entryPanel.hidden = false;
+    try {
+        await checkSellerReturnsFeatureAccess();
+    } catch (error) {
+        alert(
+            error.message ||
+            'Returns and Exchanges is not included in your current plan.'
+        );
+        return;
+    }
+
+    entryPanel.hidden = false;
+
+        
 
         $('inventoryReturnSaleId').focus();
 
@@ -4732,6 +4792,7 @@ console.log(
             '<tr><td colspan="10">Loading return history...</td></tr>';
 
         try {
+          await checkSellerReturnsFeatureAccess();
 
             const {
                 data: { user },
@@ -10908,6 +10969,23 @@ if (productForm) {
 
         e.preventDefault();
 
+        // BRICK 11F — Check Product Inventory entitlement.
+        try {
+            await checkSellerProductInventoryFeatureAccess();
+        } catch (productAccessError) {
+            console.warn(
+                'BRICK 11F — Product access denied:',
+                productAccessError
+            );
+
+            alert(
+                productAccessError?.message ||
+                'Product Inventory is not included in your current plan.'
+            );
+
+            return;
+        }
+      
         const title =
             document.getElementById('productTitle')
                 ?.value.trim();
@@ -11494,12 +11572,22 @@ if (addProductButton) {
 
 if (productGrid) {
 
-    productGrid.addEventListener('click', (event) => {
+    productGrid.addEventListener('click', async (event) => {
 
         const editButton =
             event.target.closest('.product-edit-btn');
 
         if (!editButton) {
+            return;
+        }
+
+              try {
+            await checkSellerProductInventoryFeatureAccess();
+        } catch (productAccessError) {
+            alert(
+                productAccessError?.message ||
+                'Product Inventory is not included in your current plan.'
+            );
             return;
         }
 
@@ -15643,6 +15731,353 @@ async function checkSellerStoreVideoCoverAccess() {
 // =========================================================
 // BRICK STORE VIDEO COVER 2 — END
 // =========================================================
+// =========================================================
+// BRICK POS 4A — FEATURE ACCESS CHECK
+// =========================================================
+
+async function checkSellerPosFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/pos/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization':
+                    `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'POS is not included in your current subscription plan.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK POS 4A — END
+// =========================================================
+
+// =========================================================
+// BRICK 8B — SALES CUSTOMER FEATURE ACCESS CHECK
+// =========================================================
+
+async function checkSellerSalesCustomerFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/sales-customer/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization':
+                    `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Customer Selection is not included in your current plan.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 8B — END
+// =========================================================
+// =========================================================
+// BRICK 11E — PRODUCT INVENTORY FEATURE ACCESS CHECK
+// =========================================================
+
+async function checkSellerProductInventoryFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/product-inventory/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization':
+                    `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Product Inventory is not included in your current plan.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 11E — END
+// =========================================================
+// =========================================================
+// BRICK 13B — RETURNS FEATURE ACCESS CHECK
+// =========================================================
+
+async function checkSellerReturnsFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/returns/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Returns and Exchanges is not included in your current plan.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 13B — END
+// =========================================================
+
+
+// =========================================================
+// BRICK 10B — HIRE PURCHASE FEATURE ACCESS CHECK
+// =========================================================
+
+async function checkSellerHirePurchaseFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/hire-purchase/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Hire Purchase is not included in your current plan.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 10B — END
+// =========================================================
+
+// =========================================================
+// BRICK 7C — SALES DISCOUNT FEATURE ACCESS CHECK
+// =========================================================
+
+async function checkSellerSalesDiscountFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/sales-discount/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization':
+                    `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Sales Discounts are not included in your current plan.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 7C — END
+// =========================================================
+
+// =========================================================
+// BRICK LIVE SELL 6B — FEATURE ACCESS CHECK
+// =========================================================
+
+async function checkSellerLiveScanFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/live-scan/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization':
+                    `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Live Sell Scanner is not included in your subscription plan.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK LIVE SELL 6B — END
+// =========================================================
+
+
+
+
+
 // =========================================
 // GENERATE STORE QR
 // =========================================
@@ -19869,6 +20304,15 @@ if (productGrid) {
                 return;
             }
 
+                      try {
+                await checkSellerProductInventoryFeatureAccess();
+            } catch (productAccessError) {
+                alert(
+                    productAccessError?.message ||
+                    'Product Inventory is not included in your current plan.'
+                );
+                return;
+            }
 
             const productId =
     deleteButton.getAttribute(
@@ -26381,113 +26825,154 @@ await new Promise(resolve =>
     'ms'
        );
 
+// =========================================
+// SR-06 — OFFLINE SELLER SESSION RECOVERY
+// =========================================
 
-        
+if (error) {
 
-
-  if (error) {
-
-    // Keep seller-data functions paused.
-    // A failed session check must never grant
-    // access without a valid Supabase session.
+    // Keep access locked until recovery is validated.
     window.NEXODRA_AUTH_GATE.pause();
     window.NEXODRA_SESSION_MODE?.lock();
 
     console.error(
-        "Session check error:",
+        'SR-06 — Supabase session read failed:',
         error
     );
 
-    // SR-05 — SAFE LOCAL SESSION DIAGNOSTICS
-// Diagnostic only: never grants access or changes authentication.
-
-try {
-    const supabaseStorageKey =
-        'sb-iysidtzvxqnjfxzhbkxw-auth-token';
-
-    const rawSavedSession =
-        localStorage.getItem(supabaseStorageKey);
-
-    let savedSession = null;
-
-    if (rawSavedSession) {
-        savedSession = JSON.parse(rawSavedSession);
-    }
-
-    const savedSellerRecord = JSON.parse(
-        localStorage.getItem(
-            'NEXODRA_LAST_VERIFIED_SELLER'
-        ) || 'null'
-    );
-
-    const savedUserId =
-        savedSession?.user?.id || null;
-
-    const savedExpiry =
-        Number(savedSession?.expires_at || 0);
-
-    const accessTokenExpired =
-        savedExpiry > 0
-            ? savedExpiry * 1000 <= Date.now()
-            : null;
-
-    console.warn(
-        'SR-05 — Local session diagnostic:',
-        {
-            deviceOnline: navigator.onLine,
-            supabaseStorageFound: !!rawSavedSession,
-            savedSessionParsed: !!savedSession,
-            savedUserFound: !!savedUserId,
-            accessTokenPresent: !!savedSession?.access_token,
-            refreshTokenPresent: !!savedSession?.refresh_token,
-            accessTokenExpired,
-            rememberedSellerFound: !!savedSellerRecord,
-            rememberedSellerMatchesSavedUser:
-                !!savedUserId &&
-                savedSellerRecord?.userId === savedUserId,
-            sessionReturnedAlongsideError:
-                !!data?.session?.user?.id
-        }
-    );
-
-} catch (diagnosticError) {
-    console.error(
-        'SR-05 — Local session diagnostic failed:',
-        diagnosticError
-    );
-}
-
-    // BRICK 1 — OFFLINE SESSION RECOVERY
+    // Offline recovery is allowed only when the
+    // browser confirms there is no connection.
     if (!navigator.onLine) {
 
-        console.warn(
-            'BRICK 1 — Device is offline. Waiting for reconnection.'
-        );
+        try {
 
-        // Release the startup splash.
-        // Do not clear saved Supabase authentication data.
-        completeNexodraStartup();
+            const supabaseStorageKey =
+                'sb-iysidtzvxqnjfxzhbkxw-auth-token';
 
-        // Retry startup automatically when connectivity returns.
-        window.addEventListener(
-            'online',
-            () => {
-                console.log(
-                    'BRICK 1 — Connection restored. Retrying session restoration.'
+            const rawSavedSession =
+                localStorage.getItem(
+                    supabaseStorageKey
                 );
 
-                window.location.reload();
-            },
-            { once: true }
+            if (!rawSavedSession) {
+
+                throw new Error(
+                    'No locally saved Supabase session.'
+                );
+
+            }
+
+            const savedSession =
+                JSON.parse(rawSavedSession);
+
+            const savedUser =
+                savedSession?.user;
+
+            // Require a usable saved user identity.
+            if (
+                !savedUser ||
+                typeof savedUser.id !== 'string' ||
+                !savedUser.id.trim()
+            ) {
+
+                throw new Error(
+                    'Saved session has no valid user identity.'
+                );
+
+            }
+
+            // Require the saved Supabase session structure.
+            if (
+                !savedSession.access_token ||
+                !savedSession.refresh_token
+            ) {
+
+                throw new Error(
+                    'Saved authentication session is incomplete.'
+                );
+
+            }
+
+            // Validate against the previously verified
+            // Seller record and existing 30-day rule.
+            const rememberedSellerAllowed =
+                window.NEXODRA_SESSION_MODE?.canRestoreSeller(
+                    savedUser
+                );
+
+            if (!rememberedSellerAllowed) {
+
+                throw new Error(
+                    'Saved user does not match a valid remembered Seller.'
+                );
+
+            }
+
+            // Create only a local identity handoff.
+            // This does NOT create or refresh a Supabase session.
+            data = {
+                session: {
+                    user: savedUser
+                }
+            };
+
+            // Allow the existing offline-limited
+            // restoration flow below to continue.
+            error = null;
+
+            console.warn(
+                'SR-06 — Previously verified Seller recovered from local storage.'
+            );
+
+            console.warn(
+                'SR-06 — Seller access will remain offline-limited until Supabase verification succeeds.'
+            );
+
+        } catch (offlineRecoveryError) {
+
+            console.error(
+                'SR-06 — Offline Seller recovery denied:',
+                offlineRecoveryError
+            );
+
+            window.NEXODRA_AUTH_GATE.pause();
+            window.NEXODRA_SESSION_MODE?.lock();
+
+            const authScreen =
+                document.getElementById('authScreen');
+
+            if (authScreen) {
+                authScreen.classList.add('active');
+            }
+
+            const authMessage =
+                document.getElementById('loginMessage');
+
+            if (authMessage) {
+
+                authMessage.textContent =
+                    'Offline access could not be restored for this saved account. Connect to the internet and retry.';
+
+            }
+
+            completeNexodraStartup();
+            return;
+
+        }
+
+    } else {
+
+        // Preserve existing online error handling.
+        // Never use local-only recovery as online authentication.
+        console.error(
+            'SR-06 — Session verification failed while device reports online.'
         );
 
+        completeNexodraStartup();
         return;
+
     }
 
-    // Preserve existing handling for other session errors.
-    completeNexodraStartup();
-
-    return;
 }
 
 
@@ -30051,6 +30536,34 @@ async function openLiveSellScanner() {
     );
 
 
+    // =========================================================
+    // BRICK LIVE SELL 6C — CHECK SUBSCRIPTION BEFORE SCANNING
+    // =========================================================
+
+    try {
+
+        await checkSellerLiveScanFeatureAccess();
+
+    } catch (liveScanFeatureError) {
+
+        console.warn(
+            'BRICK LIVE SELL 6C — Scanner access denied:',
+            liveScanFeatureError
+        );
+
+        alert(
+            liveScanFeatureError?.message ||
+            'Live Sell Scanner is not included in your current plan.'
+        );
+
+        return;
+    }
+
+    // =========================================================
+    // BRICK LIVE SELL 6C — END
+    // =========================================================
+
+
     const modal =
         createLiveSellScannerModal();
 
@@ -32763,279 +33276,470 @@ if (targetId === 'reportsScreen') {
 })();
 
 // =====================================================
-// NEXODRA — BRICK 2C: SIDEBAR CONTROLLER
+// NEXODRA — BRICK 2C: RESPONSIVE SIDEBAR CONTROLLER
+// Wide screens: expanded <-> icon rail + contextual flyouts
+// Narrow screens: preserve the existing floating sidebar
 // =====================================================
 
 (() => {
-    const menuButton = document.getElementById(
-        'nexodraMenuToggle'
-    );
+    const menuButton = document.getElementById('nexodraMenuToggle');
+    const sidebar = document.getElementById('nexodraSideNav');
+    const closeButton = document.getElementById('nexodraSidebarClose');
 
-    const sidebar = document.getElementById(
-        'nexodraSideNav'
-    );
-
-    const closeButton = document.getElementById(
-        'nexodraSidebarClose'
-    );
-
-    // Stop safely if the required HTML is missing.
     if (!menuButton || !sidebar) {
-        console.warn(
-            'Nexodra sidebar: menu button or sidebar panel not found.'
-        );
+        console.warn('Nexodra sidebar: menu button or sidebar panel not found.');
         return;
     }
 
-    // Create the outside-click backdrop.
-    let backdrop = document.querySelector(
-        '.nexodra-sidebar-backdrop'
-    );
-
+    let backdrop = document.querySelector('.nexodra-sidebar-backdrop');
     if (!backdrop) {
         backdrop = document.createElement('div');
-
         backdrop.className = 'nexodra-sidebar-backdrop';
-
         backdrop.setAttribute('aria-hidden', 'true');
-
         document.body.appendChild(backdrop);
     }
 
-    // Ensure the sidebar starts closed.
+    const wideSidebarQuery = window.matchMedia('(min-width: 900px)');
+    let wideSidebarDismissed = false;
+    let wasWideScreen = wideSidebarQuery.matches;
+    let shortcutPanel = null;
+    let shortcutTrigger = null;
+    let dispatchingShortcut = false;
+
+    function setMenuButton(expanded, label) {
+        menuButton.setAttribute('aria-expanded', String(expanded));
+        menuButton.setAttribute('aria-label', label);
+        const icon = menuButton.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('fa-bars', !expanded);
+            icon.classList.toggle('fa-xmark', expanded);
+        }
+    }
+
+    function closeShortcutPanel() {
+        if (shortcutPanel) shortcutPanel.remove();
+        shortcutPanel = null;
+        if (shortcutTrigger) shortcutTrigger.setAttribute('aria-expanded', 'false');
+        shortcutTrigger = null;
+    }
+
     function closeSidebar() {
-        sidebar.classList.remove('is-open');
-
+        closeShortcutPanel();
+        sidebar.classList.remove('is-open', 'is-collapsed');
         backdrop.classList.remove('is-visible');
-
         document.body.classList.remove(
-            'nexodra-sidebar-open'
+            'nexodra-sidebar-open',
+            'nexodra-sidebar-collapsed',
+            'nexodra-landscape-sidebar-visible'
         );
-
         sidebar.setAttribute('aria-hidden', 'true');
-
-        menuButton.setAttribute(
-            'aria-expanded',
-            'false'
-        );
-
-        menuButton.setAttribute(
-            'aria-label',
-            'Open navigation menu'
-        );
-
-      document.body.classList.remove(
-    'nexodra-landscape-sidebar-visible'
-);
+        setMenuButton(false, 'Open navigation menu');
     }
 
-    // Open the sidebar.
     function openSidebar() {
+        closeShortcutPanel();
         sidebar.classList.add('is-open');
-
-        backdrop.classList.add('is-visible');
-
-        document.body.classList.add(
-            'nexodra-sidebar-open'
-        );
-
+        sidebar.classList.remove('is-collapsed');
+        sidebar.querySelectorAll('.nexodra-sidebar-link').forEach(link => {
+            link.removeAttribute('title');
+            const label = link.querySelector('.nexodra-sidebar-link-label');
+            if (label) link.setAttribute('aria-label', label.textContent.trim());
+        });
+        backdrop.classList.toggle('is-visible', !wideSidebarQuery.matches);
+        document.body.classList.add('nexodra-sidebar-open');
+        document.body.classList.remove('nexodra-sidebar-collapsed');
         sidebar.setAttribute('aria-hidden', 'false');
+        setMenuButton(true, 'Collapse navigation sidebar');
+        if (wideSidebarQuery.matches) {
+            document.body.classList.add('nexodra-landscape-sidebar-visible');
+        }
+    }
 
-        menuButton.setAttribute(
-            'aria-expanded',
-            'true'
+    function collapseSidebar() {
+        if (!wideSidebarQuery.matches) {
+            closeSidebar();
+            return;
+        }
+        closeShortcutPanel();
+        sidebar.classList.add('is-open', 'is-collapsed');
+        sidebar.querySelectorAll('.nexodra-sidebar-link').forEach(link => {
+            const label = link.querySelector('.nexodra-sidebar-link-label');
+            if (label) {
+                const name = label.textContent.trim();
+                link.setAttribute('aria-label', name);
+                link.setAttribute('title', name);
+            }
+        });
+        backdrop.classList.remove('is-visible');
+        document.body.classList.add(
+            'nexodra-sidebar-open',
+            'nexodra-sidebar-collapsed',
+            'nexodra-landscape-sidebar-visible'
         );
+        sidebar.setAttribute('aria-hidden', 'false');
+        setMenuButton(false, 'Expand navigation sidebar');
+    }
 
-        menuButton.setAttribute(
-            'aria-label',
-            'Close navigation menu'
-        );
+    
 
-      if (wideSidebarQuery.matches) {
-    document.body.classList.add(
-        'nexodra-landscape-sidebar-visible'
+// =====================================================
+// NEXODRA — IMPLEMENTATION 1B
+// CONTEXTUAL FLYOUT NAVIGATION
+// Reports and Inbox get their own internal shortcuts.
+// Other existing links retain their original navigation.
+// =====================================================
+
+const nexodraFlyoutDefinitions = {
+
+    reports: {
+        title: 'Reports & Finance',
+        items: [
+            {
+                label: 'Reports Overview',
+                icon: 'fa-solid fa-chart-pie'
+            },
+            {
+                label: 'Customer Debts',
+                icon: 'fa-solid fa-users',
+                selector: '[data-report-view="customer-debts"]'
+            },
+            {
+                label: 'Expenses',
+                icon: 'fa-solid fa-money-bill-transfer',
+                selector: '[data-report-view="expenses"]'
+            },
+            {
+                label: 'Business Calculator',
+                icon: 'fa-solid fa-calculator',
+                selector: '[data-report-view="business-calculator"]'
+            },
+            {
+                label: 'Sales Report',
+                icon: 'fa-solid fa-chart-column',
+                selector: '[data-report-view="sales-report"]'
+            },
+            {
+                label: 'Profit & Loss',
+                icon: 'fa-solid fa-chart-line',
+                selector: '[data-report-view="profit-loss"]'
+            },
+            {
+                label: 'Export Reports',
+                icon: 'fa-solid fa-file-export',
+                selector: '[data-report-view="export-reports"]'
+            }
+        ]
+    },
+
+    inbox: {
+        title: 'Inbox',
+        items: [
+            {
+                label: 'All Messages',
+                icon: 'fa-solid fa-inbox',
+                selector: '[data-chat-filter="all"]'
+            },
+            {
+                label: 'Primary',
+                icon: 'fa-solid fa-envelope',
+                selector: '[data-chat-filter="primary"]'
+            },
+            {
+                label: 'Groups',
+                icon: 'fa-solid fa-users',
+                selector: '[data-chat-filter="groups"]'
+            },
+            {
+                label: 'Favorites',
+                icon: 'fa-solid fa-star',
+                selector: '[data-chat-filter="favorites"]'
+            },
+            {
+                label: 'Requests',
+                icon: 'fa-solid fa-user-clock',
+                selector: '[data-chat-filter="requests"]'
+            }
+        ]
+    }
+
+};
+
+// Build the floating navigation panel.
+function buildShortcutPanel(trigger, groupTitle, items, parentLink) {
+
+    closeShortcutPanel();
+
+    if (!items.length) return;
+
+    shortcutTrigger = trigger;
+
+    trigger.setAttribute('aria-expanded', 'true');
+
+    const panel = document.createElement('section');
+
+    panel.className = 'nexodra-sidebar-shortcuts';
+
+    panel.setAttribute('role', 'dialog');
+
+    panel.setAttribute(
+        'aria-label',
+        groupTitle + ' navigation'
     );
-}
-    }
 
-    // Toggle from the hamburger button.
-menuButton.addEventListener('click', (event) => {
-    event.stopPropagation();
+    const heading = document.createElement('div');
 
-    if (sidebar.classList.contains('is-open')) {
+    heading.className = 'nexodra-sidebar-shortcuts-heading';
 
-        if (wideSidebarQuery.matches) {
-            wideSidebarDismissed = true;
-        }
+    heading.textContent = groupTitle;
 
-        closeSidebar();
+    panel.appendChild(heading);
 
-    } else {
+    items.forEach(itemData => {
 
-        wideSidebarDismissed = false;
-        openSidebar();
+        const item = document.createElement('button');
 
-    }
-});
+        item.type = 'button';
 
-    // Close manually using the X button.
-if (closeButton) {
-    closeButton.addEventListener('click', () => {
+        item.className = 'nexodra-sidebar-shortcut';
 
-        if (wideSidebarQuery.matches) {
-            wideSidebarDismissed = true;
-        }
+        const icon = document.createElement('i');
 
-        closeSidebar();
+        icon.className = itemData.icon || 'fa-solid fa-circle';
+
+        icon.setAttribute('aria-hidden', 'true');
+
+        const label = document.createElement('span');
+
+        label.textContent = itemData.label;
+
+        item.append(icon, label);
+
+        item.addEventListener('click', event => {
+
+            event.preventDefault();
+
+            event.stopPropagation();
+
+            closeShortcutPanel();
+
+            dispatchingShortcut = true;
+
+            // First activate the parent screen.
+            if (parentLink) {
+                parentLink.click();
+            }
+
+            // Then activate the selected internal destination.
+            if (itemData.selector) {
+
+                const destination = document.querySelector(
+                    itemData.selector
+                );
+
+                if (destination) {
+                    destination.click();
+                } else {
+                    console.warn(
+                        'Nexodra flyout destination not found:',
+                        itemData.selector
+                    );
+                }
+            }
+
+            dispatchingShortcut = false;
+
+        });
+
+        panel.appendChild(item);
 
     });
+
+    document.body.appendChild(panel);
+
+    shortcutPanel = panel;
+
+    // Position the flyout to the RIGHT of the selected icon.
+    const triggerRect = trigger.getBoundingClientRect();
+
+    const panelRect = panel.getBoundingClientRect();
+
+    const left = Math.min(
+        triggerRect.right + 12,
+        window.innerWidth - panelRect.width - 12
+    );
+
+    const top = Math.max(
+        12,
+        Math.min(
+            triggerRect.top - 8,
+            window.innerHeight - panelRect.height - 12
+        )
+    );
+
+    panel.style.left = Math.max(12, left) + 'px';
+
+    panel.style.top = top + 'px';
+
 }
 
-    // Close with Escape.
-document.addEventListener('keydown', (event) => {
+// Handle sidebar icon clicks in desktop rest mode.
+sidebar.addEventListener('click', event => {
 
     if (
-        event.key === 'Escape' &&
-        sidebar.classList.contains('is-open')
+        dispatchingShortcut ||
+        !wideSidebarQuery.matches ||
+        !sidebar.classList.contains('is-collapsed')
     ) {
+        return;
+    }
 
-        if (wideSidebarQuery.matches) {
-            wideSidebarDismissed = true;
+    const link = event.target.closest(
+        '.nexodra-sidebar-link'
+    );
+
+    if (!link) return;
+
+    event.preventDefault();
+
+    event.stopImmediatePropagation();
+
+    const pageKey =
+        link.dataset.page ||
+        link.dataset.target ||
+        '';
+
+    const definition =
+        nexodraFlyoutDefinitions[pageKey];
+
+    // Existing screens without an internal submenu
+    // retain their normal navigation action.
+    const labelNode = link.querySelector(
+        '.nexodra-sidebar-link-label'
+    );
+
+    const fallbackLabel = labelNode
+        ? labelNode.textContent.trim()
+        : link.textContent.trim();
+
+    const items = definition
+        ? definition.items
+        : [
+            {
+                label: 'Open ' + fallbackLabel,
+                icon: 'fa-solid fa-arrow-right'
+            }
+        ];
+
+    const title = definition
+        ? definition.title
+        : fallbackLabel;
+
+    // Clicking the same icon again closes its flyout.
+    if (
+        shortcutPanel &&
+        shortcutTrigger === link
+    ) {
+        closeShortcutPanel();
+        return;
+    }
+
+    buildShortcutPanel(
+        link,
+        title,
+        items,
+        link
+    );
+
+}, true);
+
+// =====================================================
+// END IMPLEMENTATION 1B
+// =====================================================
+
+
+    menuButton.addEventListener('click', event => {
+        event.stopPropagation();
+        if (!wideSidebarQuery.matches) {
+            sidebar.classList.contains('is-open') ? closeSidebar() : openSidebar();
+            return;
         }
 
-        closeSidebar();
-        menuButton.focus();
+        wideSidebarDismissed = true;
+        if (sidebar.classList.contains('is-collapsed')) {
+            openSidebar();
+        } else {
+            collapseSidebar();
+        }
+    });
 
+    if (closeButton) {
+        closeButton.addEventListener('click', event => {
+            event.stopPropagation();
+            if (wideSidebarQuery.matches) {
+                wideSidebarDismissed = true;
+                collapseSidebar();
+            } else {
+                closeSidebar();
+            }
+        });
     }
 
-});
+    document.addEventListener('click', event => {
+        if (!shortcutPanel) return;
+        if (shortcutPanel.contains(event.target) ||
+            (shortcutTrigger && shortcutTrigger.contains(event.target))) return;
+        closeShortcutPanel();
+    });
 
-    // Close after tapping outside the sidebar.
-    // The backdrop handles outside taps on touchscreens.
-    // This also handles clicks outside if another element
-    // happens to be above the backdrop.
-    // Close after tapping outside the sidebar.
-// Only apply outside-click closing on narrow screens.
-document.addEventListener('click', (event) => {
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && shortcutPanel) {
+            closeShortcutPanel();
+            return;
+        }
+        if (event.key === 'Escape' && sidebar.classList.contains('is-open') &&
+            !wideSidebarQuery.matches) {
+            closeSidebar();
+            menuButton.focus();
+        }
+    });
 
-    if (wideSidebarQuery.matches) {
-        return;
-    }
+    // Keep the narrow-screen outside-tap behaviour unchanged.
+    backdrop.addEventListener('click', () => {
+        if (!wideSidebarQuery.matches) closeSidebar();
+    });
 
-    if (!sidebar.classList.contains('is-open')) {
-        return;
-    }
-
-    if (
-        !sidebar.contains(event.target) &&
-        !menuButton.contains(event.target)
-    ) {
-        closeSidebar();
-    }
-
-});
-
-    // Keep the current theme styling synchronized.
     function syncSidebarTheme() {
-        const isDark = document.body.classList.contains(
-            'store-theme-dark'
-        );
-
+        const isDark = document.body.classList.contains('store-theme-dark');
         sidebar.dataset.theme = isDark ? 'dark' : 'light';
     }
-
-    // Apply the current theme immediately.
     syncSidebarTheme();
-
-    // Observe changes made by the existing theme function.
-    const themeObserver = new MutationObserver(() => {
-        syncSidebarTheme();
-    });
-
-    themeObserver.observe(document.body, {
+    new MutationObserver(syncSidebarTheme).observe(document.body, {
         attributes: true,
         attributeFilter: ['class']
     });
 
-
-  
-  // ================================================
-// BRICK R2 — WIDTH-BASED RESPONSIVE SIDEBAR
-// ================================================
-
-// Dock sidebar when the available viewport width
-// reaches 900px, regardless of orientation.
-const wideSidebarQuery = window.matchMedia(
-    '(min-width: 900px)'
-);
-
-// Remember whether the user manually dismissed
-// the docked sidebar.
-let wideSidebarDismissed = false;
-
-// Track the previous responsive state.
-let wasWideScreen = wideSidebarQuery.matches;
-
-
-// Synchronize sidebar with available screen width.
-function syncSidebarResponsiveMode() {
-
-    const isWideScreen = wideSidebarQuery.matches;
-
-    if (isWideScreen) {
-
-        document.body.classList.add(
-            'nexodra-wide-mode'
-        );
-
-        // Automatically dock and open the sidebar
-        // unless the user has manually dismissed it.
-        if (!wideSidebarDismissed) {
-            openSidebar();
+    function syncSidebarResponsiveMode() {
+        const isWideScreen = wideSidebarQuery.matches;
+        if (isWideScreen) {
+            document.body.classList.add('nexodra-wide-mode');
+            if (!wideSidebarDismissed) openSidebar();
+            else if (!sidebar.classList.contains('is-open')) collapseSidebar();
+        } else {
+            document.body.classList.remove(
+                'nexodra-wide-mode',
+                'nexodra-sidebar-collapsed',
+                'nexodra-landscape-sidebar-visible'
+            );
+            closeShortcutPanel();
+            if (wasWideScreen) closeSidebar();
         }
-
-    } else {
-
-        document.body.classList.remove(
-            'nexodra-wide-mode'
-        );
-
-        document.body.classList.remove(
-            'nexodra-landscape-sidebar-visible'
-        );
-
-        // If the screen becomes too narrow,
-        // close the docked sidebar and restore
-        // the narrow-screen navigation layout.
-        if (wasWideScreen) {
-            closeSidebar();
-        }
-
+        wasWideScreen = isWideScreen;
     }
 
-    wasWideScreen = isWideScreen;
+    syncSidebarResponsiveMode();
+    wideSidebarQuery.addEventListener('change', syncSidebarResponsiveMode);
 
-}
-
-
-// Run immediately.
-syncSidebarResponsiveMode();
-
-
-// Respond when the available width changes.
-wideSidebarQuery.addEventListener(
-    'change',
-    syncSidebarResponsiveMode
-);
-
-console.log(
-    'BRICK R2 — Width-based responsive sidebar initialized.'
-);
-
-  
-    console.log(
-        'Nexodra sidebar controller initialized.'
-    );
+    console.log('Nexodra responsive sidebar initialized: expanded, rest and shortcut modes.');
 })();
 
 (async function diagnoseNexodraServiceWorker() {
@@ -34229,7 +34933,23 @@ const installmentAmount =
 }
 
         // Open Hire Purchase using NORMAL POS cart only.
-        entryButton.addEventListener('click', () => {
+        entryButton.addEventListener('click', async () => {
+
+    try {
+        await checkSellerHirePurchaseFeatureAccess();
+    } catch (hirePurchaseAccessError) {
+        console.warn(
+            'BRICK 10C — Hire Purchase access denied:',
+            hirePurchaseAccessError
+        );
+
+        alert(
+            hirePurchaseAccessError?.message ||
+            'Hire Purchase is not included in your current plan.'
+        );
+
+        return;
+    }
 
             // Do not access Live Selling cart.
             if (
@@ -34450,6 +35170,23 @@ document.getElementById('hpConfirmAgreementBtn')
         // Prevent duplicate submissions.
         if (button.dataset.saving === 'true') return;
 
+        // Recheck entitlement immediately before saving.
+        try {
+            await checkSellerHirePurchaseFeatureAccess();
+        } catch (hirePurchaseAccessError) {
+            console.warn(
+                'BRICK 10D — Agreement save access denied:',
+                hirePurchaseAccessError
+            );
+
+            alert(
+                hirePurchaseAccessError?.message ||
+                'Hire Purchase is not included in your current plan.'
+            );
+
+            return;
+        }
+      
         const getValue = id =>
             document.getElementById(id)?.value?.trim() || '';
 
@@ -35587,23 +36324,40 @@ document.querySelectorAll(
     // OPEN DASHBOARD
     // -----------------------------------------
 
-    function openDashboard() {
-        document.querySelectorAll('.screen').forEach(screen => {
-            screen.classList.remove('active');
-        });
+    async function openDashboard() {
 
-        dashboard.hidden = false;
-        dashboard.classList.add('active');
-        dashboard.scrollTop = 0;
+    try {
+        await checkSellerHirePurchaseFeatureAccess();
+    } catch (hirePurchaseAccessError) {
+        console.warn(
+            'BRICK 10E — Hire Purchase dashboard access denied:',
+            hirePurchaseAccessError
+        );
 
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        alert(
+            hirePurchaseAccessError?.message ||
+            'Hire Purchase is not included in your current plan.'
+        );
 
-        if (typeof screenTitle !== 'undefined' && screenTitle) {
-            screenTitle.textContent = 'Hire Purchase';
-        }
-
-        loadAgreements();
+        return;
     }
+
+    document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+    });
+
+    dashboard.hidden = false;
+    dashboard.classList.add('active');
+    dashboard.scrollTop = 0;
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    if (typeof screenTitle !== 'undefined' && screenTitle) {
+        screenTitle.textContent = 'Hire Purchase';
+    }
+
+    loadAgreements();
+}
 
     function closeDashboard() {
         dashboard.classList.remove('active');
@@ -35990,7 +36744,23 @@ const holdSaleButton = document.getElementById('holdSaleBtn');
 
 if (holdSaleButton) {
 
-    holdSaleButton.addEventListener('click', function () {
+    holdSaleButton.addEventListener('click', async function () {
+
+    try {
+        await checkSellerHeldSalesFeatureAccess();
+    } catch (heldAccessError) {
+        console.warn(
+            'BRICK 9C — Held Sales access denied:',
+            heldAccessError
+        );
+
+        alert(
+            heldAccessError?.message ||
+            'Held Sales is not included in your current plan.'
+        );
+
+        return;
+    }
 
         // Use the actual POS cart.
         if (!Array.isArray(currentSaleItems) || currentSaleItems.length === 0) {
@@ -36254,10 +37024,27 @@ if (holdSaleButton) {
         }
 
         // Open list using the existing Held Sales button.
-        openButton.addEventListener('click', function (event) {
-            event.preventDefault();
-            showList();
-        });
+        openButton.addEventListener('click', async function (event) {
+    event.preventDefault();
+
+    try {
+        await checkSellerHeldSalesFeatureAccess();
+    } catch (heldAccessError) {
+        console.warn(
+            'BRICK 9C — Held Sales access denied:',
+            heldAccessError
+        );
+
+        alert(
+            heldAccessError?.message ||
+            'Held Sales is not included in your current plan.'
+        );
+
+        return;
+    }
+
+    showList();
+});
 
         // Event delegation for dynamically rendered sale cards.
         document.getElementById('heldSalesList').addEventListener('click', function (event) {
@@ -36757,18 +37544,38 @@ if (holdSaleButton) {
         }, 0);
     }
 
-    function openDiscountEditor() {
-        discountInput.value = appliedDiscount > 0
-            ? appliedDiscount.toFixed(2)
-            : '';
+    async function openDiscountEditor() {
 
-        actionsRow.classList.add('discount-open');
-        inputWrap.hidden = false;
-        controls.hidden = false;
+    try {
 
-        discountButton.setAttribute('aria-expanded', 'true');
-        discountInput.focus();
+        await checkSellerSalesDiscountFeatureAccess();
+
+    } catch (discountAccessError) {
+
+        console.warn(
+            'BRICK 7D — Sales Discount access denied:',
+            discountAccessError
+        );
+
+        alert(
+            discountAccessError?.message ||
+            'Sales Discounts are not included in your current plan.'
+        );
+
+        return;
     }
+
+    discountInput.value = appliedDiscount > 0
+        ? appliedDiscount.toFixed(2)
+        : '';
+
+    actionsRow.classList.add('discount-open');
+    inputWrap.hidden = false;
+    controls.hidden = false;
+
+    discountButton.setAttribute('aria-expanded', 'true');
+    discountInput.focus();
+}
 
     function closeDiscountEditor() {
         actionsRow.classList.remove('discount-open');
@@ -37766,6 +38573,51 @@ if (holdSaleButton) {
 
     const $ = id => document.getElementById(id);
 
+// =========================================================
+// BRICK 19B — EXPENSE MANAGEMENT SUBSCRIPTION CHECK
+// =========================================================
+
+async function checkSellerExpensesFeatureAccess() {
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+        throw new Error("Please sign in again.");
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/expenses/access`,
+        {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${session.access_token}`,
+                Accept: "application/json"
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (
+        !response.ok ||
+        result.success !== true ||
+        result.feature_access !== true
+    ) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            "Expense Management is not included in your current subscription."
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 19B — END
+// =========================================================
     const elements = {
         manager: $('p1ExpenseManager'),
         back: $('p1ExpenseBackBtn'),
@@ -37860,17 +38712,27 @@ if (holdSaleButton) {
     }
 
 
-  function openManager() {
-    const dashboard = document.querySelector('#reportsScreen .reports-dashboard');
+  async function openManager() {
+    // BRICK 19C — CHECK SUBSCRIPTION BEFORE OPENING
+    await checkSellerExpensesFeatureAccess();
+
+    const dashboard = document.querySelector(
+        '#reportsScreen .reports-dashboard'
+    );
 
     elements.manager.hidden = false;
 
-    if (dashboard) dashboard.classList.add('p1-expense-mode');
+    if (dashboard) {
+        dashboard.classList.add('p1-expense-mode');
+    }
 
     render();
-    elements.manager.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
 
+    elements.manager.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
 function closeManager() {
     elements.manager.hidden = true;
 
@@ -38132,11 +38994,23 @@ function closeManager() {
 
     // Connect the Reports quick tool to the expense manager.
     document.querySelectorAll('[data-report-view="expenses"]').forEach(button => {
-        button.addEventListener('click', event => {
-            event.preventDefault();
-            openManager();
-        });
+    if (button.dataset.p1ExpenseBound === 'true') return;
+
+    button.dataset.p1ExpenseBound = 'true';
+
+    button.addEventListener('click', async event => {
+        event.preventDefault();
+
+        try {
+            await openManager();
+        } catch (error) {
+            alert(
+                error.message ||
+                "You do not have access to Expense Management."
+            );
+        }
     });
+});
 
     elements.back?.addEventListener('click', closeManager);
     elements.add?.addEventListener('click', () => openForm());
@@ -38204,7 +39078,51 @@ function closeManager() {
     }
 
     const $ = id => document.getElementById(id);
+// =========================================================
+// BRICK 21B — SUPPLIER MANAGEMENT ACCESS CHECK
+// =========================================================
 
+async function checkSellerSuppliersFeatureAccess() {
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+        throw new Error("Please sign in again.");
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/suppliers/access`,
+        {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${session.access_token}`,
+                Accept: "application/json"
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (
+        !response.ok ||
+        result.success !== true ||
+        result.feature_access !== true
+    ) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            "Supplier Management is not included in your current subscription."
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 21B — END
+// =========================================================
     const el = {
         manager: $('p1SupplierManager'),
         back: $('p1SupplierBackBtn'),
@@ -38420,20 +39338,31 @@ function closeManager() {
         }
     }
 
-    function openManager() {
-        const dashboard = document.querySelector('#reportsScreen .reports-dashboard');
+    async function openManager() {
+    // BRICK 21C — CHECK SUBSCRIPTION BEFORE OPENING
+    await checkSellerSuppliersFeatureAccess();
 
-        el.manager.hidden = false;
+    const dashboard = document.querySelector(
+        '#reportsScreen .reports-dashboard'
+    );
 
-        if (dashboard) dashboard.classList.add('p1-supplier-mode');
+    el.manager.hidden = false;
 
-        if (window.NEXODRA_P1_EXPENSES?.close) {
-            window.NEXODRA_P1_EXPENSES.close();
-        }
-
-        render();
-        el.manager.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (dashboard) {
+        dashboard.classList.add('p1-supplier-mode');
     }
+
+    if (window.NEXODRA_P1_EXPENSES?.close) {
+        window.NEXODRA_P1_EXPENSES.close();
+    }
+
+    render();
+
+    el.manager.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
 
     function closeManager() {
         el.manager.hidden = true;
@@ -38674,7 +39603,16 @@ function closeManager() {
             <span>Supplier Management</span>
         `;
 
-        button.addEventListener('click', openManager);
+        button.addEventListener('click', async () => {
+    try {
+        await openManager();
+    } catch (error) {
+        alert(
+            error.message ||
+            "You do not have access to Supplier Management."
+        );
+    }
+});
 
         expensesButton.parentElement.appendChild(button);
     }
@@ -38771,6 +39709,98 @@ if (
     let editingId = null;
     let busy = false;
 
+// =========================================================
+// BRICK 12B — PURCHASES FEATURE ACCESS CHECK
+// =========================================================
+
+async function checkSellerPurchasesFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/purchases/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Purchases and Receiving is not included in your current plan.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 12B — END
+// =========================================================
+// =========================================================
+// BRICK 14B — DAMAGED AND LOST STOCK ACCESS CHECK
+// =========================================================
+
+async function checkSellerDamageLossFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/damage-loss/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Damaged and Lost Stock is not included in your current plan.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 14B — END
+// =========================================================
     function getRecords(name) {
         return api.getCollection(name);
     }
@@ -38902,7 +39932,17 @@ if (
         if ($('p1SavePurchaseBtn')) $('p1SavePurchaseBtn').textContent = 'Save purchase';
     }
 
-    function openForm(record = null) {
+    async function openForm(record = null) {
+
+    try {
+        await checkSellerPurchasesFeatureAccess();
+    } catch (purchaseAccessError) {
+        alert(
+            purchaseAccessError?.message ||
+            'Purchases and Receiving is not included in your current plan.'
+        );
+        return;
+    }
     resetForm();
     renderPaymentAccounts();
     formPanel.hidden = false;
@@ -39081,8 +40121,18 @@ function renderPaymentAccounts() {
     }
 
     async function savePurchase(event) {
-        event.preventDefault();
-        if (busy) return;
+    event.preventDefault();
+    if (busy) return;
+
+    try {
+        await checkSellerPurchasesFeatureAccess();
+    } catch (purchaseAccessError) {
+        alert(
+            purchaseAccessError?.message ||
+            'Purchases and Receiving is not included in your current plan.'
+        );
+        return;
+    }
 
         const supplierId = $('p1PurchaseSupplier').value;
         const items = readItems();
@@ -39462,7 +40512,24 @@ refresh();
         if (reportsLink) reportsLink.insertAdjacentElement('afterend', link);
         else sidebar.querySelector('.nexodra-sidebar-navigation')?.appendChild(link);
 
-        link.addEventListener('click', event => {
+        link.addEventListener('click', async event => {
+    event.preventDefault();
+
+    try {
+        await checkSellerPurchasesFeatureAccess();
+    } catch (purchaseAccessError) {
+        console.warn(
+            'BRICK 12C — Purchase screen access denied:',
+            purchaseAccessError
+        );
+
+        alert(
+            purchaseAccessError?.message ||
+            'Purchases and Receiving is not included in your current plan.'
+        );
+
+        return;
+    }
             event.preventDefault();
             document.querySelectorAll('.screen').forEach(item =>
                 item.classList.remove('active')
@@ -39509,7 +40576,20 @@ refresh();
         $(id)?.addEventListener('change', renderList);
     });
 
-    $('p1ExportPurchasesBtn')?.addEventListener('click', exportPurchases);
+    $('p1ExportPurchasesBtn')?.addEventListener(
+    'click',
+    async () => {
+        try {
+            await checkSellerPurchasesFeatureAccess();
+            exportPurchases();
+        } catch (purchaseAccessError) {
+            alert(
+                purchaseAccessError?.message ||
+                'Purchases and Receiving is not included in your current plan.'
+            );
+        }
+    }
+);
 
     recordList?.addEventListener('click', event => {
         const button = event.target.closest('button[data-action]');
@@ -42911,23 +43991,42 @@ if (!button) {
     }
 
 
-    function openCustomerScreen() {
+    async function openCustomerScreen() {
 
-        // Collapse the current sale panel first.
-        collapseCurrentSale();
+    try {
 
-        // Hide the POS and show the independent screen.
-        sellScreen.classList.remove('active');
+        await checkSellerSalesCustomerFeatureAccess();
 
-        customerScreen.hidden = false;
-        customerScreen.classList.add('active');
+    } catch (customerAccessError) {
 
-        window.scrollTo({
-            top: 0,
-            behavior: 'instant'
-        });
+        console.warn(
+            'BRICK 8C — Customer Selection access denied:',
+            customerAccessError
+        );
 
+        alert(
+            customerAccessError?.message ||
+            'Customer Selection is not included in your current plan.'
+        );
+
+        return;
     }
+
+    // Collapse the current sale panel first.
+    collapseCurrentSale();
+
+    // Hide the POS and show the existing customer selector.
+    sellScreen.classList.remove('active');
+
+    customerScreen.hidden = false;
+    customerScreen.classList.add('active');
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'instant'
+    });
+
+}
 
 
     function closeCustomerScreen() {
@@ -44440,7 +45539,52 @@ currentSalePanel.addEventListener('click', event => {
     }
 
     const $ = id => document.getElementById(id);
+// =========================================================
+// BRICK 15B — STOCK ACTIVITY FEATURE ACCESS CHECK
+// =========================================================
 
+async function checkSellerStockActivityFeatureAccess() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session || !session.access_token) {
+        throw new Error(
+            'Your Seller session has expired. Please sign in again.'
+        );
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/stock-activity/access`,
+        {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${session.access_token}`,
+                'Accept': 'application/json'
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.feature_access !== true) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            'Stock Activity is not included in your current plan.'
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 15B — END
+// =========================================================
     const productsBody = $('inventoryProductsTableBody');
     const damageBody = $('inventoryDamageTableBody');
     const activityBody = $('inventoryActivityTableBody');
@@ -44751,6 +45895,22 @@ currentSalePanel.addEventListener('click', event => {
 async function renderActivity() {
     const requestNumber = ++activityRenderRequest;
 
+    try {
+        await checkSellerStockActivityFeatureAccess();
+    } catch (error) {
+        activityBody.innerHTML = `
+            <tr>
+                <td colspan="8">
+                    ${escapeHTML(
+                        error.message ||
+                        'Stock Activity is not included in your current plan.'
+                    )}
+                </td>
+            </tr>
+        `;
+        return;
+    }
+  
     const search = ($('inventoryActivitySearch')?.value || '')
         .trim().toLowerCase();
 
@@ -45043,8 +46203,19 @@ function renderAll() {
         }
     }
 
-    function recordDamageOrLoss() {
-        const list = getProducts();
+    async function recordDamageOrLoss() {
+
+    try {
+        await checkSellerDamageLossFeatureAccess();
+    } catch (error) {
+        alert(
+            error.message ||
+            'Damaged and Lost Stock is not included in your current plan.'
+        );
+        return;
+    }
+
+    const list = getProducts();
 
         if (!list.length) {
             alert('Add a product before recording damaged or lost stock.');
@@ -45126,8 +46297,32 @@ function renderAll() {
 
     // Inventory section tabs.
     document.querySelectorAll('[data-inventory-tab]').forEach(button => {
-        button.addEventListener('click', () => {
-            const target = button.dataset.inventoryTab;
+    button.addEventListener('click', async () => {
+        const target = button.dataset.inventoryTab;
+
+        if (target === 'activity') {
+            try {
+                await checkSellerStockActivityFeatureAccess();
+            } catch (error) {
+                alert(
+                    error.message ||
+                    'Stock Activity is not included in your current plan.'
+                );
+                return;
+            }
+        }
+      
+        if (target === 'damaged') {
+            try {
+                await checkSellerDamageLossFeatureAccess();
+            } catch (error) {
+                alert(
+                    error.message ||
+                    'Damaged and Lost Stock is not included in your current plan.'
+                );
+                return;
+            }
+        }
 
             document.querySelectorAll('[data-inventory-tab]').forEach(tab => {
                 tab.classList.toggle('active', tab === button);
@@ -45206,7 +46401,17 @@ function renderAll() {
 
     inventoryButton.dataset.inventoryNavigationBound = 'true';
 
-    inventoryButton.addEventListener('click', function () {
+    inventoryButton.addEventListener('click', async function () {
+
+    try {
+        await checkSellerProductInventoryFeatureAccess();
+    } catch (productAccessError) {
+        alert(
+            productAccessError?.message ||
+            'Product Inventory is not included in your current plan.'
+        );
+        return;
+    }
 
         screens.forEach(screen => {
             screen.classList.remove('active');
@@ -46911,6 +48116,143 @@ async function deleteSelectedRecords() {
 
     const $ = id => document.getElementById(id);
 
+// =========================================================
+// BRICK 20B — CUSTOMER DEBTS SUBSCRIPTION CHECK
+// =========================================================
+
+async function checkSellerCustomerDebtsFeatureAccess() {
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+        throw new Error("Please sign in again.");
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/customer-debts/access`,
+        {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${session.access_token}`,
+                Accept: "application/json"
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (
+        !response.ok ||
+        result.success !== true ||
+        result.feature_access !== true
+    ) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            "Customer Debts is not included in your current subscription."
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 20B — END
+// =========================================================
+
+// =========================================================
+// BRICK 18B — PROFIT AND LOSS SUBSCRIPTION CHECK
+// =========================================================
+
+async function checkSellerProfitLossFeatureAccess() {
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+        throw new Error("Please sign in again.");
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/profit-loss/access`,
+        {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${session.access_token}`,
+                Accept: "application/json"
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (
+        !response.ok ||
+        result.success !== true ||
+        result.feature_access !== true
+    ) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            "Profit and Loss is not included in your current subscription."
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 18B — END
+// =========================================================
+
+// =========================================================
+// BRICK 17B — SALES REPORT SUBSCRIPTION CHECK
+// =========================================================
+
+async function checkSellerSalesReportFeatureAccess() {
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+        throw new Error("Please sign in again.");
+    }
+
+    const response = await fetch(
+        `${NEXODRA_API_URL}/seller/features/sales-report/access`,
+        {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${session.access_token}`,
+                Accept: "application/json"
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (
+        !response.ok ||
+        result.success !== true ||
+        result.feature_access !== true
+    ) {
+        throw new Error(
+            result.detail ||
+            result.message ||
+            "Sales Report is not included in your current subscription."
+        );
+    }
+
+    return true;
+}
+
+// =========================================================
+// BRICK 17B — END
+// =========================================================
     const money = value => {
         const amount = Number(value) || 0;
 
@@ -48413,29 +49755,44 @@ function showReportsHome() {
        05. EVENT WIRING AND NAVIGATION
     ===================================================== */
 
-    function openTool(tool) {
-        const screens = {
-            'customer-debts': 'nexodraCustomerDebtsScreen',
-            'business-calculator': 'nexodraBusinessCalculatorScreen',
-            'sales-report': 'nexodraSalesReportScreen',
-            'profit-loss': 'nexodraProfitLossScreen'
-        };
+    async function openTool(tool) {
+    const screens = {
+        'customer-debts': 'nexodraCustomerDebtsScreen',
+        'business-calculator': 'nexodraBusinessCalculatorScreen',
+        'sales-report': 'nexodraSalesReportScreen',
+        'profit-loss': 'nexodraProfitLossScreen'
+    };
 
-        const targetId = screens[tool];
-        if (!targetId) return;
+    const targetId = screens[tool];
+    if (!targetId) return;
 
-        showRPTScreen(targetId);
+    // BRICK 20C — CUSTOMER DEBTS ACCESS
+if (tool === 'customer-debts') {
+    await checkSellerCustomerDebtsFeatureAccess();
+}
 
-        if (tool === 'customer-debts') {
-            refreshDebts();
-        } else if (tool === 'business-calculator') {
-            renderCalculator(activeCalcMode);
-        } else if (tool === 'sales-report') {
-            refreshSales();
-        } else if (tool === 'profit-loss') {
-            refreshProfitLoss();
-        }
+// Keep the existing Sales Report protection.
+if (tool === 'sales-report') {
+    await checkSellerSalesReportFeatureAccess();
+}
+
+// Keep Profit and Loss protection.
+if (tool === 'profit-loss') {
+    await checkSellerProfitLossFeatureAccess();
+}
+
+    showRPTScreen(targetId);
+
+    if (tool === 'customer-debts') {
+        refreshDebts();
+    } else if (tool === 'business-calculator') {
+        renderCalculator(activeCalcMode);
+    } else if (tool === 'sales-report') {
+        refreshSales();
+    } else if (tool === 'profit-loss') {
+        refreshProfitLoss();
     }
+}
 
     function bindEvents() {
         // Reports quick-tool buttons.
@@ -48453,10 +49810,18 @@ function showReportsHome() {
                 if (button.dataset.nexRptBound === 'true') return;
                 button.dataset.nexRptBound = 'true';
 
-                button.addEventListener('click', event => {
-                    event.preventDefault();
-                    openTool(tool);
-                });
+                button.addEventListener('click', async event => {
+    event.preventDefault();
+
+    try {
+        await openTool(tool);
+    } catch (error) {
+        alert(
+            error.message ||
+            "You do not have access to this report."
+        );
+    }
+});
             });
 
         // Back to Reports.
@@ -52919,6 +54284,37 @@ if (document.readyState === "loading") {
         throw new Error("Please sign in again.");
       }
 
+      // BRICK 16C — CHECK BUSINESS OVERVIEW FEATURE ACCESS
+      const accessResponse = await fetch(
+        `${NEXODRA_API_URL}/seller/features/business-overview/access`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+            Accept: "application/json"
+          }
+        }
+      );
+
+      const accessResult = await accessResponse.json();
+
+      if (
+        !accessResponse.ok ||
+        !accessResult.success ||
+        accessResult.feature_access !== true
+      ) {
+        root.hidden = true;
+
+        throw new Error(
+          accessResult.detail ||
+          accessResult.message ||
+          "Business Overview is not included in your current plan."
+        );
+      }
+
+      root.hidden = false;
+      // BRICK 16C — END
+      
       const response = await fetch(
         `${NEXODRA_API_URL}/analytics/sales-overview?period=${currentPeriod}`,
         {
@@ -53900,8 +55296,126 @@ grid.prepend(card);
 
 
 /* -----------------------------------------------------
-   SUPABASE TEMPLATE CARD ACTIONS
+   SUPABASE TEMPLATE ACTIONS — LIVE PREVIEW + SOURCE EDIT
 ----------------------------------------------------- */
+
+let activeServerPreview = null;
+
+function setStorefrontPreviewStatus(message, isError = false) {
+    const status = document.getElementById('fsPreviewStatus');
+    if (!status) return;
+
+    status.classList.toggle('fs-preview-status-error', !!isError);
+    const paragraph = status.querySelector('p');
+    if (paragraph) paragraph.textContent = message;
+}
+
+function buildStorefrontPreviewDocument(htmlSource, cssSource, jsSource) {
+    if (
+        typeof htmlSource !== 'string' ||
+        typeof cssSource !== 'string' ||
+        typeof jsSource !== 'string'
+    ) {
+        throw new Error('The saved template files are incomplete.');
+    }
+
+    const parser = new DOMParser();
+    const parsed = parser.parseFromString(htmlSource, 'text/html');
+
+    if (!parsed.documentElement || parsed.querySelector('parsererror')) {
+        throw new Error('The saved index.html could not be parsed.');
+    }
+
+    // Do not allow uploaded templates to load third-party scripts or styles.
+    parsed.querySelectorAll('script[src]').forEach(node => node.remove());
+    parsed.querySelectorAll('link[rel~="stylesheet"], link[rel="preload"][as="style"]')
+        .forEach(node => node.remove());
+
+    // Remove active embedded content. The iframe is also sandboxed below.
+    parsed.querySelectorAll('object, embed, iframe, frame, frameset, portal')
+        .forEach(node => node.remove());
+
+    if (!parsed.head) {
+        const head = parsed.createElement('head');
+        parsed.documentElement.insertBefore(head, parsed.body || null);
+    }
+
+    if (!parsed.body) {
+        parsed.body = parsed.createElement('body');
+        parsed.documentElement.appendChild(parsed.body);
+    }
+
+    const csp = parsed.createElement('meta');
+    csp.setAttribute('http-equiv', 'Content-Security-Policy');
+    csp.setAttribute(
+        'content',
+        [
+            "default-src 'none'",
+            "script-src 'unsafe-inline'",
+            "style-src 'unsafe-inline'",
+            "img-src data: blob: https:",
+            "font-src data:",
+            "media-src data: blob: https:",
+            "connect-src 'none'",
+            "form-action 'none'",
+            "frame-src 'none'",
+            "object-src 'none'",
+            "base-uri 'none'"
+        ].join('; ')
+    );
+    parsed.head.prepend(csp);
+
+    const inlineStyle = parsed.createElement('style');
+    inlineStyle.setAttribute('data-nexodra-preview-style', 'true');
+    inlineStyle.textContent = cssSource.replace(/<\/style/gi, '<\\/style');
+    parsed.head.appendChild(inlineStyle);
+
+    const previewBootstrap = parsed.createElement('script');
+    previewBootstrap.textContent =
+        "window.NEXODRA_PREVIEW_MODE = true;" +
+        "window.NEXODRA_PREVIEW_NETWORK_DISABLED = true;";
+    parsed.body.appendChild(previewBootstrap);
+
+    const inlineScript = parsed.createElement('script');
+    inlineScript.setAttribute('data-nexodra-preview-script', 'true');
+    inlineScript.textContent = jsSource.replace(/<\/script/gi, '<\\/script');
+    parsed.body.appendChild(inlineScript);
+
+    return '<!doctype html>\n' + parsed.documentElement.outerHTML;
+}
+
+function renderActiveStorefrontPreview() {
+    const frame = document.getElementById('fsLivePreviewFrame');
+    if (!frame || !activeServerPreview?.files) {
+        setStorefrontPreviewStatus(
+            'Select Preview on a saved template to load its uploaded files.'
+        );
+        return;
+    }
+
+    try {
+        frame.setAttribute('sandbox', 'allow-scripts');
+        frame.srcdoc = buildStorefrontPreviewDocument(
+            activeServerPreview.files.html,
+            activeServerPreview.files.css,
+            activeServerPreview.files.javascript
+        );
+
+        setStorefrontPreviewStatus(
+            `Previewing ${activeServerPreview.name} · version ${activeServerPreview.version}. ` +
+            'Uploaded HTML, CSS and JavaScript are running in an isolated frame. ' +
+            'Network requests and access to the Founder app are blocked.'
+        );
+    } catch (error) {
+        console.error('Storefront preview rendering failed:', error);
+        frame.removeAttribute('srcdoc');
+        setStorefrontPreviewStatus(
+            error.message || 'The saved template could not be previewed.',
+            true
+        );
+        throw error;
+    }
+}
 
 root.addEventListener('click', async event => {
     const button = event.target.closest(
@@ -53919,22 +55433,19 @@ root.addEventListener('click', async event => {
     const action = button.dataset.serverTemplateAction;
     const templateId = card.dataset.templateUuid;
 
+    if (!['edit', 'preview'].includes(action)) {
+        notify('This template action is not connected yet.', 'warning');
+        return;
+    }
+
     if (!templateId) {
         notify('Template UUID is missing. Refresh the library.', 'warning');
         return;
     }
 
-    if (action !== 'edit') {
-        notify(
-            'This action will be connected in the next development step.',
-            'warning'
-        );
-        return;
-    }
-
     const originalText = button.textContent;
     button.disabled = true;
-    button.textContent = 'Loading...';
+    button.textContent = action === 'preview' ? 'Loading preview...' : 'Loading...';
 
     try {
         const {
@@ -53952,7 +55463,6 @@ root.addEventListener('click', async event => {
             Authorization: `Bearer ${session.access_token}`
         };
 
-        // Retrieve template metadata and versions.
         const detailResponse = await fetch(
             `${NEXODRA_API_URL}/founder/storefront/templates/${encodeURIComponent(templateId)}`,
             { headers }
@@ -53972,7 +55482,6 @@ root.addEventListener('click', async event => {
 
         const version = detail.versions[0];
 
-        // Retrieve the three actual files.
         const filesResponse = await fetch(
             `${NEXODRA_API_URL}/founder/storefront/templates/${encodeURIComponent(templateId)}/versions/${encodeURIComponent(version.id)}/files`,
             { headers }
@@ -53980,15 +55489,36 @@ root.addEventListener('click', async event => {
 
         const result = await filesResponse.json();
 
-        if (!filesResponse.ok || !result.success) {
+        if (!filesResponse.ok || !result.success || !result.files) {
             throw new Error(
                 result.detail || 'Could not retrieve template files.'
             );
         }
 
         const files = result.files;
+        const templateName =
+            detail.template?.name ||
+            card.querySelector('h4')?.textContent ||
+            'Saved storefront';
 
-        // Load saved source into the existing Studio file viewer state.
+        // Keep the retrieved files available for Refresh and device changes.
+        activeServerPreview = {
+            templateId,
+            versionId: version.id,
+            name: templateName,
+            description: detail.template?.description || '',
+            category: detail.template?.category || 'general',
+            templateStatus: detail.template?.status || 'draft',
+            validationStatus: version.validation_status || 'pending',
+            reviewStatus: version.review_status || 'draft',
+            validationErrors: Array.isArray(version.validation_errors)
+                ? version.validation_errors
+                : [],
+            version: version.version || '1.0.0',
+            files
+        };
+
+        // Preserve the existing source viewer state for Edit.
         sampleFiles.html = {
             name: 'index.html',
             content: files.html,
@@ -54010,37 +55540,54 @@ root.addEventListener('click', async event => {
             exactName: true
         };
 
-        // Restore the template metadata.
-        selectedTemplate = card.dataset.templateId;
+        selectedTemplate = detail.template?.slug || card.dataset.templateId || templateId;
 
-        $('#fsTemplateName').value = detail.template?.name ||
-            card.querySelector('h4')?.textContent || '';
+        if (action === 'preview') {
+            const select = document.getElementById('fsPreviewTemplate');
+            if (select) {
+                const option = document.createElement('option');
+                option.value = templateId;
+                option.textContent = `${templateName} · ${version.version || '1.0.0'}`;
+                select.replaceChildren(option);
+                select.value = templateId;
+            }
 
-        $('#fsTemplateId').value = detail.template?.slug ||
-            card.dataset.templateId;
+            renderActiveStorefrontPreview();
+            renderPublicationCandidate();
+            showScreen('preview');
+            notify('Actual saved template files loaded in Preview Lab.', 'success');
+            return;
+        }
 
-        $('#fsTemplateDescription').value =
-            detail.template?.description || '';
+        // Existing Edit behaviour.
+        const nameInput = document.getElementById('fsTemplateName');
+        const idInput = document.getElementById('fsTemplateId');
+        const descriptionInput = document.getElementById('fsTemplateDescription');
+        const categoryInput = document.getElementById('fsTemplateCategory');
+        const versionInput = document.getElementById('fsTemplateVersion');
 
-        $('#fsTemplateCategory').value =
-            detail.template?.category || 'general';
+        if (nameInput) nameInput.value = templateName;
+        if (idInput) idInput.value = detail.template?.slug || card.dataset.templateId || '';
+        if (descriptionInput) descriptionInput.value = detail.template?.description || '';
+        if (categoryInput) categoryInput.value = detail.template?.category || 'general';
+        if (versionInput) versionInput.value = version.version || '1.0.0';
 
-        $('#fsTemplateVersion').value = version.version || '1.0.0';
+        const viewerTitle = document.getElementById('fsFileViewerTitle');
+        const viewerContent = document.getElementById('fsFileViewerContent');
+        const viewerPanel = document.getElementById('fsFileViewerPanel');
 
-        // Show the saved HTML in the existing source viewer.
-        $('#fsFileViewerTitle').textContent =
-            'index.html — Saved template source';
-
-        $('#fsFileViewerContent').textContent = files.html;
-
-        $('#fsFileViewerPanel').hidden = false;
-
-        showScreen('files');
-
-        $('#fsFileViewerPanel').scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-        });
+        if (viewerTitle) {
+            viewerTitle.textContent = 'index.html — Saved template source';
+        }
+        if (viewerContent) viewerContent.textContent = files.html;
+        if (viewerPanel) {
+            viewerPanel.hidden = false;
+            showScreen('files');
+            viewerPanel.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
 
         notify(
             'Saved template files retrieved successfully. You can inspect the HTML source.',
@@ -54048,7 +55595,14 @@ root.addEventListener('click', async event => {
         );
 
     } catch (error) {
-        console.error('Saved template loading failed:', error);
+        console.error('Saved template action failed:', error);
+
+        if (action === 'preview') {
+            setStorefrontPreviewStatus(
+                error.message || 'Could not load the saved template preview.',
+                true
+            );
+        }
 
         notify(
             error.message || 'Could not open this saved template.',
@@ -54504,6 +56058,11 @@ root.addEventListener('click', async event => {
     };
 
     function updatePreview() {
+        if (activeServerPreview) {
+            renderActiveStorefrontPreview();
+            return;
+        }
+
         const templateId = $('#fsPreviewTemplate')?.value || 'urban-market';
         const dataKey = $('#fsPreviewData')?.value || 'fashion';
         const data = demoData[dataKey] || demoData.fashion;
@@ -54575,10 +56134,23 @@ root.addEventListener('click', async event => {
                 : 'Your Products';
         }
 
-        $('#fsPreviewInfoTemplate').textContent = template;
-        $('#fsPreviewInfoData').textContent = data.label;
-        $('#fsPreviewInfoDevice').textContent =
-            selectedDevice.charAt(0).toUpperCase() + selectedDevice.slice(1);
+                const previewInfoTemplate = $('#fsPreviewInfoTemplate');
+        const previewInfoData = $('#fsPreviewInfoData');
+        const previewInfoDevice = $('#fsPreviewInfoDevice');
+
+        if (previewInfoTemplate) {
+            previewInfoTemplate.textContent = template;
+        }
+
+        if (previewInfoData) {
+            previewInfoData.textContent = data.label;
+        }
+
+        if (previewInfoDevice) {
+            previewInfoDevice.textContent =
+                selectedDevice.charAt(0).toUpperCase() +
+                selectedDevice.slice(1);
+        }
     }
 
     $('#fsPreviewTemplate')?.addEventListener('change', updatePreview);
@@ -54594,7 +56166,10 @@ root.addEventListener('click', async event => {
             viewport.classList.remove(
                 'fs-device-desktop',
                 'fs-device-tablet',
-                'fs-device-mobile'
+                'fs-device-mobile',
+                'fs-preview-device-desktop',
+                'fs-preview-device-tablet',
+                'fs-preview-device-mobile'
             );
 
             viewport.classList.add(`fs-device-${selectedDevice}`);
@@ -54611,6 +56186,12 @@ root.addEventListener('click', async event => {
     });
 
     $('#fsRefreshPreviewBtn')?.addEventListener('click', () => {
+        if (activeServerPreview) {
+            renderActiveStorefrontPreview();
+            notify('Saved template preview refreshed.');
+            return;
+        }
+
         updatePreview();
         notify('Sample preview refreshed.');
     });
@@ -54631,27 +56212,246 @@ root.addEventListener('click', async event => {
     });
 
     /* -----------------------------------------------------
-       PUBLISH CENTER — DEMONSTRATION ONLY
+       PUBLISH CENTER — LIVE FOUNDER WORKFLOW
+       Previewed version -> Validate -> Founder Approve -> Publish
     ----------------------------------------------------- */
 
-    $('#fsPublishTemplateBtn')?.addEventListener('click', () => {
-        showModal(
-            'Publication is disabled in this demo',
-            'This sample interface cannot publish templates. Real publication requires server-side Founder authorization, secure code validation, integration testing and a protected backend publication process.',
-            'Understood'
+    function setPublicationButtonState() {
+        const candidate = activeServerPreview;
+        const hasCandidate = !!(
+            candidate?.templateId && candidate?.versionId
         );
-    });
+        const validationPassed = candidate?.validationStatus === 'passed';
+        const approved = candidate?.reviewStatus === 'approved';
+        const published = candidate?.reviewStatus === 'published' ||
+            candidate?.templateStatus === 'published';
 
-    function updatePublishChecklistNotice() {
-        const status = $('#fsPublishChecklistStatus');
-        if (status) {
-            status.textContent = 'Sample only — production checks not verified';
+        const continueButton = $('#fsContinueToPublishBtn');
+        if (continueButton) continueButton.disabled = !hasCandidate;
+
+        const validateButton = $('#fsValidateTemplateBtn');
+        if (validateButton) {
+            validateButton.disabled = !hasCandidate || approved || published;
+        }
+
+        const approveButton = $('#fsApproveTemplateBtn');
+        if (approveButton) {
+            approveButton.disabled = !hasCandidate || !validationPassed || approved || published;
         }
 
         const publishButton = $('#fsPublishTemplateBtn');
         if (publishButton) {
-            publishButton.disabled = true;
+            publishButton.disabled = !hasCandidate || !approved || published;
         }
+    }
+
+    function renderPublicationCandidate() {
+        const candidate = activeServerPreview;
+        const name = $('#fsPublishCandidateName');
+        const description = $('#fsPublishCandidateDescription');
+        const id = $('#fsPublishCandidateId');
+        const version = $('#fsPublishCandidateVersion');
+        const category = $('#fsPublishCandidateCategory');
+        const state = $('#fsPublishCandidateState');
+        const checklist = $('#fsPublishChecklistStatus');
+        const hint = $('#fsPublishActionHint');
+
+        if (!candidate) {
+            if (name) name.textContent = 'No template selected';
+            if (description) description.textContent = 'Preview a saved template, then continue here to validate and publish that exact version.';
+            if (id) id.textContent = 'Template ID: —';
+            if (version) version.textContent = 'Version: —';
+            if (category) category.textContent = 'Category: —';
+            if (state) state.textContent = 'Not selected';
+            if (checklist) checklist.textContent = 'Awaiting preview selection';
+            if (hint) hint.textContent = 'Select Preview on a saved template first.';
+            setPublicationButtonState();
+            return;
+        }
+
+        const validationPassed = candidate.validationStatus === 'passed';
+        const validationFailed = candidate.validationStatus === 'failed';
+        const approved = candidate.reviewStatus === 'approved';
+        const published = candidate.reviewStatus === 'published' || candidate.templateStatus === 'published';
+
+        if (name) name.textContent = candidate.name || 'Saved storefront';
+        if (description) description.textContent = candidate.description || 'This is the exact saved version loaded in Preview Lab.';
+        if (id) id.textContent = `Template ID: ${candidate.templateId}`;
+        if (version) version.textContent = `Version: ${candidate.version || '—'}`;
+        if (category) category.textContent = `Category: ${candidate.category || 'general'}`;
+
+        const label = published ? 'Published' : approved ? 'Approved' : validationPassed ? 'Validated' : validationFailed ? 'Validation failed' : 'Ready to validate';
+        if (state) state.textContent = label;
+        if (checklist) checklist.textContent = label;
+        if (hint) {
+            hint.textContent = published
+                ? 'This version has been published successfully.'
+                : approved
+                    ? 'Validation passed and Founder approval is recorded. You can publish this version.'
+                    : validationPassed
+                        ? 'Validation passed. Complete Founder approval before publication.'
+                        : validationFailed
+                            ? 'Validation failed. Review the reported issues before trying again.'
+                            : 'Run validation on this exact previewed version to continue.';
+        }
+
+        setPublicationButtonState();
+    }
+
+    async function getFounderPublicationHeaders() {
+        const {
+            data: { session },
+            error
+        } = await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+        if (!session?.access_token) {
+            throw new Error('Founder session has expired. Sign in again.');
+        }
+
+        return {
+            Authorization: `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json'
+        };
+    }
+
+    async function callFounderPublicationEndpoint(action) {
+        const candidate = activeServerPreview;
+        if (!candidate?.templateId || !candidate?.versionId) {
+            throw new Error('Preview a saved template before continuing to publication.');
+        }
+
+        const headers = await getFounderPublicationHeaders();
+        const endpoint = `${NEXODRA_API_URL}/founder/storefront/templates/${encodeURIComponent(candidate.templateId)}/versions/${encodeURIComponent(candidate.versionId)}/${action}`;
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({})
+        });
+
+        let result = {};
+        try {
+            result = await response.json();
+        } catch (_) {
+            result = {};
+        }
+
+        if (!response.ok || !result.success) {
+            const detail = typeof result.detail === 'string'
+                ? result.detail
+                : result.message;
+            throw new Error(detail || `The ${action} request could not be confirmed.`);
+        }
+
+        return result;
+    }
+
+    function setPublicationBusy(button, busy, busyText) {
+        if (!button) return;
+        if (busy) {
+            button.dataset.originalText = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${busyText}`;
+        } else {
+            if (button.dataset.originalText) {
+                button.innerHTML = button.dataset.originalText;
+                delete button.dataset.originalText;
+            }
+            setPublicationButtonState();
+        }
+    }
+
+    $('#fsContinueToPublishBtn')?.addEventListener('click', () => {
+        if (!activeServerPreview?.versionId) {
+            notify('Preview a saved template first.', 'warning');
+            return;
+        }
+        renderPublicationCandidate();
+        showScreen('publish');
+    });
+
+    $('#fsValidateTemplateBtn')?.addEventListener('click', async event => {
+        const button = event.currentTarget;
+        if (!activeServerPreview) return;
+        setPublicationBusy(button, true, 'Validating...');
+
+        try {
+            const result = await callFounderPublicationEndpoint('validate');
+            activeServerPreview.validationStatus = result.validation_status;
+            activeServerPreview.validationErrors = Array.isArray(result.validation_errors)
+                ? result.validation_errors
+                : [];
+            activeServerPreview.reviewStatus = result.review_status || activeServerPreview.reviewStatus || 'draft';
+            renderPublicationCandidate();
+
+            if (result.validation_status === 'passed') {
+                notify('Template validation passed. Founder approval is now available.', 'success');
+            } else {
+                const details = activeServerPreview.validationErrors.slice(0, 4).join('\n');
+                showModal(
+                    'Template validation failed',
+                    details || result.message || 'Review the uploaded template files and try again.',
+                    'Understood'
+                );
+            }
+        } catch (error) {
+            console.error('Storefront validation failed:', error);
+            notify(error.message || 'Template validation failed.', 'error');
+        } finally {
+            setPublicationBusy(button, false);
+        }
+    });
+
+    $('#fsApproveTemplateBtn')?.addEventListener('click', async event => {
+        const button = event.currentTarget;
+        if (activeServerPreview?.validationStatus !== 'passed') {
+            notify('A successful validation is required before approval.', 'warning');
+            return;
+        }
+        setPublicationBusy(button, true, 'Approving...');
+
+        try {
+            const result = await callFounderPublicationEndpoint('approve');
+            activeServerPreview.reviewStatus = result.review_status || 'approved';
+            renderPublicationCandidate();
+            notify('Founder approval recorded for this version.', 'success');
+        } catch (error) {
+            console.error('Storefront approval failed:', error);
+            notify(error.message || 'Founder approval failed.', 'error');
+        } finally {
+            setPublicationBusy(button, false);
+        }
+    });
+
+    $('#fsPublishTemplateBtn')?.addEventListener('click', async event => {
+        const button = event.currentTarget;
+        if (activeServerPreview?.reviewStatus !== 'approved') {
+            notify('Validate and approve this version before publication.', 'warning');
+            return;
+        }
+
+        const confirmed = window.confirm(
+            `Publish ${activeServerPreview.name} version ${activeServerPreview.version}? This makes the template available for seller storefront activation.`
+        );
+        if (!confirmed) return;
+
+        setPublicationBusy(button, true, 'Publishing...');
+        try {
+            const result = await callFounderPublicationEndpoint('publish');
+            activeServerPreview.reviewStatus = 'published';
+            activeServerPreview.templateStatus = 'published';
+            renderPublicationCandidate();
+            notify(result.message || 'Storefront template published successfully.', 'success');
+        } catch (error) {
+            console.error('Storefront publication failed:', error);
+            notify(error.message || 'Template publication failed.', 'error');
+        } finally {
+            setPublicationBusy(button, false);
+        }
+    });
+
+    function updatePublishChecklistNotice() {
+        renderPublicationCandidate();
     }
 
     /* -----------------------------------------------------
@@ -54782,12 +56582,8 @@ root.addEventListener('click', async event => {
     filterTemplates();
     updatePublishChecklistNotice();
 
-    // Never enable publication from this sample-only script.
-    const publishButton = $('#fsPublishTemplateBtn');
-    if (publishButton) publishButton.disabled = true;
-
     console.info(
-        'Nexodra Storefront Studio initialized in sample-only mode.'
+        'Nexodra Storefront Studio initialized with live preview and publication workflow.'
     );
 
 })(window, document);
